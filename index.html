@@ -168,7 +168,7 @@ html.salle .topbar,html.salle .main-container{display:none}
 .balls-flex-wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center;width:100%;flex:1;min-height:0;overflow:hidden;padding:12px;--bs:56px}
 .drawn-ball-item{width:var(--bs);height:var(--bs);flex:none;border-radius:50%;border:2px solid rgba(255,255,255,.32);font-size:calc(var(--bs) * .44);font-weight:600;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04)}
 .drawn-ball-item.last-drawn-highlight{background:var(--pa);border-color:var(--pa);color:#1a1205;font-weight:700;transform:scale(1.15)}
-.proj-foot{text-align:center;color:rgba(238,243,242,.6);font-size:.95rem}
+.proj-foot{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;color:rgba(238,243,242,.6);font-size:.95rem;min-height:1.4em}
 .pause-screen{display:none;position:absolute;inset:0;background:inherit;z-index:99;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
 .pause-screen.active{display:flex}
 .pause-title{font-family:Georgia,serif;font-size:3.6rem;font-weight:700;color:var(--pa)}
@@ -226,6 +226,100 @@ button,.btn,.tab-btn,.num-ball,.help-btn,.pw-eye{-webkit-tap-highlight-color:tra
 .pv-foot{padding:6px 12px;font-size:.78rem;color:var(--muted)}
 .pv-card.min .pv-wrap,.pv-card.min .pv-foot{display:none}
 
+/* ====== VERSION 9 : mise en page de la régie ====== */
+.col-left{min-width:0}
+.settings-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.settings-strip .form-group{margin:0}
+@media(max-width:600px){.settings-strip{grid-template-columns:1fr}}
+.subbar{display:none;justify-content:flex-end;align-items:center;gap:12px;max-width:1360px;margin:0 auto;padding:12px 24px 0}
+@media(max-width:600px){.subbar{padding:10px 16px 0}}
+.visitor-banner{display:none;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:var(--amber-bg);color:var(--amber-ink);border-bottom:1px solid var(--brass);font-size:.9rem;text-align:center}
+.visitor-banner .btn{width:auto}
+.prog-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.prog-bar .form-control{flex:1;min-width:180px}
+.logo-row{display:flex;align-items:center;gap:14px}
+.logo-prev{width:72px;height:72px;border-radius:50%;background:var(--cell);border:2px dashed var(--line);flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.7rem;text-align:center}
+.logo-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.seg{display:flex;gap:4px;padding:4px;background:var(--cell);border-radius:8px;margin-bottom:14px}
+.seg button{flex:1;height:36px;border:0;border-radius:6px;background:none;color:var(--muted);font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.row2{grid-template-columns:1fr}}
+.visitor-box{margin-top:18px;padding-top:16px;border-top:1px solid var(--hair)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.check input{margin-top:3px;width:18px;height:18px;accent-color:var(--pine);flex:none}
+.salle-ctrl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.salle-ctrl .btn{width:100%;padding:0 6px;font-size:.82rem;gap:5px}
+.modal{position:fixed;inset:0;z-index:9000;background:rgba(5,12,11,.6);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.modal.open{display:flex}
+.modal-card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:440px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.modal-card.wide{max-width:640px}
+.modal-card h3{font-size:1.15rem}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.modal-actions .btn{width:auto;min-width:110px}
+#crop-canvas{display:block;margin:0 auto 10px;border-radius:10px;touch-action:none;cursor:grab;max-width:100%;background:#fff}
+#crop-zoom{width:100%}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;z-index:9800;background:var(--top);color:#fff;padding:10px 18px;border-radius:999px;font-size:.92rem;transition:opacity .25s,transform .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+html.big-text{font-size:18px}
+.doc-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--hair)}
+.doc-row span{overflow-wrap:anywhere}
+.cnt{font-size:.75rem;color:var(--muted);text-align:right;margin-top:2px}
+.person-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--hair);align-items:center}
+.person-row .sub{grid-column:1;font-size:.82rem;color:var(--muted)}
+.person-row button{grid-row:1/3;grid-column:2}
+.act-row{padding:6px 0;border-bottom:1px solid var(--hair);font-size:.9rem}
+.act-row time{display:block;font-size:.78rem;color:var(--muted)}
+.link-box{display:flex;gap:8px}
+.link-box input{flex:1;min-width:0}
+.link-box .btn{width:auto}
+
+/* ====== ÉCRAN DE SALLE : accueil, fin, logo, animations ====== */
+.proj-header,.proj-body,.proj-foot{position:relative;z-index:1}
+.has-end{padding-bottom:150px}
+.foot-logo{display:none;width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid var(--pa);flex:none}
+.foot-logo img,.wl-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.welcome-screen{display:none;position:absolute;inset:0;z-index:98;background:inherit;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;gap:22px}
+.welcome-screen.active{display:flex}
+.wl-logo{display:none;width:clamp(120px,24vh,260px);height:clamp(120px,24vh,260px);border-radius:50%;overflow:hidden;border:5px solid var(--pa);box-shadow:0 10px 40px rgba(0,0,0,.45);animation:wlPop 1s cubic-bezier(.2,1.3,.4,1)}
+.wl-title{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.2rem,7vh,5rem);font-weight:700;color:var(--pa);max-width:1100px;line-height:1.15;animation:wlRise 1.1s ease-out}
+.wl-assoc{font-size:clamp(1.1rem,3.2vh,2rem);opacity:.8}
+@keyframes wlPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes wlRise{0%{transform:translateY(24px);opacity:0}100%{transform:none;opacity:1}}
+.end-banner{display:none;position:absolute;left:40px;right:40px;bottom:62px;z-index:5;text-align:center;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(1.7rem,5vh,3.3rem);line-height:1.2;color:var(--pa);padding:14px 28px;border-radius:18px;background:rgba(0,0,0,.45);border:2px solid var(--pa);animation:endGlow 2.4s ease-in-out infinite}
+.end-banner.active{display:block}
+.is-light .end-banner{background:rgba(255,255,255,.7)}
+@keyframes endGlow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 38px 4px color-mix(in srgb,var(--pa),transparent 50%)}}
+.fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.fx i{position:absolute;display:block;will-change:transform,opacity;left:var(--x,50%)}
+.fx-sparkle,.fx-dust{width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 calc(var(--s)*3) var(--c);animation:fxTw var(--d,4s) ease-in-out var(--dl,0s) infinite;top:var(--y,50%)}
+.fx-star{width:var(--s);height:var(--s);background:var(--c);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:fxTw var(--d,4s) ease-in-out var(--dl,0s) infinite;top:var(--y,50%)}
+.fx-firefly{width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 calc(var(--s)*4) var(--c);top:var(--y,50%);animation:fxTwO var(--d,3s) ease-in-out var(--dl,0s) infinite,fxWander calc(var(--d,3s)*3) ease-in-out var(--dl,0s) infinite alternate}
+.fx-bubble{top:0;width:var(--s);height:var(--s);border-radius:50%;border:1.5px solid var(--c);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),transparent 60%);animation:fxRise var(--d,10s) linear var(--dl,0s) infinite}
+.fx-ember{top:0;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 calc(var(--s)*3) var(--c);animation:fxRise var(--d,10s) linear var(--dl,0s) infinite}
+.fx-bokeh{top:0;width:calc(var(--s)*4);height:calc(var(--s)*4);border-radius:50%;background:var(--c);opacity:.3;filter:blur(8px);animation:fxRise var(--d,16s) linear var(--dl,0s) infinite}
+.fx-heart{top:0;font-size:var(--s);line-height:1;color:var(--c);animation:fxRise var(--d,10s) linear var(--dl,0s) infinite}
+.fx-heart::before{content:'♥'}
+.fx-snow{top:0;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c);animation:fxFall var(--d,10s) linear var(--dl,0s) infinite}
+.fx-cloud{top:var(--y,30%);width:calc(var(--s)*8);height:calc(var(--s)*3);border-radius:50%;background:var(--c);opacity:.4;filter:blur(22px);animation:fxDrift calc(var(--d,10s)*4) ease-in-out var(--dl,0s) infinite alternate}
+.fx i.fx-wave{left:0;right:0;top:auto;bottom:0;height:20%;width:auto;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'><path d='M0 30 Q50 0 100 30 T200 30 T300 30 T400 30 V60 H0Z' fill='%238fb4ff'/></svg>") repeat-x;background-size:50% 100%;opacity:.16;animation:fxWaveX var(--d,14s) linear infinite}
+.fx-sweep{top:-20%;height:140%;width:16%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.09),transparent);transform:skewX(-20deg);animation:fxSweep var(--d,10s) linear var(--dl,0s) infinite}
+.fx-neon{top:var(--y,50%);width:var(--s);height:var(--s);border-radius:50%;border:2px solid var(--c);box-shadow:0 0 18px var(--c),inset 0 0 18px var(--c);animation:fxRing var(--d,5s) ease-out var(--dl,0s) infinite}
+.fx-bat{top:var(--y,20%);width:var(--s);height:calc(var(--s)*.5);animation:fxFly var(--d,14s) linear var(--dl,0s) infinite}
+.fx-bat::before{content:'';display:block;width:100%;height:100%;background:var(--c);opacity:.75;clip-path:polygon(0 30%,18% 0,32% 28%,50% 10%,68% 28%,82% 0,100% 30%,82% 55%,68% 40%,50% 100%,32% 40%,18% 55%);animation:fxFlap .35s ease-in-out infinite alternate}
+@keyframes fxTw{0%,100%{opacity:.08;transform:scale(.5)}50%{opacity:.95;transform:scale(1.15)}}
+@keyframes fxTwO{0%,100%{opacity:.1}50%{opacity:.95}}
+@keyframes fxWander{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(var(--sx,60px),var(--sy,-50px),0)}}
+@keyframes fxRise{0%{transform:translate3d(0,var(--H,720px),0);opacity:0}12%{opacity:.85}88%{opacity:.7}100%{transform:translate3d(var(--sx,24px),-80px,0);opacity:0}}
+@keyframes fxFall{0%{transform:translate3d(0,-30px,0);opacity:0}10%{opacity:.95}100%{transform:translate3d(var(--sx,-30px),var(--H,720px),0);opacity:.3}}
+@keyframes fxDrift{0%{transform:translate3d(-18%,0,0)}100%{transform:translate3d(30%,0,0)}}
+@keyframes fxWaveX{0%{background-position:0 0}100%{background-position:100% 0}}
+@keyframes fxSweep{0%{transform:translate3d(-150%,0,0) skewX(-20deg)}100%{transform:translate3d(900%,0,0) skewX(-20deg)}}
+@keyframes fxRing{0%{transform:scale(.2);opacity:.85}100%{transform:scale(2.4);opacity:0}}
+@keyframes fxFly{0%{transform:translate3d(-140px,0,0)}100%{transform:translate3d(calc(var(--W,1280px) + 140px),var(--dy,60px),0)}}
+@keyframes fxFlap{from{transform:scaleY(1)}to{transform:scaleY(.4)}}
+@media(prefers-reduced-motion:reduce){.fx{display:none}}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -233,7 +327,6 @@ button,.btn,.tab-btn,.num-ball,.help-btn,.pw-eye{-webkit-tap-highlight-color:tra
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
-<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
 <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9 9 0 00-7 3.3L3 8"/><path d="M3 3v5h5"/></symbol>
@@ -251,26 +344,60 @@ button,.btn,.tab-btn,.num-ball,.help-btn,.pw-eye{-webkit-tap-highlight-color:tra
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-9"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0112 6c6.4 0 10 6 10 6a17 17 0 01-3.2 3.9M6.5 6.9C3.8 8.6 2 12 2 12s3.6 6 10 6c1.6 0 3-.3 4.3-.9"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.7L20 8"/><path d="M20 3v5h-5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
 </defs></svg>
 
 <header class="topbar">
   <div class="wordmark"><svg class="logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#c99a35"/><circle cx="16" cy="16" r="10" fill="#0e2a28"/><text x="16" y="20.5" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="11" fill="#f1dfae">90</text></svg><span>LotoMatic</span></div>
   <nav class="tabs">
     <button class="tab-btn active" onclick="switchTab('control',this)"><svg class="ic"><use href="#i-board"/></svg>Tirage</button>
-    <button class="tab-btn" onclick="switchTab('lots',this)"><svg class="ic"><use href="#i-list"/></svg>Programme</button>
-    <button class="tab-btn" onclick="switchTab('params',this)"><svg class="ic"><use href="#i-sliders"/></svg>Réglages</button>
+    <button class="tab-btn" onclick="switchTab('lots',this)"><svg class="ic"><use href="#i-list"/></svg>Mes parties</button>
     <button class="tab-btn" onclick="switchTab('auth',this)"><svg class="ic"><use href="#i-user"/></svg>Compte</button>
   </nav>
   <button class="help-btn" id="btn-help" onclick="openTuto()" title="Aide : à quoi servent les boutons" aria-label="Aide">?</button>
   <span id="user-display" class="user-badge">Mode hors-ligne</span>
 </header>
+<div class="subbar" id="share-bar" style="display:none"><span class="muted" id="share-prog-name"></span><button class="btn small primary" id="tour-share-btn" onclick="openShare()"><svg class="ic"><use href="#i-share"/></svg>Partager</button></div>
+<div class="visitor-banner" id="visitor-banner" style="display:none"><span><strong>Mode visiteur :</strong> les parties et programmes que vous créez ne sont pas enregistrés.</span><button class="btn small" onclick="leaveVisitor()">Se connecter ou créer un compte</button></div>
 
 <div class="main-container">
 <!-- TIRAGE -->
 <div id="tab-control" class="tab-content active"><div class="dashboard-grid">
-  <div class="card">
-    <div class="card-title"><span>Tableau de tirage</span><span class="count" id="drawn-count">0 / 90 sortis</span></div>
-    <div class="lotto-grid" id="admin-main-grid"></div>
+  <div class="col-left">
+    <div class="card" id="tour-settings">
+      <div class="card-title">Style</div>
+      <div class="settings-strip">
+        <div class="form-group"><label for="ui-theme-select">Style de la régie</label>
+          <select id="ui-theme-select" class="form-control" onchange="changeUITheme()">
+            <optgroup label="Sombres">
+              <option value="nuit">Nuit sapin</option><option value="ardoise">Ardoise bleue</option><option value="ocean">Océan</option><option value="bordeaux">Bordeaux</option><option value="ambre">Ambre</option>
+            </optgroup>
+            <optgroup label="Clairs"><option value="clair">Sapin clair</option><option value="gris">Gris doux, moins éblouissant</option></optgroup>
+          </select></div>
+        <div class="form-group"><label for="theme-select">Style de l'écran de salle</label>
+          <select id="theme-select" class="form-control" onchange="changeTheme()"></select></div>
+      </div>
+    </div>
+    <div class="card" id="tour-board">
+      <div class="card-title"><span>Tableau de tirage</span><span class="count" id="drawn-count">0 / 90 sortis</span></div>
+      <div class="lotto-grid" id="admin-main-grid"></div>
+    </div>
+    <div class="card" id="card-live">
+      <div class="card-title">Live sur téléphone</div>
+      <div class="info-line"><span>Spectateurs connectés</span><strong id="live-count">--</strong></div>
+      <div class="info-line"><span>Demandes des spectateurs</span><strong id="live-msgs">aucune</strong></div>
+      <div class="hint" id="live-state"></div>
+      <div class="form-group" style="margin-top:14px"><label>Documents pour les spectateurs (PDF ou JPEG)</label>
+        <div id="doc-list"></div>
+        <input type="text" id="doc-name" class="form-control" placeholder="Nom affiché (ex : Tarifs buvette)" maxlength="30" style="margin-bottom:8px">
+        <input type="file" id="doc-file" accept="application/pdf,image/jpeg,.pdf,.jpg,.jpeg" hidden onchange="onDocFile(this)">
+        <button class="btn" id="tour-doc-btn" onclick="$('doc-file').click()"><svg class="ic"><use href="#i-plus"/></svg>Ajouter un document</button>
+        <div class="hint">PDF (2 Mo maximum) ou JPEG. 3 documents au maximum : flyer du loto, tarifs de la buvette…</div></div>
+      <button class="btn small" onclick="resetStats()">Réinitialiser les statistiques</button>
+    </div>
   </div>
   <div>
     <div class="card">
@@ -287,6 +414,7 @@ button,.btn,.tab-btn,.num-ball,.help-btn,.pw-eye{-webkit-tap-highlight-color:tra
         <button class="btn" id="tour-undo" onclick="undoLastDraw()"><svg class="ic"><use href="#i-undo"/></svg>Annuler</button>
         <button class="btn danger" id="tour-reset" onclick="resetGame()"><svg class="ic"><use href="#i-reset"/></svg>Tout effacer</button>
       </div>
+      <button class="btn small ghost" id="mode-btn" style="margin-top:8px" onclick="toggleDrawMode()"></button>
     </div>
     <div class="card" id="tour-step-card">
       <div class="card-title">Partie en cours</div>
@@ -295,23 +423,41 @@ button,.btn,.tab-btn,.num-ball,.help-btn,.pw-eye{-webkit-tap-highlight-color:tra
       <div class="info-line"><span>Lot</span><strong id="info-lot-name">--</strong></div>
       <div class="info-line"><span>Donateur</span><strong id="info-sponsor-name">--</strong></div>
       <div class="info-line"><span>Consolation</span><strong id="info-cons-name">--</strong></div>
+      <button class="btn primary" id="tour-start-btn" style="margin-top:14px" onclick="startLoto()"><svg class="ic"><use href="#i-play"/></svg>Démarrer le loto</button>
+      <div class="hint" id="phase-hint" style="margin-top:6px"></div>
       <div class="step-nav" id="tour-step-nav" style="margin:14px 0 0">
         <button class="btn" onclick="prevStep()"><svg class="ic"><use href="#i-prev"/></svg>Précédente</button>
         <button class="btn" onclick="nextStep()">Suivante<svg class="ic"><use href="#i-next"/></svg></button>
       </div>
     </div>
-    <div class="card">
-      <div class="card-title">Salle et entracte</div>
+    <div class="card" id="tour-salle-card">
+      <div class="card-title">Écran de salle</div>
       <button class="btn dark" id="tour-open-salle" onclick="openProjectionWindow()"><svg class="ic"><use href="#i-monitor"/></svg>Ouvrir l'écran de salle</button>
+      <div class="salle-ctrl" id="tour-salle-ctrl">
+        <button class="btn small" onclick="salleFullscreen()" title="Plein écran sur l'écran de salle"><svg class="ic"><use href="#i-expand"/></svg>Plein écran</button>
+        <button class="btn small" onclick="salleRefresh()" title="Actualiser l'écran de salle"><svg class="ic"><use href="#i-refresh"/></svg>Actualiser</button>
+        <button class="btn small danger" onclick="salleClose()" title="Fermer l'écran de salle"><svg class="ic"><use href="#i-x"/></svg>Fermer</button>
+      </div>
       <button class="btn ghost" id="tour-preview-btn" style="margin-top:6px" onclick="togglePreview()"><svg class="ic"><use href="#i-eye"/></svg><span id="pv-btn-label">Afficher l'aperçu en direct</span></button>
       <button class="btn amber" id="btn-toggle-pause" style="margin-top:10px" onclick="togglePause()"><svg class="ic"><use href="#i-cup"/></svg> Lancer l'entracte</button>
     </div>
   </div>
 </div></div>
 
-<!-- PROGRAMME -->
+<!-- MES PARTIES -->
 <div id="tab-lots" class="tab-content">
   <div class="prog-grid">
+    <div class="card" id="card-prog" style="grid-column:1/-1">
+      <div class="card-title">Mes programmes</div>
+      <div class="prog-bar">
+        <select id="prog-select" class="form-control" onchange="switchProgram(this.value)"></select>
+        <button class="btn small" id="btn-newprog" onclick="newProgramPrompt()"><svg class="ic"><use href="#i-plus"/></svg>Nouveau</button>
+        <button class="btn small" id="btn-renprog" onclick="renameProgram()"><svg class="ic"><use href="#i-edit"/></svg>Renommer</button>
+        <button class="btn small danger" id="btn-delprog" onclick="deleteProgramPrompt()">Supprimer</button>
+      </div>
+      <div class="hint" id="prog-banner"></div>
+      <button class="btn small ghost" style="margin-top:8px" onclick="newEvening()">Recommencer la soirée</button>
+    </div>
     <div class="card" id="game-form-card">
       <div class="card-title"><span id="form-title">Ajouter la partie 1</span></div>
       <div class="form-group"><label for="new-game-type">Format</label>
@@ -320,7 +466,7 @@ button,.btn,.tab-btn,.num-ball,.help-btn,.pw-eye{-webkit-tap-highlight-color:tra
           <option value="Direct">Carton plein direct</option>
         </select></div>
       <div id="lots-fields"></div>
-      <div class="hint" style="margin:-4px 0 12px">Donateur : laissez vide si le lot vient de l'association.</div>
+      <div class="hint" style="margin:-4px 0 12px">Lot : 20 caractères maximum. Donateur : laissez vide si le lot vient de l'association. Entrée passe à la ligne suivante.</div>
       <button class="btn primary" id="btn-save-game" onclick="saveGame()"><svg class="ic"><use href="#i-plus"/></svg> Ajouter la partie</button>
       <button class="btn ghost" id="btn-cancel-edit" style="margin-top:6px;display:none" onclick="cancelEdit()">Annuler la modification</button>
     </div>
@@ -332,9 +478,14 @@ button,.btn,.tab-btn,.num-ball,.help-btn,.pw-eye{-webkit-tap-highlight-color:tra
     </div>
     <div class="card" id="card-assoc">
       <div class="card-title">Association organisatrice</div>
-      <div class="form-group" style="margin:0"><label for="assoc-name-input">Nom de l'association</label>
+      <div class="form-group"><label for="assoc-name-input">Nom de l'association</label>
         <input type="text" id="assoc-name-input" class="form-control" placeholder="Ex : Amicale des pêcheurs" onchange="saveAssocName()">
         <div class="hint">Affiché en bas de l'écran de salle, et indiqué comme donateur quand un lot n'en a pas.</div></div>
+      <div class="logo-row"><div class="logo-prev" id="logo-prev"></div>
+        <div><button class="btn small" id="tour-logo-btn" onclick="$('logo-file').click()"><svg class="ic"><use href="#i-plus"/></svg>Ajouter un logo (JPEG)</button>
+        <button class="btn small ghost" id="logo-remove" style="display:none" onclick="removeLogo()">Retirer le logo</button>
+        <div class="hint">Le logo est affiché en cercle sur l'écran de salle.</div></div></div>
+      <input type="file" id="logo-file" accept="image/jpeg,.jpg,.jpeg" hidden onchange="onLogoFile(this)">
     </div>
     <div class="card" id="card-cons">
       <div class="card-title">Lot de consolation</div>
@@ -342,18 +493,14 @@ button,.btn,.tab-btn,.num-ball,.help-btn,.pw-eye{-webkit-tap-highlight-color:tra
         <input type="text" id="cons-input" class="form-control" placeholder="Ex : Une boîte de chocolats" onchange="saveConsolation()">
         <div class="hint">Le même pour toutes les parties : affiché en petit sous le lot sur l'écran de salle, en cas d'égalité.</div></div>
     </div>
-    <div class="card" id="card-prog" style="display:none">
-      <div class="card-title">Programme affiché</div>
-      <div class="form-group" style="margin:0"><select id="prog-select" class="form-control" onchange="switchProgram(this.value)"></select>
-        <div class="hint" id="prog-banner"></div></div>
-    </div>
-    <div class="card" id="card-share" style="display:none">
-      <div class="card-title">Partager ce programme</div>
-      <div class="form-group"><label for="admin-email">Ajouter un administrateur (adresse e-mail)</label>
-        <div style="display:flex;gap:8px"><input type="email" id="admin-email" class="form-control" placeholder="prenom@exemple.fr" onkeydown="if(event.key==='Enter'){event.preventDefault();addAdmin();}"><button class="btn primary auto" onclick="addAdmin()">Ajouter</button></div>
-        <div class="hint">Un administrateur peut modifier les parties de ce programme. Il doit se connecter à LotoMatic avec cette adresse e-mail.</div></div>
-      <div id="admin-list"></div>
-      <div class="msg" id="share-msg"></div>
+    <div class="card" id="card-msgs">
+      <div class="card-title">Messages d'accueil et de fin</div>
+      <div class="form-group"><label for="welcome-input">Message d'accueil</label>
+        <input type="text" id="welcome-input" class="form-control" maxlength="120" placeholder="Bienvenue ! Le loto va bientôt commencer." onchange="saveMessages()">
+        <div class="hint">Affiché sur l'écran de salle jusqu'au démarrage du loto.</div></div>
+      <div class="form-group" style="margin:0"><label for="end-input">Message de fin</label>
+        <input type="text" id="end-input" class="form-control" maxlength="120" placeholder="Merci d'avoir participé, à bientôt !" onchange="saveMessages()">
+        <div class="hint">S'affiche en grand, en bas de l'écran, avec le dernier lot.</div></div>
     </div>
   </div>
   <div class="card" style="margin-top:20px">
@@ -362,57 +509,61 @@ button,.btn,.tab-btn,.num-ball,.help-btn,.pw-eye{-webkit-tap-highlight-color:tra
   </div>
 </div>
 
-<!-- RÉGLAGES -->
-<div id="tab-params" class="tab-content"><div class="narrow">
-  <div class="card"><div class="card-title">Apparence de la régie</div>
-    <div class="form-group" style="margin:0"><select id="ui-theme-select" class="form-control" onchange="changeUITheme()">
-      <optgroup label="Sombres">
-        <option value="nuit">Nuit sapin</option>
-        <option value="ardoise">Ardoise bleue</option>
-        <option value="ocean">Océan</option>
-        <option value="bordeaux">Bordeaux</option>
-        <option value="ambre">Ambre</option>
-      </optgroup>
-      <optgroup label="Clairs">
-        <option value="clair">Sapin clair</option>
-        <option value="gris">Gris doux, moins éblouissant</option>
-      </optgroup></select></div></div>
-  <div class="card"><div class="card-title">Mode de tirage</div>
-    <div class="form-group" style="margin:0"><select id="draw-mode-select" class="form-control" onchange="changeDrawMode()">
-      <option value="random">Tirage aléatoire (bouton ou barre Espace)</option>
-      <option value="manual">Saisie des numéros du boulier</option></select></div></div>
-  <div class="card"><div class="card-title">Thème de l'écran de salle</div>
-    <div class="form-group" style="margin:0"><select id="theme-select" class="form-control" onchange="changeTheme()"></select></div></div>
-</div></div>
-
 <!-- COMPTE -->
 <div id="tab-auth" class="tab-content"><div class="narrow">
   <div class="card only-locked" id="auth-welcome">
     <div class="card-title">Bienvenue sur LotoMatic</div>
-    <p class="muted">Pour utiliser l'application, connectez-vous ou créez un compte gratuit. Vos parties seront enregistrées automatiquement et vous les retrouverez sur tous vos appareils.</p>
+    <p class="muted" id="auth-join-note">Pour utiliser l'application, connectez-vous ou créez un compte gratuit. Vos parties seront enregistrées automatiquement et vous les retrouverez sur tous vos appareils.</p>
   </div>
   <div class="card" id="auth-nocfg" style="display:none">
     <div class="card-title">Synchronisation non activée</div>
     <p class="muted">Pour retrouver vos parties sur tous vos appareils, l'application doit être reliée à un compte en ligne gratuit (Firebase). Il faut renseigner la clé dans la ligne <code>const FIREBASE</code> au début du code. En attendant, vos parties sont enregistrées sur cet appareil.</p>
   </div>
   <div class="card" id="auth-in">
-    <div class="card-title">Connexion à votre compte</div>
+    <div class="seg"><button type="button" id="seg-login" class="on" onclick="setAuthMode('login')">Connexion</button><button type="button" id="seg-signup" onclick="setAuthMode('signup')">Créer un compte</button></div>
+    <div id="signup-names" style="display:none">
+      <div class="row2"><div class="form-group"><label for="auth-nom">Nom</label><input type="text" id="auth-nom" class="form-control" autocomplete="family-name"></div>
+      <div class="form-group"><label for="auth-prenom">Prénom</label><input type="text" id="auth-prenom" class="form-control" autocomplete="given-name"></div></div>
+    </div>
     <div class="form-group"><label for="auth-email">Adresse e-mail</label><input type="email" id="auth-email" class="form-control" placeholder="association@exemple.fr" autocomplete="username"></div>
     <div class="form-group"><label for="auth-password">Mot de passe</label>
       <div class="pw-wrap"><input type="password" id="auth-password" class="form-control" autocomplete="current-password"><button type="button" class="pw-eye" id="pw-eye" onclick="togglePw()" aria-label="Afficher le mot de passe" title="Afficher ou masquer le mot de passe"><svg class="ic"><use href="#i-eye"/></svg></button></div>
       <div class="hint">6 caractères minimum. Touchez l'œil pour vérifier ce que vous tapez.</div></div>
-    <div class="row" style="margin-top:16px">
-      <button class="btn primary" onclick="authSubmit('login')">Se connecter</button>
-      <button class="btn" onclick="authSubmit('signup')">Créer le compte</button>
-    </div>
-    <button class="btn ghost" style="margin-top:8px" onclick="forgotPassword()">Mot de passe oublié ?</button>
+    <div id="signup-phone" style="display:none"><div class="form-group"><label for="auth-phone">Numéro de téléphone (facultatif)</label><input type="tel" id="auth-phone" class="form-control" autocomplete="tel" placeholder="06 12 34 56 78"><div class="hint">Pratique en cas d'oubli de mot de passe.</div></div></div>
+    <button class="btn primary" id="auth-go" style="margin-top:6px" onclick="authSubmit()">Se connecter</button>
+    <button class="btn ghost" id="auth-forgot" style="margin-top:6px" onclick="forgotPassword()">Mot de passe oublié ?</button>
+    <div class="visitor-box"><button class="btn" id="tour-visitor-btn" onclick="enterVisitor()">Continuer en visiteur</button>
+      <div class="hint">Le mode visiteur permet de tester le site avec des parties d'exemple. <strong>Rien n'y est enregistré</strong> : ni les parties, ni les programmes que vous créez.</div></div>
+  </div>
+  <div class="card" id="auth-visitor" style="display:none">
+    <div class="card-title">Mode visiteur</div>
+    <p class="muted">Vous testez LotoMatic avec des parties d'exemple. Rien de ce que vous faites ici n'est enregistré, et le suivi sur téléphone (QR code) n'est pas disponible. Créez un compte gratuit pour enregistrer vos parties.</p>
+    <button class="btn primary" style="margin-top:12px" onclick="leaveVisitor()">Se connecter ou créer un compte</button>
   </div>
   <div class="card" id="auth-out" style="display:none">
     <div class="card-title">Votre compte</div>
-    <div class="info-line"><span>Connecté</span><strong id="auth-who">--</strong></div>
-    <div class="hint" id="auth-state" style="margin-bottom:14px"></div>
+    <div class="info-line"><span>Nom</span><strong id="auth-name">--</strong></div>
+    <div class="info-line"><span>Adresse e-mail</span><strong id="auth-who">--</strong></div>
+    <div class="info-line"><span>Téléphone</span><strong id="auth-tel">--</strong></div>
+    <div class="hint" id="auth-state" style="margin:10px 0 14px"></div>
     <button class="btn" id="tour-sync" onclick="syncNow()">Synchroniser maintenant</button>
+    <button class="btn" id="tour-settings-btn" style="margin-top:8px" onclick="toggleSettings()"><svg class="ic"><use href="#i-down"/></svg>Paramètres</button>
     <button class="btn ghost danger" id="tour-logout" style="margin-top:8px" onclick="logoutUser()">Se déconnecter</button>
+  </div>
+  <div class="card" id="settings-card" style="display:none">
+    <div class="card-title">Paramètres</div>
+    <div class="hint" style="margin:-6px 0 12px">Ces réglages ne changent rien à l'écran de salle ni au suivi sur téléphone.</div>
+    <label class="check"><input type="checkbox" id="pref-confirm" onchange="savePrefs()"> Demander une confirmation avant « Tout effacer »</label>
+    <label class="check"><input type="checkbox" id="pref-space" onchange="savePrefs()"> Barre Espace pour tirer un numéro</label>
+    <label class="check"><input type="checkbox" id="pref-big" onchange="savePrefs()"> Texte plus grand dans la régie</label>
+    <label class="check"><input type="checkbox" id="pref-beep" onchange="savePrefs()"> Petit bip à chaque numéro tiré (régie seulement)</label>
+    <label class="check"><input type="checkbox" id="pref-speak" onchange="savePrefs()"> Annoncer le numéro à voix haute (régie seulement)</label>
+    <div class="card-title" style="margin-top:18px">Mon profil</div>
+    <div class="row2"><div class="form-group"><label for="pf-nom">Nom</label><input type="text" id="pf-nom" class="form-control"></div>
+    <div class="form-group"><label for="pf-prenom">Prénom</label><input type="text" id="pf-prenom" class="form-control"></div></div>
+    <div class="form-group"><label for="pf-phone">Téléphone (facultatif)</label><input type="tel" id="pf-phone" class="form-control"></div>
+    <button class="btn" onclick="saveProfile()">Enregistrer mon profil</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="replayTour()">Revoir la visite guidée</button>
   </div>
   <div class="msg" id="auth-msg"></div>
 </div></div>
@@ -426,6 +577,31 @@ button,.btn,.tab-btn,.num-ball,.help-btn,.pw-eye{-webkit-tap-highlight-color:tra
   <div class="pv-wrap" id="pv-wrap"><div class="pv-stage projection-view" id="p-body"></div></div>
   <div class="pv-foot" id="pv-foot"></div>
 </div>
+
+<!-- FENÊTRES : logo, partage, personnes -->
+<div class="modal" id="logo-modal"><div class="modal-card">
+  <h3>Logo de l'association</h3><p class="muted" style="margin:4px 0 10px">Déplacez l'image et réglez le zoom : seule la partie dans le cercle sera conservée.</p>
+  <canvas id="crop-canvas" width="280" height="280"></canvas>
+  <input type="range" id="crop-zoom" min="1" max="4" step="0.01" value="1" oninput="cropZoom(this.value)" aria-label="Zoom">
+  <div class="modal-actions"><button class="btn" onclick="closeModal('logo-modal')">Annuler</button><button class="btn primary" onclick="cropValidate()">Valider le logo</button></div>
+</div></div>
+<div class="modal" id="share-modal"><div class="modal-card">
+  <h3>Partager ce programme</h3>
+  <p class="muted" style="margin:4px 0 12px">Toute personne qui ouvre ce lien et se connecte à LotoMatic peut modifier les parties de ce programme. Aucune adresse e-mail n'est nécessaire.</p>
+  <div id="share-link-box"></div>
+  <button class="btn" id="tour-people-btn" style="margin-top:10px" onclick="openPeople()"><svg class="ic"><use href="#i-user"/></svg>Personnes ayant accès au programme</button>
+  <div class="msg" id="share-msg"></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('share-modal')">Fermer</button></div>
+</div></div>
+<div class="modal" id="people-modal"><div class="modal-card wide">
+  <h3>Personnes ayant accès au programme</h3>
+  <div class="card-title" style="margin:12px 0 6px">Accès</div>
+  <div id="people-list"></div>
+  <div class="card-title" style="margin:16px 0 6px">Modifications</div>
+  <div id="activity-list"></div>
+  <div class="modal-actions"><button class="btn" onclick="closeModal('people-modal')">Fermer</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
 
 <!-- VISITE GUIDÉE -->
 <div class="tour" id="tuto" role="dialog" aria-modal="true" aria-labelledby="tuto-title">
@@ -492,11 +668,26 @@ function applyTheme(el, id) {
   el.classList.toggle('is-light', !!t.light);
 }
 
+/* ===== ANIMATIONS DES THÈMES : [type, couleur, nombre de particules] ===== */
+const FX = {
+  classic: ['sparkle', '#f5d27a', 26], ocean: ['bubble', '#bfe9ff', 22], foret: ['firefly', '#d6ff9a', 22], bordeaux: ['ember', '#ffb6a0', 20],
+  violet: ['star', '#e3d5ff', 30], ardoise: ['dust', '#c9d6ff', 26], emeraude: ['sparkle', '#aaf5cf', 26], rubis: ['bokeh', '#ff9fb0', 12],
+  saphir: ['wave', '#8fb4ff', 2], mandarine: ['ember', '#ffd08a', 24], etoile: ['star', '#fff1b8', 44], graphite: ['sweep', '#ffffff', 3],
+  neon: ['neon', '#37f5d4', 7], noir: ['dust', '#e3b341', 28], clair: ['cloud', '#ffffff', 8], ciel: ['cloud', '#ffffff', 8],
+  menthe: ['bubble', '#ffffff', 16], rose: ['bokeh', '#ffffff', 10], sable: ['dust', '#ffffff', 18], pink: ['heart', '#ffc0dd', 16],
+  halloween: ['bat', '#0b0502', 7], noel: ['snow', '#ffffff', 46], valentin: ['heart', '#ffc2d2', 20]
+};
+const DEFAULT_WELCOME = "Bienvenue ! Le loto va bientôt commencer.";
+const DEFAULT_END = "Merci d'avoir participé, à bientôt !";
+
 /* ===== ÉTAT ===== */
 let drawnNumbers = [], currentTheme = 'classic', drawMode = 'random', projWindow = null;
 let isPaused = false, pauseTimerInterval = null, pauseEnd = 0, pauseSecondsLeft = 0, pauseEndedWaiting = false, pauseMessage = '';
-let assocName = '', consolation = '', currentProgIdx = 0, currentStepKeyIdx = 0, programList = [];
-let keysAdded = false, needsPush = false;
+let assocName = '', consolation = '', welcomeMsg = '', endMsg = '', logo = '', currentProgIdx = 0, currentStepKeyIdx = 0, programList = [];
+let phase = 'welcome';                       // welcome : accueil, play : loto en cours, end : fin de soirée
+let stats = { d: new Array(90).fill(0), w: new Array(90).fill(0) };   // d : fois sortis, w : fois gagnants (par programme)
+let keysAdded = false, needsPush = false, visitor = false;
+let prefs = { confirmClear: true, spaceKey: true, bigText: false, beep: false, speak: false };
 
 function rid(n) {
   const a = 'abcdefghijklmnopqrstuvwxyz0123456789'; let s = '';
@@ -508,6 +699,7 @@ let _idc = 0;
 function newId() { return Date.now() * 1000 + (++_idc % 1000); }
 const LOT_KEYS = { Landaise: ['1 Ligne', '2 Lignes', 'Carton Plein'], Direct: ['Carton Plein'] };
 const LOT_LABEL = { '1 Ligne': '1 ligne', '2 Lignes': '2 lignes', 'Carton Plein': 'Carton plein' };
+const MAX_LOT = 20, MAX_DONOR = 30;
 
 /* Met au bon format les parties (anciennes sauvegardes comprises). Chaque élément reçoit une clé « liveKey » pour le QR code. */
 function normalizeProgram(list) {
@@ -525,6 +717,18 @@ function normalizeProgram(list) {
   });
 }
 function legacyCons(list) { const g = (Array.isArray(list) ? list : []).find(x => x && x.consolation); return g ? String(g.consolation) : ''; }
+function demoProgram() {                    // parties d'exemple, uniquement pour le mode visiteur
+  return {
+    programList: normalizeProgram([
+      { id: 1, type: 'Landaise', lots: { '1 Ligne': { name: 'Bouteille de vin', donor: '' }, '2 Lignes': { name: 'Panier gourmand', donor: 'Boulangerie du coin' }, 'Carton Plein': { name: 'Jambon entier', donor: '' } } },
+      { isPause: true, id: 2, durationMins: 10, message: 'Buvette et crêpes ouvertes !' },
+      { id: 3, type: 'Landaise', lots: { '1 Ligne': { name: 'Cafetière', donor: '' }, '2 Lignes': { name: 'Bon cadeau 50 €', donor: 'Commerçants du village' }, 'Carton Plein': { name: 'Vélo électrique', donor: '' } } },
+      { id: 4, type: 'Direct', lots: { 'Carton Plein': { name: 'Téléviseur 43 pouces', donor: 'Commerçants du village' } } }
+    ]),
+    assoc: 'Association de démonstration', cons: 'Boîte de chocolats',
+    wm: 'Bienvenue à la soirée loto de démonstration !', em: 'Merci à tous, à bientôt !'
+  };
+}
 
 const _mem = {};
 const store = {
@@ -542,6 +746,31 @@ window.addEventListener('error', e => {
 const $ = id => document.getElementById(id);
 const ic = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT = null;
+function toast(msg, ms) {
+  const t = $('toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 4200);
+}
+const openModal = id => $(id).classList.add('open');
+const closeModal = id => $(id).classList.remove('open');
+
+/* ---------- préférences de cet appareil (n'ont aucun effet sur la salle ni sur les téléphones) ---------- */
+function loadPrefs() { try { Object.assign(prefs, JSON.parse(store.get('lm_prefs') || '{}')); } catch (e) {} applyPrefs(); }
+function applyPrefs() {
+  document.documentElement.classList.toggle('big-text', !!prefs.bigText);
+  const set = (id, v) => { const e = $(id); if (e) e.checked = !!v; };
+  set('pref-confirm', prefs.confirmClear); set('pref-space', prefs.spaceKey); set('pref-big', prefs.bigText); set('pref-beep', prefs.beep); set('pref-speak', prefs.speak);
+}
+function savePrefs() {
+  prefs = { confirmClear: $('pref-confirm').checked, spaceKey: $('pref-space').checked, bigText: $('pref-big').checked, beep: $('pref-beep').checked, speak: $('pref-speak').checked };
+  store.set('lm_prefs', JSON.stringify(prefs)); applyPrefs();
+}
+let audioCtx = null;
+function announce(n) {
+  if (prefs.beep) { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = 880; g.gain.value = .08; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + .09); } catch (e) {} }
+  if (prefs.speak && window.speechSynthesis) { try { const u = new SpeechSynthesisUtterance(String(n)); u.lang = 'fr-FR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+}
 
 function applyUI(v) {
   v = v || 'clair'; document.documentElement.setAttribute('data-ui', v);
@@ -568,6 +797,7 @@ function buildThemeSelect() {
 function init() {
   if (IS_SALLE) { initSalle(); return; }
   try { checkStorage(); } catch (e) { console.error(e); }
+  try { loadPrefs(); } catch (e) { console.error(e); }
   try { applyUI(store.get('lm_ui')); } catch (e) { console.error(e); }
   try { buildThemeSelect(); } catch (e) { console.error(e); }
   try { renderAdminMainGrid(); } catch (e) { console.error(e); }
@@ -580,25 +810,32 @@ function init() {
   try { updateCurrentStepInfo(); } catch (e) { console.error(e); }
   try { updateState(); updateUserBadge(); } catch (e) { console.error(e); }
   try { initPreview(); } catch (e) { console.error(e); }
+  try { readJoinParam(); } catch (e) { console.error(e); }
   try { initCloud(); } catch (e) { console.error(e); }
   document.addEventListener('keydown', e => {
     const t = document.activeElement.tagName;
-    if (e.code === 'Space' && !tutoOpen && drawMode === 'random' && t !== 'INPUT' && t !== 'SELECT' && t !== 'BUTTON' &&
-        $('tab-control').classList.contains('active')) { e.preventDefault(); drawRandom(); }
+    if (e.code === 'Space' && prefs.spaceKey && !tutoOpen && drawMode === 'random' && t !== 'INPUT' && t !== 'SELECT' && t !== 'BUTTON' && t !== 'TEXTAREA' &&
+        $('tab-control').classList.contains('active') && !document.querySelector('.modal.open')) { e.preventDefault(); drawRandom(); }
   });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
 function applyFields() {
-  $('draw-mode-select').value = drawMode; $('theme-select').value = currentTheme;
+  $('theme-select').value = currentTheme;
   $('assoc-name-input').value = assocName; $('cons-input').value = consolation;
+  $('welcome-input').value = welcomeMsg; $('end-input').value = endMsg;
   $('draw-mode-random-box').style.display = drawMode === 'random' ? 'block' : 'none';
   $('draw-mode-manual-box').style.display = drawMode === 'manual' ? 'block' : 'none';
+  $('mode-btn').textContent = drawMode === 'random' ? 'Mode : tirage aléatoire (passer à la saisie des numéros)' : 'Mode : saisie des numéros du boulier (passer au tirage aléatoire)';
+  renderLogoPrev();
 }
+function toggleDrawMode() { drawMode = drawMode === 'random' ? 'manual' : 'random'; applyFields(); saveData(); focusManual(); }
+function changeTheme() { currentTheme = $('theme-select').value; saveData(); syncProjection(); }
 function switchTab(id, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
   btn.classList.add('active'); $('tab-' + id).classList.add('active');
+  const sb = $('share-bar'); if (sb) renderShareBar();
   if (id === 'control') focusManual();
 }
 
@@ -611,16 +848,19 @@ function renderAdminMainGrid() {
     b.onclick = () => toggleNumber(i); g.appendChild(b);
   }
 }
+const bumpDraw = (n, d) => { stats.d[n - 1] = Math.max(0, (stats.d[n - 1] || 0) + d); };
+function autoStart() { if (phase === 'welcome') phase = 'play'; }      // un premier numéro tiré démarre le loto
 function toggleNumber(n) {
   const i = drawnNumbers.indexOf(n);
-  if (i > -1) drawnNumbers.splice(i, 1); else drawnNumbers.push(n);
+  if (i > -1) { drawnNumbers.splice(i, 1); bumpDraw(n, -1); } else { autoStart(); drawnNumbers.push(n); bumpDraw(n, 1); }
   updateState();
 }
 function drawRandom() {
   if (isPaused) return alert("Arrêtez l'entracte avant de tirer !");
   const av = []; for (let i = 1; i <= 90; i++) if (!drawnNumbers.includes(i)) av.push(i);
   if (!av.length) return alert("Tous les numéros sont sortis !");
-  drawnNumbers.push(av[Math.floor(Math.random() * av.length)]);
+  const n = av[Math.floor(Math.random() * av.length)];
+  autoStart(); drawnNumbers.push(n); bumpDraw(n, 1); announce(n);
   updateState();
 }
 function handleManualInput(input) {
@@ -637,11 +877,12 @@ function drawManual() {
   const v = parseInt(raw, 10); input.value = '';
   if (isNaN(v) || v < 1 || v > 90) { alert("Veuillez saisir un numéro entre 1 et 90."); focusManual(); return; }
   if (drawnNumbers.includes(v)) { alert("Le numéro " + v + " a déjà été tiré !"); focusManual(); return; }
-  drawnNumbers.push(v); updateState(); focusManual();
+  autoStart(); drawnNumbers.push(v); bumpDraw(v, 1); announce(v); updateState(); focusManual();
 }
 function focusManual() { if (drawMode === 'manual') setTimeout(() => $('manual-num-input').focus(), 50); }
-function undoLastDraw() { if (drawnNumbers.length) { drawnNumbers.pop(); updateState(); } }
-function resetGame() { if (confirm("Réinitialiser tous les tirages ?")) { drawnNumbers = []; updateState(); } }
+function undoLastDraw() { if (drawnNumbers.length) { const n = drawnNumbers.pop(); bumpDraw(n, -1); updateState(); } }
+function resetGame() { if (!prefs.confirmClear || confirm("Réinitialiser tous les tirages ?")) { drawnNumbers = []; updateState(); } }
+function resetStats() { if (confirm("Remettre à zéro les statistiques de ce programme (numéros les plus sortis, numéros gagnants) ?")) { stats = { d: new Array(90).fill(0), w: new Array(90).fill(0) }; stats.d = stats.d.map((_, i) => drawnNumbers.includes(i + 1) ? 1 : 0); updateState(); toast('Statistiques remises à zéro.'); } }
 
 function updateState() {
   $('drawn-count').textContent = drawnNumbers.length + ' / 90 sortis';
@@ -651,7 +892,23 @@ function updateState() {
     const b = $('admin-ball-' + i); b.className = 'num-ball';
     if (drawnNumbers.includes(i)) { b.classList.add('drawn'); if (i === last) b.classList.add('last-drawn'); }
   }
-  saveData(); syncProjection();
+  renderPhaseUI(); saveData(); syncProjection();
+}
+
+/* ---------- DÉMARRAGE ET FIN DU LOTO ---------- */
+function renderPhaseUI() {
+  const b = $('tour-start-btn'), h = $('phase-hint'); if (!b) return;
+  b.style.display = phase === 'welcome' ? '' : 'none';
+  h.textContent = phase === 'welcome' ? "Le message d'accueil s'affiche dans la salle tant que le loto n'est pas démarré (un premier numéro tiré le démarre aussi)."
+    : phase === 'end' ? "Fin de soirée : le message de fin s'affiche dans la salle. « Précédente » pour revenir au jeu." : '';
+}
+function startLoto() { if (phase === 'welcome') { phase = 'play'; updateCurrentStepInfo(); toast('Le loto est démarré.'); } }
+function endLoto() { phase = 'end'; if (isPaused) stopPause(true); updateCurrentStepInfo(); }
+function recordWin() { if (drawnNumbers.length) { const n = drawnNumbers[drawnNumbers.length - 1]; stats.w[n - 1] = (stats.w[n - 1] || 0) + 1; } }   // on change de lot : quelqu'un a gagné
+function newEvening() {
+  if (!confirm("Recommencer la soirée ? Les numéros tirés, les statistiques et l'avancement seront remis à zéro (vos parties sont conservées).")) return;
+  drawnNumbers = []; stats = { d: new Array(90).fill(0), w: new Array(90).fill(0) }; currentProgIdx = 0; currentStepKeyIdx = 0; phase = 'welcome';
+  if (isPaused) stopPause(true); updateCurrentStepInfo(); updateState(); toast('Soirée remise à zéro : le message d\'accueil est de retour.');
 }
 
 /* ---------- ÉTAPES ---------- */
@@ -659,7 +916,7 @@ const stepsOf = g => g && g.lots ? Object.keys(g.lots) : [];
 function updateCurrentStepInfo(autoPause) {
   const item = programList[currentProgIdx];
   const set = (id, v) => { $(id).textContent = v; };
-  if (!item) { ['info-step-name','info-lot-name','info-sponsor-name','info-cons-name'].forEach(i => set(i, '--')); set('info-game-name', 'Aucune partie'); return syncProjection(); }
+  if (!item) { ['info-step-name','info-lot-name','info-sponsor-name','info-cons-name'].forEach(i => set(i, '--')); set('info-game-name', 'Aucune partie'); renderPhaseUI(); return syncProjection(); }
   if (item.isPause) {
     set('info-game-name', 'Entracte'); set('info-step-name', 'Pause'); set('info-lot-name', item.message);
     set('info-sponsor-name', '--'); set('info-cons-name', '--');
@@ -669,18 +926,23 @@ function updateCurrentStepInfo(autoPause) {
     set('info-game-name', gameName(currentProgIdx)); set('info-step-name', k); set('info-lot-name', lot.name);
     set('info-sponsor-name', donorOf(lot) || '--'); set('info-cons-name', consolation || '--');
   }
-  saveData(); syncProjection();
+  renderPhaseUI(); saveData(); syncProjection();
 }
 function nextStep() {
+  if (phase === 'welcome') { startLoto(); return; }
   const item = programList[currentProgIdx]; if (!item) return;
+  if (phase === 'end') return toast("C'est la fin du programme. « Précédente » permet de revenir au jeu.");
   if (isPaused) stopPause(true);
-  if (item.isPause) { if (currentProgIdx < programList.length - 1) { currentProgIdx++; currentStepKeyIdx = 0; } else alert("Fin du programme !"); }
+  if (!item.isPause) recordWin();
+  if (item.isPause) { if (currentProgIdx < programList.length - 1) { currentProgIdx++; currentStepKeyIdx = 0; } else { endLoto(); return; } }
   else if (currentStepKeyIdx < stepsOf(item).length - 1) currentStepKeyIdx++;
   else if (currentProgIdx < programList.length - 1) { currentProgIdx++; currentStepKeyIdx = 0; }
-  else alert("Fin du programme du loto !");
+  else { endLoto(); return; }                                    // dernier lot gagné : message de fin
   updateCurrentStepInfo(true);
 }
 function prevStep() {
+  if (phase === 'welcome') return;
+  if (phase === 'end') { phase = 'play'; updateCurrentStepInfo(); return; }
   if (isPaused) stopPause(true);
   if (currentStepKeyIdx > 0) currentStepKeyIdx--;
   else if (currentProgIdx > 0) {
@@ -705,16 +967,24 @@ function renderLotFields(type, lots) {
     const v = (lots && lots[k]) || { name: '', donor: '' };
     const b = document.createElement('div'); b.className = 'lot-block'; b.dataset.key = k;
     b.innerHTML = `<div class="lot-head">${LOT_LABEL[k]}</div>
-      <div class="lot-row"><div><label>Lot</label><input type="text" class="form-control" data-f="name" placeholder="Ex : Bouteille de vin"></div>
-      <div><label>Donateur</label><input type="text" class="form-control" data-f="donor" placeholder="Association"></div></div>`;
-    b.querySelector('[data-f=name]').value = v.name; b.querySelector('[data-f=donor]').value = v.donor;
+      <div class="lot-row"><div><label>Lot</label><input type="text" class="form-control" data-f="name" maxlength="${MAX_LOT}" placeholder="Ex : Bouteille de vin" onkeydown="lotKeydown(event)" oninput="lotCount(this)"><div class="cnt"></div></div>
+      <div><label>Donateur</label><input type="text" class="form-control" data-f="donor" maxlength="${MAX_DONOR}" placeholder="Association" onkeydown="lotKeydown(event)" oninput="lotCount(this)"><div class="cnt"></div></div></div>`;
+    b.querySelector('[data-f=name]').value = v.name.slice(0, MAX_LOT); b.querySelector('[data-f=donor]').value = v.donor.slice(0, MAX_DONOR);
+    b.querySelectorAll('input').forEach(lotCount);
     box.appendChild(b);
   });
+}
+function lotCount(el) { const c = el.parentNode.querySelector('.cnt'); if (c) c.textContent = el.value.length + ' / ' + el.maxLength; }
+function lotKeydown(e) {                       // Entrée : on saute à la ligne suivante
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  const inputs = [...document.querySelectorAll('#lots-fields input')], i = inputs.indexOf(e.target);
+  if (i >= 0 && i < inputs.length - 1) inputs[i + 1].focus(); else $('btn-save-game').focus();
 }
 function readLotFields() {
   const out = {};
   document.querySelectorAll('#lots-fields .lot-block').forEach(b => {
-    out[b.dataset.key] = { name: b.querySelector('[data-f=name]').value.trim(), donor: b.querySelector('[data-f=donor]').value.trim() };
+    out[b.dataset.key] = { name: b.querySelector('[data-f=name]').value.trim().slice(0, MAX_LOT), donor: b.querySelector('[data-f=donor]').value.trim().slice(0, MAX_DONOR) };
   });
   return out;
 }
@@ -756,6 +1026,70 @@ function addPauseToProgram() {
 }
 function saveAssocName() { assocName = $('assoc-name-input').value.trim(); updateCurrentStepInfo(); }
 function saveConsolation() { consolation = $('cons-input').value.trim(); updateCurrentStepInfo(); }
+function saveMessages() { welcomeMsg = $('welcome-input').value.trim(); endMsg = $('end-input').value.trim(); saveData(); syncProjection(); }
+
+/* ---------- LOGO DE L'ASSOCIATION (JPEG, découpé en cercle) ---------- */
+const CROP_SIZE = 280, CROP_D = 240, CROP_PAD = 20;
+let crop = { img: null, z: 1, base: 1, x: 0, y: 0, drag: null, ready: false };
+function renderLogoPrev() {
+  const p = $('logo-prev'); if (!p) return;
+  p.innerHTML = logo ? '<img alt="Logo" src="' + logo + '">' : 'Aucun logo';
+  $('logo-remove').style.display = logo ? '' : 'none';
+}
+function onLogoFile(inp) {
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  if (!/\.jpe?g$/i.test(f.name) && f.type !== 'image/jpeg') return toast('Le logo doit être une image JPEG (.jpg).');
+  const rd = new FileReader();
+  rd.onload = () => {
+    const b = new Uint8Array(rd.result.slice(0, 3));
+    if (!(b[0] === 0xFF && b[1] === 0xD8)) return toast("Ce fichier n'est pas un vrai JPEG.");
+    const img = new Image(), url = URL.createObjectURL(new Blob([rd.result], { type: 'image/jpeg' }));
+    img.onload = () => { crop.img = img; initCrop(); openModal('logo-modal'); };
+    img.onerror = () => toast('Image illisible.'); img.src = url;
+  };
+  rd.readAsArrayBuffer(f);
+}
+function initCrop() {
+  const im = crop.img, cv = $('crop-canvas');
+  crop.base = CROP_D / Math.min(im.width, im.height); crop.z = 1; $('crop-zoom').value = 1;
+  crop.x = CROP_PAD + (CROP_D - im.width * crop.base) / 2; crop.y = CROP_PAD + (CROP_D - im.height * crop.base) / 2;
+  if (!crop.ready) {
+    crop.ready = true;
+    cv.addEventListener('pointerdown', e => { crop.drag = { px: e.clientX, py: e.clientY, x: crop.x, y: crop.y }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', e => {
+      if (!crop.drag) return; const k = CROP_SIZE / cv.getBoundingClientRect().width;
+      crop.x = crop.drag.x + (e.clientX - crop.drag.px) * k; crop.y = crop.drag.y + (e.clientY - crop.drag.py) * k; cropClamp(); cropDraw();
+    });
+    const up = () => { crop.drag = null; cv.style.cursor = 'grab'; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('wheel', e => { e.preventDefault(); const z = Math.max(1, Math.min(4, crop.z - Math.sign(e.deltaY) * 0.1)); $('crop-zoom').value = z; cropZoom(z); }, { passive: false });
+  }
+  cropDraw();
+}
+function cropClamp() {
+  const s = crop.base * crop.z, w = crop.img.width * s, h = crop.img.height * s;
+  crop.x = Math.min(CROP_PAD, Math.max(CROP_PAD + CROP_D - w, crop.x)); crop.y = Math.min(CROP_PAD, Math.max(CROP_PAD + CROP_D - h, crop.y));
+}
+function cropZoom(v) {
+  const nz = parseFloat(v), r = nz / crop.z, c = CROP_SIZE / 2;
+  crop.x = c - (c - crop.x) * r; crop.y = c - (c - crop.y) * r; crop.z = nz; cropClamp(); cropDraw();
+}
+function cropDraw() {
+  const cv = $('crop-canvas'), g = cv.getContext('2d'), s = crop.base * crop.z, im = crop.img, c = CROP_SIZE / 2;
+  g.clearRect(0, 0, CROP_SIZE, CROP_SIZE); g.fillStyle = '#fff'; g.fillRect(0, 0, CROP_SIZE, CROP_SIZE);
+  g.drawImage(im, crop.x, crop.y, im.width * s, im.height * s);
+  g.save(); g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.rect(0, 0, CROP_SIZE, CROP_SIZE); g.arc(c, c, CROP_D / 2, 0, Math.PI * 2, true); g.fill('evenodd'); g.restore();
+  g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(c, c, CROP_D / 2, 0, Math.PI * 2); g.stroke();
+}
+function cropValidate() {
+  const im = crop.img, s = crop.base * crop.z, k = 256 / CROP_D, out = document.createElement('canvas'); out.width = out.height = 256;
+  const g = out.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256);
+  g.save(); g.beginPath(); g.arc(128, 128, 128, 0, Math.PI * 2); g.clip();
+  g.drawImage(im, (crop.x - CROP_PAD) * k, (crop.y - CROP_PAD) * k, im.width * s * k, im.height * s * k); g.restore();
+  logo = out.toDataURL('image/jpeg', 0.88);
+  closeModal('logo-modal'); renderLogoPrev(); saveData(); syncProjection(); publishMedia(); toast('Logo enregistré.');
+}
+function removeLogo() { logo = ''; renderLogoPrev(); saveData(); syncProjection(); publishMedia(); }
 function withCurrentKept(fn) {            // garde la position actuelle après un changement d'ordre
   const curId = programList[currentProgIdx] && programList[currentProgIdx].id;
   fn();
@@ -832,10 +1166,6 @@ function stopPause(silent) {
   if (!silent) syncProjection();
 }
 
-/* ---------- RÉGLAGES ---------- */
-function changeDrawMode() { drawMode = $('draw-mode-select').value; applyFields(); saveData(); }
-function changeTheme() { currentTheme = $('theme-select').value; saveData(); syncProjection(); }
-
 /* ---------- ÉCRAN DE SALLE ---------- */
 function themeSVG(t) {
   if (t === 'pink') return `<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9a8d4"/><stop offset="1" stop-color="#db2777"/></linearGradient></defs>
@@ -866,21 +1196,31 @@ const bc = (() => { try { return new BroadcastChannel('lotomatic'); } catch (e) 
 let projLegacy = false;
 
 function projInner() {
-  return `<div class="pause-screen" id="p-pause-screen"><div class="pause-title">Entracte</div><div class="pause-sub" id="p-pause-msg">--</div><div class="pause-timer" id="p-pause-timer">15:00</div></div>
-<div class="proj-header"><div class="proj-logo">LotoMatic</div><div class="proj-step" id="p-step">--</div>
-<div class="proj-controls-top"><button class="btn-top-proj" onclick="document.documentElement.requestFullscreen().catch(function(){})">Plein écran</button>
-<button class="btn-top-proj" onclick="projRefresh()">Actualiser</button>
-<button class="btn-top-proj" onclick="projClose()">Fermer</button></div></div>
+  return `<div class="fx" id="p-fx"></div>
+<div class="welcome-screen" id="p-welcome"><div class="wl-logo" id="p-wl-logo"></div><div class="wl-title" id="p-wl-title"></div><div class="wl-assoc" id="p-wl-assoc"></div></div>
+<div class="pause-screen" id="p-pause-screen"><div class="pause-title">Entracte</div><div class="pause-sub" id="p-pause-msg">--</div><div class="pause-timer" id="p-pause-timer">15:00</div></div>
+<div class="proj-header"><div class="proj-logo">LotoMatic</div><div class="proj-step" id="p-step">--</div><div style="min-width:200px"></div></div>
 <div class="proj-body"><div class="animation-stage"><div class="anim-card" id="p-anim-card"><svg id="p-anim-svg" viewBox="0 0 300 250" style="width:100%;height:100%"></svg><div class="anim-number-overlay" id="p-num">--</div></div>
 <div class="proj-lot-card"><div class="lab">Lot en jeu</div><h3 id="p-lot-name">--</h3><p id="p-lot-sponsor"></p><p class="cons" id="p-cons"></p></div>
 <div class="proj-qr" id="p-qr"><div class="qr-box" id="p-qr-img"></div><div class="qr-cap">Suivez les numéros<br>sur votre téléphone :<br><b>scannez le QR code</b></div></div></div>
 <div class="balls-display-container"><div class="balls-header-title">Numéros tirés (<span id="p-count-val">0</span> / 90)</div><div class="balls-flex-wrap" id="p-balls-flex"></div></div></div>
-<div class="proj-foot" id="p-assoc-footer"></div><div id="p-status" style="position:absolute;right:14px;bottom:8px;font-size:11px;opacity:.4"></div>`;
+<div class="end-banner" id="p-end"></div>
+<div class="proj-foot" id="p-assoc-footer"><span class="foot-logo" id="p-foot-logo"></span><span id="p-foot-txt"></span></div><div id="p-status" style="position:absolute;right:14px;bottom:8px;font-size:11px;opacity:.4;z-index:2"></div>`;
 }
-function projClose() { window.close(); }
-function projRefresh() {
-  if (IS_SALLE) { location.reload(); return; }
-  syncProjection(true);
+/* Commandes de l'écran de salle, utilisées depuis la régie */
+function salleFullscreen() {
+  const w = projWindow; if (!w || w.closed) return toast("L'écran de salle n'est pas ouvert : utilisez d'abord « Ouvrir l'écran de salle ».");
+  const hint = () => toast("Le navigateur exige un geste dans la fenêtre de salle : double-cliquez dessus (ou appuyez sur la touche F).", 7500);
+  try { w.focus(); const p = w.document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(hint); } catch (e) { hint(); }
+}
+function salleRefresh() {
+  const w = projWindow;
+  if (w && !w.closed) { try { if (projLegacy) buildProjection(); else w.location.reload(); } catch (e) { syncProjection(true); } toast("Écran de salle actualisé."); }
+  else { syncProjection(true); toast("L'écran de salle n'est pas ouvert."); }
+}
+function salleClose() {
+  const w = projWindow;
+  if (w && !w.closed) { try { w.close(); } catch (e) {} projWindow = null; toast("Écran de salle fermé."); } else toast("L'écran de salle n'est pas ouvert.");
 }
 
 /* Lien du suivi en direct (site 2) pour une partie : une adresse différente par partie */
@@ -903,7 +1243,8 @@ function liveState() {
     sponsor: lot ? donorOf(lot) : '',
     cons: item && !item.isPause ? consolation : '',
     game: item && !item.isPause ? gameName(currentProgIdx) : '',
-    qr: liveUrl(item)
+    gt: item && !item.isPause ? (item.type === 'Direct' ? 'D' : 'L') : '',
+    qr: liveUrl(item), phase, wm: welcomeMsg || DEFAULT_WELCOME, em: endMsg || DEFAULT_END, logo, stats
   };
 }
 
@@ -927,13 +1268,58 @@ function setQr(d, url, ctx) {
   box.style.display = 'flex';
 }
 
+/* Animations d'ambiance propres à chaque thème */
+function setFx(d, id, ctx) {
+  const box = d.getElementById('p-fx'); if (!box) return;
+  box.style.setProperty('--H', (box.clientHeight || 720) + 'px'); box.style.setProperty('--W', (box.clientWidth || 1280) + 'px');
+  if (ctx.fx === id) return; ctx.fx = id; box.innerHTML = '';
+  const def = FX[id] || FX.classic, type = def[0], n = def[2], r = Math.random;
+  for (let i = 0; i < n; i++) {
+    const e = d.createElement('i'), st = e.style; e.className = 'fx-' + type;
+    st.setProperty('--c', def[1]); st.setProperty('--x', (r() * 100).toFixed(1) + '%'); st.setProperty('--y', (r() * 100).toFixed(1) + '%');
+    st.setProperty('--dl', (-r() * 14).toFixed(2) + 's');
+    let size = 4, dur = 8;
+    switch (type) {
+      case 'star': size = 6 + r() * 12; dur = 2.5 + r() * 4; break;
+      case 'sparkle': case 'dust': size = 2 + r() * 4; dur = 2 + r() * 4; break;
+      case 'firefly': size = 3 + r() * 3; dur = 2 + r() * 3; break;
+      case 'bubble': size = 8 + r() * 26; dur = 9 + r() * 10; break;
+      case 'ember': size = 2 + r() * 4; dur = 7 + r() * 8; break;
+      case 'bokeh': size = 8 + r() * 14; dur = 14 + r() * 12; break;
+      case 'heart': size = 14 + r() * 26; dur = 9 + r() * 9; break;
+      case 'snow': size = 3 + r() * 5; dur = 8 + r() * 9; break;
+      case 'cloud': size = 14 + r() * 16; dur = 8 + r() * 6; break;
+      case 'neon': size = 120 + r() * 200; dur = 4 + r() * 4; break;
+      case 'bat': size = 26 + r() * 22; dur = 11 + r() * 9; st.setProperty('--dy', (r() * 140 - 70).toFixed(0) + 'px'); break;
+      case 'sweep': dur = 9 + r() * 5; st.left = (r() * 20).toFixed(0) + '%'; break;
+      case 'wave': dur = 12 + i * 6; st.opacity = i ? '.1' : '.18'; st.animationDirection = i ? 'reverse' : 'normal'; st.height = i ? '26%' : '20%'; break;
+    }
+    st.setProperty('--s', size.toFixed(1) + 'px'); st.setProperty('--d', dur.toFixed(2) + 's');
+    st.setProperty('--sx', ((r() - .5) * 90).toFixed(0) + 'px'); st.setProperty('--sy', (-30 - r() * 70).toFixed(0) + 'px');
+    box.appendChild(e);
+  }
+}
+
 /* Dessine l'écran de salle dans le document d (la page elle-même, l'aperçu ou une fenêtre de secours) */
 function renderProjection(d, st, ctx, force) {
   const g = id => d.getElementById(id);
   if (!g('p-body')) return false;
   const last = st.drawn[st.drawn.length - 1], th = themeDef(st.theme);
-  applyTheme(g('p-body'), st.theme);
-  g('p-assoc-footer').textContent = st.assoc ? 'Organisé par : ' + st.assoc : '';
+  applyTheme(g('p-body'), st.theme); setFx(d, st.theme, ctx);
+
+  const welcome = st.phase === 'welcome', isEnd = st.phase === 'end';
+  g('p-welcome').classList.toggle('active', welcome);
+  if (welcome) {
+    g('p-wl-title').textContent = st.wm || ''; g('p-wl-assoc').textContent = st.assoc || '';
+    const lg = g('p-wl-logo');
+    if (st.logo) { if (ctx.wlLogo !== st.logo) { lg.innerHTML = '<img alt="" src="' + st.logo + '">'; ctx.wlLogo = st.logo; } lg.style.display = 'block'; }
+    else { lg.style.display = 'none'; lg.innerHTML = ''; ctx.wlLogo = ''; }
+  }
+  g('p-end').classList.toggle('active', isEnd); g('p-end').textContent = st.em || ''; g('p-body').classList.toggle('has-end', isEnd);
+  g('p-foot-txt').textContent = st.assoc ? 'Organisé par : ' + st.assoc : '';
+  const fl = g('p-foot-logo');
+  if (st.logo) { if (ctx.ftLogo !== st.logo) { fl.innerHTML = '<img alt="" src="' + st.logo + '">'; ctx.ftLogo = st.logo; } fl.style.display = 'inline-flex'; }
+  else { fl.style.display = 'none'; fl.innerHTML = ''; ctx.ftLogo = ''; }
 
   const ps = g('p-pause-screen');
   if (st.paused) {
@@ -950,7 +1336,7 @@ function renderProjection(d, st, ctx, force) {
   g('p-lot-name').textContent = st.lot;
   g('p-lot-sponsor').textContent = st.sponsor ? 'Donateur : ' + st.sponsor : '';
   g('p-cons').textContent = st.cons ? "Lot de consolation en cas d'égalité : " + st.cons : '';
-  setQr(d, st.qr, ctx);
+  setQr(d, isEnd ? '' : st.qr, ctx);             // plus de QR code à l'écran de fin
 
   if (force || ctx.shownTheme !== st.theme) { g('p-anim-svg').innerHTML = themeSVG(st.theme); ctx.shownTheme = st.theme; }
   g('p-num').style.color = th.nc || '#3b2405';
@@ -959,10 +1345,10 @@ function renderProjection(d, st, ctx, force) {
     const card = g('p-anim-card'); card.classList.remove('animate-pop');
     if (last) { void card.offsetWidth; card.classList.add('animate-pop'); }
     g('p-count-val').textContent = st.drawn.length;
-    const fl = g('p-balls-flex'); fl.innerHTML = '';
+    const fl2 = g('p-balls-flex'); fl2.innerHTML = '';
     st.drawn.forEach(n => {
       const b = d.createElement('div'); b.className = 'drawn-ball-item' + (n === last ? ' last-drawn-highlight' : '');
-      b.textContent = n; fl.appendChild(b);
+      b.textContent = n; fl2.appendChild(b);
     });
     ctx.shownNum = last || null;
   }
@@ -975,6 +1361,9 @@ function initSalle() {
   document.documentElement.classList.add('salle');
   ['preview-card', 'tuto'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });   // éléments de la régie : inutiles ici (et même identifiants)
   document.title = 'LotoMatic - Écran de salle';
+  const toggleFs = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
+  document.addEventListener('dblclick', toggleFs);
+  document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') toggleFs(); });
   const root = document.createElement('div');
   root.id = 'p-body'; root.className = 'projection-view'; root.innerHTML = projInner();
   document.body.appendChild(root);
@@ -1000,7 +1389,7 @@ function initSalle() {
     else document.getElementById('p-step').textContent = 'En attente de la régie…';
     if (Date.now() - lastMsg > 1500) pull();
     const stat = document.getElementById('p-status');
-    if (stat) stat.textContent = st ? 'Liaison : ' + via : 'Aucune donnée reçue. ' + (storageOK() ? 'Gardez la régie ouverte.' : 'Ce site bloque la liaison entre fenêtres.');
+    if (stat) stat.textContent = st ? 'Liaison : ' + via + ' · double-clic : plein écran' : 'Aucune donnée reçue. ' + (storageOK() ? 'Gardez la régie ouverte.' : 'Ce site bloque la liaison entre fenêtres.');
   }, 500);
 }
 
@@ -1008,7 +1397,7 @@ function initSalle() {
 function projHTML() {
   const css = document.querySelector('style').textContent;
   return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>LotoMatic - Écran de Salle</title><style>${css}</style></head>
-<body class="projection-view" id="p-body">${projInner()}<script>function projRefresh(){window.opener&&window.opener.syncProjection(true)}function projClose(){window.close()}<\/script></body></html>`;
+<body class="projection-view" id="p-body">${projInner()}</body></html>`;
 }
 function buildProjection() {
   if (!projWindow || projWindow.closed) return;
@@ -1110,28 +1499,6 @@ function renderPreview() {
   $('pv-foot').textContent = liveFoot();
 }
 
-/* ---------- SUIVI EN DIRECT POUR LES SPECTATEURS (Realtime Database) ---------- */
-const DB = (FIREBASE.databaseURL || '').replace(/\/+$/, '');
-const DB_ON = !!DB;
-let liveStatus = 'idle', liveTimer = null, liveLast = 0, livePending = false;
-function publishLive() {
-  if (!DB_ON || !auth || IS_SALLE) return;
-  livePending = true; if (liveTimer) return;
-  liveTimer = setTimeout(async () => {
-    liveTimer = null; if (!livePending) return; livePending = false;
-    await pushLiveNow(); liveLast = Date.now(); if (livePending) publishLive();
-  }, Math.max(0, 120 - (Date.now() - liveLast)));
-}
-async function pushLiveNow() {
-  const item = programList[currentProgIdx]; if (!item || !auth) return;
-  try {
-    const tok = await getToken(), st = liveState();
-    const body = { owner: auth.uid, t: Date.now(), game: st.game, assoc: st.assoc, step: st.step, lot: st.lot, donor: st.sponsor, cons: st.cons,
-                   drawn: st.drawn, paused: st.paused, pauseEnd: st.pauseEnd, pauseMsg: st.pauseMsg, theme: st.theme };
-    const r = await fetch(DB + '/live/' + roomKey(item) + '.json?auth=' + encodeURIComponent(tok), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    liveStatus = r.ok ? 'ok' : (r.status === 401 || r.status === 403) ? 'refusé, vérifiez les règles de la base temps réel' : r.status === 404 ? 'base introuvable, vérifiez databaseURL' : 'erreur ' + r.status;
-  } catch (e) { liveStatus = 'hors connexion'; }
-}
 /* ---------- QR CODE (mode octets, correction M, versions 1 à 10) ---------- */
 const QR_ECC_M = { 1: [10, 1], 2: [16, 1], 3: [26, 1], 4: [18, 2], 5: [24, 2], 6: [16, 4], 7: [18, 4], 8: [22, 4], 9: [22, 5], 10: [26, 5] };
 function qrRawModules(v) {
@@ -1245,15 +1612,150 @@ function qrSvg(text) {
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 2 * q) + ' ' + (n + 2 * q) + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
 }
 
-/* ---------- SAUVEGARDE SUR CET APPAREIL (y compris la partie en cours : numéros tirés et étape) ---------- */
+/* ---------- SUIVI EN DIRECT POUR LES SPECTATEURS (Realtime Database) ---------- */
+const DB = (FIREBASE.databaseURL || '').replace(/\/+$/, '');
+const DB_ON = !!DB;
+const enc = encodeURIComponent;
+let liveStatus = 'idle', liveTimer = null, liveLast = 0, livePending = false, lastRoom = '';
+let mediaDocs = [], mediaVersion = 0, livePollT = null, msgSeen = new Set(), msgCount = { faster: 0, slower: 0 };
+const progKey = () => active.pid + auth.uid.slice(0, 6);        // identifie le programme côté spectateurs
+const liveReady = () => DB_ON && !!auth && !!active.pid && !visitor && !IS_SALLE;
+
+function publishLive() {
+  if (!liveReady()) return;
+  livePending = true; if (liveTimer) return;
+  liveTimer = setTimeout(async () => {
+    liveTimer = null; if (!livePending) return; livePending = false;
+    await pushLiveNow(); liveLast = Date.now(); if (livePending) publishLive();
+  }, Math.max(0, 120 - (Date.now() - liveLast)));
+}
+async function pushLiveNow() {
+  const item = programList[currentProgIdx]; if (!item || !liveReady()) return;
+  try {
+    const tok = await getToken(), st = liveState(), room = roomKey(item);
+    const body = { owner: auth.uid, t: Date.now(), game: st.game, assoc: st.assoc, step: st.step, lot: st.lot, donor: st.sponsor, cons: st.cons,
+                   drawn: st.drawn, paused: st.paused, pauseEnd: st.pauseEnd, pauseMsg: st.pauseMsg, theme: st.theme,
+                   ph: st.phase, wm: st.wm, em: st.em, gt: st.gt, pk: progKey(), mv: mediaVersion, cur: room, stats: st.stats };
+    const r = await fetch(DB + '/live/' + room + '.json?auth=' + enc(tok), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (r.ok && lastRoom && lastRoom !== room)         // les spectateurs de la partie précédente suivent automatiquement la nouvelle
+      fetch(DB + '/live/' + lastRoom + '.json?auth=' + enc(tok), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cur: room }) }).catch(() => {});
+    if (r.ok) lastRoom = room;
+    liveStatus = r.ok ? 'ok' : (r.status === 401 || r.status === 403) ? 'refusé, vérifiez les règles de la base temps réel' : r.status === 404 ? 'base introuvable, vérifiez databaseURL' : 'erreur ' + r.status;
+  } catch (e) { liveStatus = 'hors connexion'; }
+}
+
+/* ----- documents (flyer, tarifs…) et logo, lus par les spectateurs à la demande ----- */
+async function publishMedia() {
+  if (!liveReady()) return;
+  mediaVersion = Date.now();
+  try {
+    const tok = await getToken(), q = '?auth=' + enc(tok), pk = progKey(), H = { 'Content-Type': 'application/json' };
+    await fetch(DB + '/media/' + pk + '.json' + q, { method: 'PUT', headers: H, body: JSON.stringify({ owner: auth.uid, mv: mediaVersion, logo: logo || '', docs: mediaDocs.map(x => ({ n: x.n, k: x.k })) }) });   // petit : logo + noms
+    await fetch(DB + '/mediad/' + pk + '.json' + q, { method: 'PUT', headers: H, body: JSON.stringify({ owner: auth.uid, d: mediaDocs.map(x => x.d) }) });                                         // lourd : contenu des documents
+  } catch (e) {}
+  publishLive();
+}
+const asArr = v => Array.isArray(v) ? v.filter(x => x != null) : (v && typeof v === 'object' ? Object.keys(v).sort((a, b) => a - b).map(k => v[k]) : []);
+async function loadMedia() {
+  if (!liveReady()) { mediaDocs = []; renderDocs(); return; }
+  try {
+    const pk = progKey(), m = await (await fetch(DB + '/media/' + pk + '.json')).json();
+    if (m) { mediaVersion = m.mv || 0; const meta = asArr(m.docs); let ds = [];
+      if (meta.length) { const dd = await (await fetch(DB + '/mediad/' + pk + '.json')).json(); ds = asArr(dd && dd.d); }
+      mediaDocs = meta.map((x, i) => ({ n: x.n, k: x.k, d: ds[i] || '' })).filter(x => x.d); }
+    else mediaDocs = [];
+  } catch (e) {}
+  renderDocs();
+}
+function renderDocs() {
+  const l = $('doc-list'); if (!l) return; l.innerHTML = '';
+  mediaDocs.forEach((dc, i) => {
+    const row = document.createElement('div'); row.className = 'doc-row';
+    row.innerHTML = '<span>' + esc(dc.n) + ' <small class="muted">(' + (dc.k === 'pdf' ? 'PDF' : 'JPEG') + ')</small></span><button class="btn small" type="button">Retirer</button>';
+    row.querySelector('button').onclick = () => { mediaDocs.splice(i, 1); renderDocs(); publishMedia(); };
+    l.appendChild(row);
+  });
+}
+function bufToB64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+function compressJpeg(buf) {
+  return new Promise((ok, ko) => {
+    const img = new Image(), url = URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' }));
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      let u = c.toDataURL('image/jpeg', .72); if (u.length > 1.2e6) u = c.toDataURL('image/jpeg', .5); ok(u);
+    };
+    img.onerror = () => ko(new Error('illisible')); img.src = url;
+  });
+}
+function onDocFile(inp) {
+  const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+  if (!liveReady()) return toast(visitor ? "Indisponible en mode visiteur." : "Le suivi sur téléphone n'est pas disponible (compte ou base temps réel manquants).");
+  if (mediaDocs.length >= 3) return toast("3 documents au maximum : retirez-en un d'abord.");
+  const name = ($('doc-name').value.trim() || f.name.replace(/\.[^.]+$/, '')).slice(0, 30);
+  const rd = new FileReader();
+  rd.onload = async () => {
+    const u = new Uint8Array(rd.result.slice(0, 4));
+    const isPdf = u[0] === 0x25 && u[1] === 0x50 && u[2] === 0x44 && u[3] === 0x46, isJpg = u[0] === 0xFF && u[1] === 0xD8;
+    if (!isPdf && !isJpg) return toast('Seuls les fichiers PDF et JPEG sont acceptés.');
+    try {
+      if (isPdf) { if (f.size > 2 * 1024 * 1024) return toast('PDF trop lourd : 2 Mo maximum.'); mediaDocs.push({ n: name, k: 'pdf', d: 'data:application/pdf;base64,' + bufToB64(rd.result) }); }
+      else mediaDocs.push({ n: name, k: 'jpg', d: await compressJpeg(rd.result) });
+    } catch (e) { return toast("Impossible de lire ce fichier."); }
+    $('doc-name').value = ''; renderDocs(); publishMedia(); toast('Document ajouté : les spectateurs peuvent le consulter.');
+  };
+  rd.readAsArrayBuffer(f);
+}
+
+/* ----- nombre de spectateurs et demandes (plus vite / moins vite) ----- */
+function startLivePolling() { if (livePollT || !liveReady()) return; livePollT = setInterval(pollLive, 4000); pollLive(); }
+function stopLivePolling() { clearInterval(livePollT); livePollT = null; msgSeen = new Set(); msgCount = { faster: 0, slower: 0 }; renderLiveCard(); }
+async function pollLive() {
+  if (!liveReady() || document.visibilityState !== 'visible') return;
+  const pk = progKey(); let tok; try { tok = await getToken(); } catch (e) { return; }
+  const q = '?auth=' + enc(tok);
+  try {
+    await fetch(DB + '/presence/' + pk + '/_now.json' + q, { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }) });   // horloge du serveur
+    const r = await fetch(DB + '/presence/' + pk + '.json' + q), d = r.ok ? await r.json() : null;
+    let n = 0;
+    if (d) {
+      const now = d._now || Date.now(), stale = [];
+      Object.keys(d).forEach(k => { if (k !== '_now') { if (now - d[k] < 45000) n++; else stale.push(k); } });
+      stale.slice(0, 20).forEach(k => fetch(DB + '/presence/' + pk + '/' + k + '.json' + q, { method: 'DELETE' }).catch(() => {}));
+    }
+    $('live-count').textContent = String(n);
+    const m = await fetch(DB + '/msgs/' + pk + '.json' + q), md = m.ok ? await m.json() : null;
+    if (md) {
+      let fresh = { faster: 0, slower: 0 };
+      Object.keys(md).forEach(id => { if (!msgSeen.has(id)) { msgSeen.add(id); const k = md[id] && md[id].k; if (k === 'faster' || k === 'slower') { fresh[k]++; msgCount[k]++; } } });
+      if (fresh.faster) toast(fresh.faster > 1 ? fresh.faster + " spectateurs demandent d'aller plus vite." : "Un spectateur demande d'aller plus vite.", 6500);
+      if (fresh.slower) toast(fresh.slower > 1 ? fresh.slower + " spectateurs demandent d'aller moins vite." : "Un spectateur demande d'aller moins vite.", 6500);
+      fetch(DB + '/msgs/' + pk + '.json' + q, { method: 'DELETE' }).catch(() => {});
+      renderLiveCard();
+    }
+  } catch (e) {}
+}
+function renderLiveCard() {
+  const el = $('live-state'); if (!el) return;
+  el.textContent = visitor ? "Indisponible en mode visiteur : créez un compte pour utiliser le suivi sur téléphone."
+    : !auth ? "Connectez-vous pour utiliser le suivi sur téléphone." : liveFoot();
+  const c = msgCount; $('live-msgs').textContent = (c.faster || c.slower) ? [c.faster ? c.faster + ' × plus vite' : '', c.slower ? c.slower + ' × moins vite' : ''].filter(Boolean).join(', ') : 'aucune';
+  if (!liveReady()) $('live-count').textContent = '--';
+}
+setInterval(() => { if (!IS_SALLE) renderLiveCard(); }, 2500);
+
+/* ---------- SAUVEGARDE SUR CET APPAREIL (y compris la partie en cours : numéros tirés, étape, phase, statistiques) ---------- */
 const DATA_KEY = 'lm_data_local';
 let lastCloudStr = '', lastSessStr = '', localMod = 0, localSessMod = 0;
 const OLD_ASSOC = 'Amicale des Pêcheurs Lantonnais';
 const isOldDefaultProgram = l => Array.isArray(l) && l.length === 3 && l[0] && l[0].id === 1 && l[1] && l[1].id === 2 && l[2] && l[2].id === 3;
-const cloudState = () => JSON.stringify({ p: programList, a: assocName, c: consolation, t: currentTheme });
-const sessionState = () => ({ d: drawnNumbers, i: programList[currentProgIdx] ? programList[currentProgIdx].id : null, k: currentStepKeyIdx });
+const cloudState = () => JSON.stringify({ p: programList, a: assocName, c: consolation, w: welcomeMsg, e: endMsg, l: logo, t: currentTheme });
+const sessionState = () => ({ d: drawnNumbers, i: programList[currentProgIdx] ? programList[currentProgIdx].id : null, k: currentStepKeyIdx, ph: phase, st: stats });
+const contentSnap = () => JSON.parse(JSON.stringify({ programList, assocName, consolation, welcomeMsg, endMsg, logo }));
+const pad90 = a => { const r = new Array(90).fill(0); (Array.isArray(a) ? a : []).slice(0, 90).forEach((v, i) => { r[i] = Math.max(0, parseInt(v, 10) || 0); }); return r; };
 function saveData() {
-  const data = JSON.stringify({ programList, assocName, consolation, drawnNumbers, currentProgIdx, currentStepKeyIdx, currentTheme, drawMode });
+  if (visitor) return;                         // mode visiteur : rien n'est enregistré
+  const data = JSON.stringify({ programList, assocName, consolation, welcomeMsg, endMsg, logo, drawnNumbers, currentProgIdx, currentStepKeyIdx, currentTheme, drawMode, phase, stats });
   try { store.set(DATA_KEY, data); } catch (e) {}
   const cs = cloudState();
   if (cs !== lastCloudStr) { lastCloudStr = cs; localMod = Date.now(); store.set('lm_mod', String(localMod)); scheduleCloudSave(); }
@@ -1266,30 +1768,37 @@ function loadData() {
     const p = JSON.parse(s);
     if (Array.isArray(p.programList) && !isOldDefaultProgram(p.programList)) { programList = normalizeProgram(p.programList); consolation = String(p.consolation || legacyCons(p.programList)); }
     if (p.assocName && p.assocName !== OLD_ASSOC) assocName = String(p.assocName);
+    welcomeMsg = String(p.welcomeMsg || ''); endMsg = String(p.endMsg || ''); logo = String(p.logo || '');
     if (Array.isArray(p.drawnNumbers) && programList.length) drawnNumbers = p.drawnNumbers;
     currentProgIdx = Math.min(p.currentProgIdx || 0, Math.max(programList.length - 1, 0));
     currentStepKeyIdx = p.currentStepKeyIdx || 0;
     if (p.currentTheme) currentTheme = p.currentTheme;
     if (p.drawMode) drawMode = p.drawMode;
+    phase = p.phase || ((drawnNumbers.length || currentProgIdx > 0 || currentStepKeyIdx > 0) ? 'play' : 'welcome');
+    stats = p.stats && Array.isArray(p.stats.d) ? { d: pad90(p.stats.d), w: pad90(p.stats.w) } : { d: new Array(90).fill(0).map((_, i) => drawnNumbers.includes(i + 1) ? 1 : 0), w: new Array(90).fill(0) };
     if (keysAdded) { keysAdded = false; needsPush = true; }
   } catch (e) {}
 }
 
-/* ---------- COMPTE, PARTAGE ET SYNCHRONISATION (Firebase, via son interface web) ---------- */
+/* ---------- COMPTE, PROGRAMMES ET SYNCHRONISATION (Firebase, via son interface web) ---------- */
 const CLOUD_ON = !!FIREBASE.apiKey;
 let auth = null, syncState = 'idle', saveTimer = null, cloudDirty = false, savingNow = false, lastErr = '', cloudStarted = false;
-let active = { owner: '', email: '' }, sharedList = [], admins = [], progExists = false, sessTimer = null, progNotice = '';
-const isOwner = () => !!auth && !!active.owner && active.owner === auth.uid;
+let me = { nom: '', prenom: '', phone: '' }, myProgs = [], sharedProgs = [];
+let active = { pid: '', name: '', mine: false, ownerName: '' };
+let progExists = false, sessTimer = null, progNotice = '', inviteToken = '', baseline = null, pendingJoin = '', authMode = 'login';
+const isOwner = () => !!auth && !!active.pid && active.mine;
+const displayName = () => ((me.prenom + ' ' + me.nom).trim() || (auth && auth.email) || 'Un utilisateur');
+const fmtDate = t => t ? new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '--';
 
 const FR_ERR = {
   CONFIGURATION_NOT_FOUND: "Firebase ne reconnaît pas cette configuration : vérifiez que « Authentification » est activée dans le projet (méthode E-mail/Mot de passe) et que la clé API du code vient bien de ce projet.",
-  EMAIL_EXISTS: "Un compte existe déjà avec cette adresse : utilisez « Se connecter ».",
+  EMAIL_EXISTS: "Un compte existe déjà avec cette adresse : utilisez « Connexion ».",
   INVALID_PASSWORD: "E-mail ou mot de passe incorrect.", EMAIL_NOT_FOUND: "E-mail ou mot de passe incorrect.",
   INVALID_LOGIN_CREDENTIALS: "E-mail ou mot de passe incorrect.", INVALID_EMAIL: "Adresse e-mail invalide.",
   MISSING_PASSWORD: "Saisissez votre mot de passe.", WEAK_PASSWORD: "Mot de passe trop court (6 caractères minimum).",
   TOO_MANY_ATTEMPTS_TRY_LATER: "Trop d'essais. Réessayez dans quelques minutes.", USER_DISABLED: "Ce compte est désactivé.",
   OPERATION_NOT_ALLOWED: "La connexion par e-mail n'est pas activée dans Firebase.",
-  PERMISSION_DENIED: "Le serveur refuse l'opération : vérifiez les règles de la base Firestore (elles ont changé avec le partage de programmes).",
+  PERMISSION_DENIED: "Le serveur refuse l'opération : vérifiez que les nouvelles règles de la base Firestore sont bien publiées.",
   NOT_FOUND: "La base Firestore n'est pas encore créée dans votre projet Firebase.",
   API_KEY_INVALID: "La clé Firebase du code est incorrecte.", 'API key not valid': "La clé Firebase du code est incorrecte."
 };
@@ -1326,101 +1835,144 @@ async function getToken() {
     'grant_type=refresh_token&refresh_token=' + encodeURIComponent(auth.refreshToken), true);
   setAuth(d); return auth.idToken;
 }
-const fsBase = () => 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(auth.project || FIREBASE.projectId) + '/databases/(default)/documents';
-const docUrl = (col, id) => fsBase() + '/' + col + '/' + encodeURIComponent(id);
+
+/* ----- accès à Firestore ----- */
+const fsBase = () => 'https://firestore.googleapis.com/v1/projects/' + enc(auth.project || FIREBASE.projectId) + '/databases/(default)/documents';
+const docUrl = path => fsBase() + '/' + path.split('/').map(enc).join('/');
 const errMsgOf = d => { const e = d && d.error; return e ? ((e.status || '') + ': ' + (e.message || '')).replace(/^: /, '') : ''; };
 const isDbMissing = m => /database/i.test(m) && /not exist|not found/i.test(m) && !/Document/i.test(m);
-
-function parseDoc(f) {
-  const s = k => (f[k] && f[k].stringValue) || '';
-  const n = k => (f[k] && f[k].integerValue) ? parseInt(f[k].integerValue, 10) : 0;
-  let data = null; try { data = s('data') ? JSON.parse(s('data')) : null; } catch (e) {}
-  const adm = ((f.admins && f.admins.arrayValue && f.admins.arrayValue.values) || []).map(v => v.stringValue).filter(Boolean);
-  return { data, ts: n('updatedAt'), admins: adm, ownerEmail: s('ownerEmail'), session: s('session'), sessionAt: n('sessionAt') };
-}
-async function cloudLoad() {
-  const tok = await getToken(), hd = { Authorization: 'Bearer ' + tok };
-  const r = await fetch(docUrl('programs', active.owner), { headers: hd });
+const S = v => ({ stringValue: String(v) }), I = n => ({ integerValue: String(Math.round(n)) }), B = b => ({ booleanValue: !!b });
+const fv = (f, k) => (f && f[k] && f[k].stringValue) || '';
+const fi = (f, k) => (f && f[k] && f[k].integerValue) ? parseInt(f[k].integerValue, 10) : 0;
+async function fsReq(method, path, o) {
+  o = o || {}; const tok = await getToken();
+  const r = await fetch(docUrl(path) + (o.query || ''), { method, headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: o.body ? JSON.stringify(o.body) : undefined });
   const d = await r.json().catch(() => ({}));
-  if (r.status === 404) {                 // 404 = pas encore de programme enregistré, sauf si c'est la base elle-même qui manque
-    const m = errMsgOf(d); if (isDbMissing(m)) throw new Error(m);
-    progExists = false;
-    if (active.owner === auth.uid) {      // ancien emplacement des données (avant le partage de programmes)
-      const r2 = await fetch(docUrl('users', auth.uid), { headers: hd });
-      if (r2.ok) {
-        const d2 = await r2.json().catch(() => ({})), f = d2.fields || {};
-        try { const data = f.data && f.data.stringValue ? JSON.parse(f.data.stringValue) : null;
-          if (data) return { data, ts: f.updatedAt && f.updatedAt.integerValue ? parseInt(f.updatedAt.integerValue, 10) : 0, admins: [], ownerEmail: auth.email, session: '', sessionAt: 0, legacy: true }; } catch (e) {}
-      }
-    }
-    return null;
-  }
+  if (r.status === 404 && o.ok404) { const m = errMsgOf(d); if (isDbMissing(m)) throw new Error(m); return null; }
   if (!r.ok) throw new Error(errMsgOf(d) || 'HTTP ' + r.status);
-  progExists = true;
-  return parseDoc(d.fields || {});
+  return d;
 }
-async function fsPatch(fields) {
-  const tok = await getToken(), keys = Object.keys(fields);
-  const r = await fetch(docUrl('programs', active.owner) + '?' + keys.map(k => 'updateMask.fieldPaths=' + k).join('&'),
-    { method: 'PATCH', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) });
-  if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(errMsgOf(d) || 'HTTP ' + r.status); }
-}
-async function cloudSave(ts) {
-  const f = { data: { stringValue: JSON.stringify({ programList, assocName, consolation, theme: currentTheme }) }, updatedAt: { integerValue: String(ts) } };
-  if (isOwner()) { f.ownerEmail = { stringValue: auth.email.toLowerCase() }; if (!progExists) f.admins = { arrayValue: {} }; }
-  await fsPatch(f); progExists = true;
-}
-async function saveAdmins(list) { await fsPatch({ admins: { arrayValue: list.length ? { values: list.map(e => ({ stringValue: e })) } : {} } }); }
-async function loadShared() {
+const maskQ = keys => '?' + keys.map(k => 'updateMask.fieldPaths=' + enc(k)).join('&');
+const patchDoc = (path, fields) => fsReq('PATCH', path, { query: maskQ(Object.keys(fields)), body: { fields } });
+async function runQuery(sq) {
   const tok = await getToken();
-  const r = await fetch(fsBase() + ':runQuery', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'programs' }], where: { fieldFilter: { field: { fieldPath: 'admins' }, op: 'ARRAY_CONTAINS', value: { stringValue: auth.email.toLowerCase() } } } } }) });
+  const r = await fetch(fsBase() + ':runQuery', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: sq }) });
   const d = await r.json().catch(() => []);
   if (!r.ok) throw new Error(errMsgOf(Array.isArray(d) ? d[0] : d) || 'HTTP ' + r.status);
-  sharedList = (Array.isArray(d) ? d : []).filter(x => x && x.document).map(x => {
-    const f = x.document.fields || {};
-    return { owner: x.document.name.split('/').pop(), email: (f.ownerEmail && f.ownerEmail.stringValue) || '' };
-  }).filter(x => x.owner !== auth.uid);
+  return (Array.isArray(d) ? d : []).filter(x => x && x.document).map(x => x.document);
+}
+
+/* ----- profil ----- */
+async function profLoad() {
+  try { const d = await fsReq('GET', 'profiles/' + auth.uid, { ok404: true }); const f = (d && d.fields) || {}; me = { nom: fv(f, 'nom'), prenom: fv(f, 'prenom'), phone: fv(f, 'phone') }; } catch (e) {}
+}
+const profSave = () => patchDoc('profiles/' + auth.uid, { nom: S(me.nom), prenom: S(me.prenom), phone: S(me.phone), email: S(auth.email) });
+
+/* ----- programmes : les miens, ceux partagés avec moi ----- */
+const progContentJson = () => JSON.stringify({ programList, assocName, consolation, welcomeMsg, endMsg, logo, theme: currentTheme });
+async function createProgramDoc(pid, name, content) {
+  await patchDoc('programs/' + pid, { owner: S(auth.uid), ownerEmail: S(auth.email.toLowerCase()), ownerName: S(displayName()), name: S(name), inviteToken: S(''),
+    data: S(content || JSON.stringify({ programList: [], assocName: '', consolation: '', welcomeMsg: '', endMsg: '', logo: '', theme: currentTheme })), updatedAt: I(Date.now()) });
+}
+async function listMine() {
+  const docs = await runQuery({ from: [{ collectionId: 'programs' }], where: { fieldFilter: { field: { fieldPath: 'owner' }, op: 'EQUAL', value: S(auth.uid) } } });
+  myProgs = docs.map(d => ({ pid: d.name.split('/').pop(), name: fv(d.fields, 'name') || 'Mon programme', created: fi(d.fields, 'updatedAt') }));
+  if (!myProgs.some(p => p.pid === auth.uid)) {                    // ancien programme (avant la version multi-programmes) : même identifiant que le compte
+    const old = await fsReq('GET', 'programs/' + auth.uid, { ok404: true }).catch(() => null);
+    if (old) { await patchDoc('programs/' + auth.uid, { owner: S(auth.uid), ownerName: S(displayName()), name: S('Mon programme') }); myProgs.unshift({ pid: auth.uid, name: 'Mon programme', created: 0 }); }
+  }
+  if (!myProgs.length) { await createProgramDoc(auth.uid, 'Mon programme'); myProgs.push({ pid: auth.uid, name: 'Mon programme', created: Date.now() }); }
+  myProgs.sort((a, b) => (a.pid === auth.uid ? -1 : b.pid === auth.uid ? 1 : a.created - b.created));
+}
+async function listShared() {
+  const d = await fsReq('GET', 'profiles/' + auth.uid + '/joined', { ok404: true });
+  sharedProgs = ((d && d.documents) || []).map(x => ({ pid: fv(x.fields, 'pid') || x.name.split('/').pop(), name: fv(x.fields, 'name') || 'Programme partagé', ownerName: fv(x.fields, 'ownerName') })).filter(x => x.pid);
 }
 function pickActive() {
-  const sh = sharedList.find(s => s.owner === store.get('lm_active'));
-  active = sh ? { owner: sh.owner, email: sh.email } : { owner: auth.uid, email: auth.email };
+  const want = store.get('lm_active_pid');
+  let p = myProgs.find(x => x.pid === want);
+  if (p) { active = { pid: p.pid, name: p.name, mine: true, ownerName: '' }; return; }
+  const sp = sharedProgs.find(x => x.pid === want);
+  if (sp) { active = { pid: sp.pid, name: sp.name, mine: false, ownerName: sp.ownerName }; return; }
+  p = myProgs[0]; active = { pid: p.pid, name: p.name, mine: true, ownerName: '' };
 }
+function parseProg(d) {
+  const f = d.fields || {}; let data = null; try { data = fv(f, 'data') ? JSON.parse(fv(f, 'data')) : null; } catch (e) {}
+  return { data, ts: fi(f, 'updatedAt'), name: fv(f, 'name'), ownerName: fv(f, 'ownerName'), session: fv(f, 'session'), sessionAt: fi(f, 'sessionAt'), invite: fv(f, 'inviteToken') };
+}
+async function cloudLoad() {
+  const d = await fsReq('GET', 'programs/' + active.pid, { ok404: true });
+  if (!d) { progExists = false; return null; }
+  progExists = true; return parseProg(d);
+}
+async function cloudSave(ts) {
+  const prev = baseline; const f = { data: S(progContentJson()), updatedAt: I(ts) };
+  await patchDoc('programs/' + active.pid, f); progExists = true;
+  const snap = contentSnap();
+  if (prev) { const t = diffProgram(prev, snap); if (t) logActivity(active.pid, t).catch(() => {}); }
+  baseline = snap;
+}
+function diffProgram(a, b) {
+  const out = [], label = (list, id) => { let n = 0; for (const it of list) { if (!it.isPause) n++; if (it.id === id) return it.isPause ? "l'entracte" : 'la partie ' + n; } return ''; };
+  const A = new Map(a.programList.map(x => [x.id, x])), B = new Map(b.programList.map(x => [x.id, x]));
+  const sig = it => JSON.stringify(it.isPause ? [it.message, it.durationMins] : it.lots);
+  b.programList.forEach(it => {
+    if (!A.has(it.id)) out.push(it.isPause ? 'a ajouté un entracte' : 'a ajouté ' + label(b.programList, it.id) + ' (' + Object.values(it.lots)[0].name + ')');
+    else if (sig(A.get(it.id)) !== sig(it)) out.push('a modifié ' + label(b.programList, it.id));
+  });
+  a.programList.forEach(it => { if (!B.has(it.id)) out.push(it.isPause ? "a supprimé un entracte" : 'a supprimé une partie'); });
+  const ca = a.programList.filter(x => B.has(x.id)).map(x => x.id).join(), cb = b.programList.filter(x => A.has(x.id)).map(x => x.id).join();
+  if (ca !== cb) out.push("a changé l'ordre des parties");
+  if (a.assocName !== b.assocName) out.push("a changé le nom de l'association");
+  if (a.consolation !== b.consolation) out.push('a changé le lot de consolation');
+  if (a.welcomeMsg !== b.welcomeMsg) out.push("a modifié le message d'accueil");
+  if (a.endMsg !== b.endMsg) out.push('a modifié le message de fin');
+  if (a.logo !== b.logo) out.push(b.logo ? 'a changé le logo' : 'a retiré le logo');
+  return out.slice(0, 6).join(' ; ').slice(0, 300);
+}
+const logActivity = (pid, text) => fsReq('POST', 'programs/' + pid + '/activity', { body: { fields: { at: I(Date.now()), uid: S(auth.uid), name: S(displayName()), text: S(text) } } });
 
 /* ---------- affichage de l'état du compte ---------- */
 function syncLabel() { return { idle: '', pending: 'modifications en attente', saving: 'enregistrement…', saved: 'synchronisé', error: 'erreur de synchronisation' }[syncState] || ''; }
 function setSync(st) { syncState = st; updateUserBadge(); renderAuthUI(); }
-function updateUserBadge() { const l = syncLabel(); $('user-display').textContent = auth ? auth.email + (l ? ' (' + l + ')' : '') : 'Mode hors-ligne'; }
+function updateUserBadge() { const l = syncLabel(); $('user-display').textContent = visitor ? 'Mode visiteur' : auth ? auth.email + (l ? ' (' + l + ')' : '') : 'Mode hors-ligne'; }
 function authMsg(t) { const e = $('auth-msg'); if (e) e.textContent = t; }
 function shareMsg(t) { const e = $('share-msg'); if (e) e.textContent = t; }
 function renderAuthUI() {
   const show = (id, on) => { const e = $(id); if (e) e.style.display = on ? '' : 'none'; };
-  show('auth-nocfg', !CLOUD_ON); show('auth-in', CLOUD_ON && !auth); show('auth-out', CLOUD_ON && !!auth);
-  if (auth && $('auth-who')) { $('auth-who').textContent = auth.email; $('auth-state').textContent = syncState === 'error' ? 'Erreur : ' + lastErr : 'Statut : ' + (syncLabel() || 'prêt'); }
+  show('auth-nocfg', !CLOUD_ON); show('auth-in', CLOUD_ON && !auth && !visitor); show('auth-visitor', visitor); show('auth-out', CLOUD_ON && !!auth);
+  show('visitor-banner', visitor); const vb = $('visitor-banner'); if (vb && visitor) vb.style.display = 'flex';
+  if (auth && $('auth-who')) {
+    $('auth-who').textContent = auth.email; $('auth-name').textContent = (me.prenom + ' ' + me.nom).trim() || '--'; $('auth-tel').textContent = me.phone || '--';
+    $('auth-state').textContent = syncState === 'error' ? 'Erreur : ' + lastErr : 'Statut : ' + (syncLabel() || 'prêt');
+  }
+  const jn = $('auth-join-note'); if (jn) jn.textContent = pendingJoin ? "Un programme partagé vous attend : connectez-vous ou créez un compte pour le rejoindre." : "Pour utiliser l'application, connectez-vous ou créez un compte gratuit. Vos parties seront enregistrées automatiquement et vous les retrouverez sur tous vos appareils.";
   updateLock();
 }
+function renderShareBar() {
+  const bar = $('share-bar'); if (!bar) return;
+  const on = !!auth && !visitor && isOwner() && $('tab-lots').classList.contains('active');
+  bar.style.display = on ? 'flex' : 'none'; $('share-prog-name').textContent = on ? 'Programme : ' + active.name : '';
+}
 function renderProgramMeta() {
-  const logged = !!auth && !!active.owner, owner = isOwner();
-  $('card-prog').style.display = logged && sharedList.length ? '' : 'none';
+  const logged = !!auth && !!active.pid;
+  $('card-prog').style.display = logged ? '' : 'none';
   const sel = $('prog-select'); sel.innerHTML = '';
   if (logged) {
-    const add = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
-    add(auth.uid, 'Mon programme'); sharedList.forEach(s => add(s.owner, 'Programme de ' + (s.email || 'un autre compte')));
-    sel.value = active.owner;
+    const grp = (label, list) => { if (!list.length) return; const og = document.createElement('optgroup'); og.label = label;
+      list.forEach(p => { const o = document.createElement('option'); o.value = p.pid; o.textContent = p.name + (p.ownerName ? ' (' + p.ownerName + ')' : ''); og.appendChild(o); }); sel.appendChild(og); };
+    grp('Mes programmes', myProgs); grp('Partagés avec moi', sharedProgs); sel.value = active.pid;
   }
-  $('prog-banner').textContent = progNotice ? progNotice : logged && !owner ? "Vous modifiez le programme de " + (active.email || 'un autre compte') + ", en tant qu'administrateur." : 'Les programmes partagés avec vous apparaissent ici.';
-  $('card-share').style.display = logged && owner ? '' : 'none';
-  const list = $('admin-list'); list.innerHTML = '';
-  if (logged && owner) admins.forEach(e => {
-    const row = document.createElement('div'); row.className = 'admin-row';
-    row.innerHTML = '<span>' + esc(e) + '</span><button class="btn small" type="button">Retirer</button>';
-    row.querySelector('button').onclick = () => removeAdmin(e); list.appendChild(row);
-  });
+  const own = isOwner();
+  $('btn-renprog').style.display = own ? '' : 'none'; $('btn-delprog').style.display = logged ? '' : 'none';
+  $('btn-delprog').textContent = own ? 'Supprimer' : 'Quitter';
+  $('prog-banner').textContent = progNotice ? progNotice : logged && !own ? "Programme partagé par " + (active.ownerName || 'un autre compte') + " : vous pouvez le modifier." : logged ? "Le programme choisi ici est celui qui s'affiche à l'écran." : '';
+  renderShareBar();
 }
 function signOutLocal(msg) {
-  auth = null; store.remove('lm_auth'); clearTimeout(saveTimer); cloudDirty = false;
-  active = { owner: '', email: '' }; sharedList = []; admins = []; progExists = false; liveStatus = 'idle';
-  setSync('idle'); renderProgramMeta(); if (msg) authMsg(msg);
+  auth = null; store.remove('lm_auth'); clearTimeout(saveTimer); cloudDirty = false; stopLivePolling();
+  me = { nom: '', prenom: '', phone: '' }; myProgs = []; sharedProgs = []; active = { pid: '', name: '', mine: false, ownerName: '' }; progExists = false; liveStatus = 'idle'; lastRoom = ''; inviteToken = ''; baseline = null; mediaDocs = [];
+  setSync('idle'); renderProgramMeta(); renderDocs(); if (msg) authMsg(msg);
 }
 function handleAuthFail(e) {
   if (/INVALID_REFRESH_TOKEN|TOKEN_EXPIRED|USER_NOT_FOUND|USER_DISABLED|UNAUTHENTICATED|CREDENTIAL_TOO_OLD/.test(String(e && e.message))) signOutLocal('Session expirée : reconnectez-vous.');
@@ -1428,11 +1980,11 @@ function handleAuthFail(e) {
 
 /* ---------- envoi automatique vers le compte ---------- */
 function scheduleCloudSave() {
-  if (!auth || !CLOUD_ON || !active.owner) return;
+  if (visitor || !auth || !CLOUD_ON || !active.pid) return;
   cloudDirty = true; setSync('pending'); clearTimeout(saveTimer); saveTimer = setTimeout(pushNow, 1200);
 }
 async function pushNow() {
-  if (!auth || !CLOUD_ON || !active.owner) return false;
+  if (visitor || !auth || !CLOUD_ON || !active.pid) return false;
   if (savingNow) { clearTimeout(saveTimer); saveTimer = setTimeout(pushNow, 800); return false; }
   clearTimeout(saveTimer); savingNow = true; setSync('saving');
   const ts = Date.now(); let ok = false;
@@ -1440,17 +1992,13 @@ async function pushNow() {
   catch (e) { lastErr = frError(e.message); handleAuthFail(e); if (auth) setSync('error'); }
   savingNow = false; return ok;
 }
-function scheduleSessionSave() {          // partie en cours : numéros tirés et étape, enregistrés automatiquement
-  if (!auth || !CLOUD_ON || !active.owner) return;
+function scheduleSessionSave() {          // partie en cours : enregistrée automatiquement
+  if (visitor || !auth || !CLOUD_ON || !active.pid) return;
   clearTimeout(sessTimer); sessTimer = setTimeout(pushSession, 700);
 }
 async function pushSession() {
-  if (!auth || !active.owner) return;
-  try {
-    if (!progExists && isOwner()) { const ok = await pushNow(); if (!ok) return; }
-    const at = localSessMod;
-    await fsPatch({ session: { stringValue: JSON.stringify(sessionState()) }, sessionAt: { integerValue: String(at) } });
-  } catch (e) { handleAuthFail(e); }
+  if (visitor || !auth || !active.pid) return;
+  try { await patchDoc('programs/' + active.pid, { session: S(JSON.stringify(sessionState())), sessionAt: I(localSessMod) }); } catch (e) { handleAuthFail(e); }
 }
 
 /* ---------- reprise des données du compte ---------- */
@@ -1460,23 +2008,25 @@ function applyRemote(r, fresh) {
   programList = isOldDefaultProgram(d.programList) ? [] : normalizeProgram(d.programList);
   assocName = d.assocName && d.assocName !== OLD_ASSOC ? String(d.assocName) : '';
   consolation = String(d.consolation || legacyCons(d.programList));
-  currentTheme = d.theme || currentTheme || 'classic';
-  admins = (r.admins || []).slice(); if (r.ownerEmail) active.email = r.ownerEmail;
+  welcomeMsg = String(d.welcomeMsg || ''); endMsg = String(d.endMsg || ''); logo = String(d.logo || '');
+  currentTheme = d.theme || currentTheme || 'classic'; inviteToken = r.invite || '';
   const ni = programList.findIndex(p => p.id === curId);
-  if (fresh) { currentProgIdx = 0; currentStepKeyIdx = 0; drawnNumbers = []; }
+  if (fresh) { currentProgIdx = 0; currentStepKeyIdx = 0; drawnNumbers = []; phase = 'welcome'; stats = { d: new Array(90).fill(0), w: new Array(90).fill(0) }; }
   else if (ni >= 0) currentProgIdx = ni; else { currentProgIdx = 0; currentStepKeyIdx = 0; }
-  lastCloudStr = cloudState(); localMod = r.ts || Date.now(); store.set('lm_mod', String(localMod));
+  lastCloudStr = cloudState(); localMod = r.ts || Date.now(); store.set('lm_mod', String(localMod)); baseline = contentSnap();
   if (keysAdded) { keysAdded = false; needsPush = true; }
   renderAll();
   if (fresh || (r.sessionAt || 0) > localSessMod) applySession(r.session, r.sessionAt || 0, fresh);
 }
 function applySession(str, at, fresh) {
   let s = null; try { s = str ? JSON.parse(str) : null; } catch (e) {}
-  if (!s) { if (!fresh) return; drawnNumbers = []; }
+  if (!s) { if (!fresh) return; drawnNumbers = []; phase = 'welcome'; stats = { d: new Array(90).fill(0), w: new Array(90).fill(0) }; }
   else {
     drawnNumbers = Array.isArray(s.d) ? s.d.filter(n => Number.isInteger(n) && n >= 1 && n <= 90) : [];
     const idx = programList.findIndex(p => p.id === s.i); if (idx >= 0) currentProgIdx = idx;
     currentStepKeyIdx = parseInt(s.k, 10) || 0;
+    phase = ['welcome', 'play', 'end'].includes(s.ph) ? s.ph : ((drawnNumbers.length || currentProgIdx > 0) ? 'play' : 'welcome');
+    stats = s.st && Array.isArray(s.st.d) ? { d: pad90(s.st.d), w: pad90(s.st.w) } : { d: new Array(90).fill(0).map((_, i) => drawnNumbers.includes(i + 1) ? 1 : 0), w: new Array(90).fill(0) };
   }
   localSessMod = at || Date.now(); store.set('lm_sess_mod', String(localSessMod)); lastSessStr = JSON.stringify(sessionState());
   updateCurrentStepInfo(); updateState();
@@ -1486,51 +2036,57 @@ function reconcileSession(r) {
   else if (localSessMod > (r.sessionAt || 0) && drawnNumbers.length) scheduleSessionSave();
 }
 async function pullIfNewer() {
-  if (!auth || !CLOUD_ON || !active.owner || savingNow || cloudDirty || editingId) return;
+  if (visitor || !auth || !CLOUD_ON || !active.pid || savingNow || cloudDirty || editingId) return;
   try {
     const r = await cloudLoad();
-    if (r) { if (r.ts > localMod) applyRemote(r); else { admins = r.admins; if (r.ownerEmail) active.email = r.ownerEmail; reconcileSession(r); } }
+    if (!r && !isOwner()) { lostAccess(); return; }                 // le programme partagé a été supprimé
+    if (r) { inviteToken = r.invite || inviteToken; if (r.ts > localMod) applyRemote(r); else reconcileSession(r); }
     if (syncState === 'error') setSync('saved');
-    loadShared().then(renderProgramMeta).catch(() => {}); renderProgramMeta();
+    listShared().then(renderProgramMeta).catch(() => {});
   } catch (e) {
     handleAuthFail(e);
-    if (auth && !isOwner() && /PERMISSION_DENIED|insufficient/i.test(String(e && e.message))) lostAccess();
+    if (auth && !isOwner() && /PERMISSION_DENIED|insufficient|NOT_FOUND/i.test(String(e && e.message))) lostAccess();
   }
 }
-async function lostAccess() {            // le propriétaire a retiré cet administrateur : retour sur son propre programme
-  const who = active.email || 'un autre compte';
+async function lostAccess() {            // le propriétaire a retiré cet accès (ou supprimé le programme) : retour sur son propre programme
+  const who = active.ownerName || 'un autre compte', lost = active.pid;
   cloudDirty = false; clearTimeout(saveTimer);
-  try { await loadShared(); } catch (e) { sharedList = []; }
-  await switchProgram(auth.uid);
+  fsReq('DELETE', 'profiles/' + auth.uid + '/joined/' + lost).catch(() => {});
+  sharedProgs = sharedProgs.filter(p => p.pid !== lost);
+  await switchProgram(myProgs[0].pid, true);
   progNotice = "Vous n'avez plus accès au programme de " + who + ". Votre propre programme est affiché."; renderProgramMeta();
 }
-const isBlankLocal = () => !programList.length && !assocName && !consolation;
+const isBlankLocal = () => !programList.length && !assocName && !consolation && !welcomeMsg && !endMsg && !logo;
 async function syncStart(mode) {            // mode : 'new' (compte créé), 'login' (connexion) ou 'resume' (session déjà ouverte)
   setSync('saving');
   try {
-    try { await loadShared(); } catch (e) { sharedList = []; }
+    await profLoad();
+    await listMine(); try { await listShared(); } catch (e) { sharedProgs = []; }
+    if (pendingJoin) await runPendingJoin();
     pickActive();
-    const remote = mode === 'new' ? null : await cloudLoad();
-    if (!remote) {
-      progExists = false;
-      const ok = await pushNow();
-      if (mode !== 'resume') authMsg(ok ? (mode === 'new' ? 'Compte créé : vos parties seront enregistrées sur votre compte.' : 'Connecté : vos parties sont enregistrées sur votre compte.') : lastErr);
+    const remote = await cloudLoad(), rd = (remote && remote.data) || {};
+    const remoteBlank = !remote || !remote.data || (!(rd.programList || []).length && !rd.assocName && !rd.consolation && !rd.welcomeMsg && !rd.endMsg && !rd.logo);
+    if (remote) inviteToken = remote.invite || '';
+    if (remoteBlank) {
+      if (mode !== 'resume' || !isBlankLocal()) { baseline = null; const ok = await pushNow(); if (mode !== 'resume') authMsg(ok ? (mode === 'new' ? 'Compte créé : vos parties seront enregistrées sur votre compte.' : 'Connecté : vos parties sont enregistrées sur votre compte.') : lastErr); }
+      else { baseline = contentSnap(); setSync('saved'); }
     } else if (mode === 'resume') {
-      if (remote.legacy || remote.ts < localMod) await pushNow();
+      if (remote.ts < localMod && store.get('lm_active_pid') === active.pid) { baseline = baseline || contentSnap(); await pushNow(); }
       else if (remote.ts > localMod && !editingId) applyRemote(remote);
-      else { admins = remote.admins; if (remote.ownerEmail) active.email = remote.ownerEmail; setSync('saved'); }
-      if (!remote.legacy) reconcileSession(remote);
+      else { baseline = contentSnap(); setSync('saved'); }
+      reconcileSession(remote);
     } else {
-      const rd = remote.data || {};
       const rs = JSON.stringify({ p: isOldDefaultProgram(rd.programList) ? [] : normalizeProgram(rd.programList), a: rd.assocName && rd.assocName !== OLD_ASSOC ? rd.assocName : '', c: rd.consolation || '' });
       const same = rs === JSON.stringify({ p: programList, a: assocName, c: consolation });
       if (same || isBlankLocal() ||
           confirm("Cet appareil contient des parties différentes de celles de votre compte.\n\nOK : charger les parties de votre compte (celles de cet appareil seront remplacées).\nAnnuler : garder celles de cet appareil et les envoyer sur votre compte.")) {
         applyRemote(remote, true); setSync('saved'); authMsg('Connecté : vos parties ont été retrouvées.');
-      } else { const ok = await pushNow(); authMsg(ok ? 'Les parties de cet appareil ont été envoyées sur votre compte.' : lastErr); }
+      } else { baseline = contentSnap(); const ok = await pushNow(); authMsg(ok ? 'Les parties de cet appareil ont été envoyées sur votre compte.' : lastErr); }
     }
+    store.set('lm_active_pid', active.pid);
     if (needsPush) { needsPush = false; pushNow(); }
-    renderProgramMeta(); syncProjection(true);
+    renderProgramMeta(); renderAuthUI(); syncProjection(true);
+    await loadMedia(); if (logo || mediaDocs.length) publishMedia(); startLivePolling();
   } catch (e) { lastErr = frError(e.message); handleAuthFail(e); if (auth) setSync('error'); if (mode !== 'resume') authMsg(lastErr); }
 }
 async function initCloud() {
@@ -1540,30 +2096,40 @@ async function initCloud() {
   window.addEventListener('focus', pullIfNewer);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullIfNewer(); });
   window.addEventListener('online', () => { if (cloudDirty) pushNow(); else pullIfNewer(); });
-  setInterval(() => { if (document.visibilityState === 'visible') pullIfNewer(); }, 30000);     // modifications faites par un administrateur
+  setInterval(() => { if (document.visibilityState === 'visible') pullIfNewer(); }, 30000);     // modifications faites par les personnes qui ont accès
   let saved = null; try { saved = JSON.parse(store.get('lm_auth')); } catch (e) {}
   if (!saved || !saved.refreshToken) return;
   auth = { email: saved.email, uid: saved.uid, refreshToken: saved.refreshToken, idToken: '', exp: 0 };
   await syncStart('resume');
 }
 
-/* ---------- boutons de l'onglet Compte et du partage ---------- */
+/* ---------- boutons de l'onglet Compte ---------- */
 function togglePw() {
   const i = $('auth-password'), show = i.type === 'password';
   i.type = show ? 'text' : 'password';
   $('pw-eye').innerHTML = ic(show ? 'eye-off' : 'eye');
   $('pw-eye').setAttribute('aria-label', show ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
 }
-async function authSubmit(mode) {
-  const email = $('auth-email').value.trim(), pw = $('auth-password').value;
+function setAuthMode(m) {
+  authMode = m; const su = m === 'signup';
+  $('seg-login').classList.toggle('on', !su); $('seg-signup').classList.toggle('on', su);
+  $('signup-names').style.display = su ? '' : 'none'; $('signup-phone').style.display = su ? '' : 'none';
+  $('auth-go').textContent = su ? 'Créer mon compte' : 'Se connecter'; $('auth-forgot').style.display = su ? 'none' : '';
+  $('auth-password').autocomplete = su ? 'new-password' : 'current-password'; authMsg('');
+}
+async function authSubmit() {
+  const email = $('auth-email').value.trim(), pw = $('auth-password').value, su = authMode === 'signup';
+  const nom = $('auth-nom').value.trim(), prenom = $('auth-prenom').value.trim(), phone = $('auth-phone').value.trim();
+  if (su && (!nom || !prenom)) return authMsg('Indiquez votre nom et votre prénom.');
   if (!/^\S+@\S+\.\S+$/.test(email)) return authMsg('Adresse e-mail invalide.');
   if (pw.length < 6) return authMsg('Mot de passe trop court (6 caractères minimum).');
-  authMsg('Connexion en cours…');
+  if (su && phone && !/^[0-9+().\s-]{6,20}$/.test(phone)) return authMsg('Numéro de téléphone invalide (laissez vide si vous préférez).');
+  authMsg(su ? 'Création du compte…' : 'Connexion en cours…');
   try {
-    const d = await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:' + (mode === 'signup' ? 'signUp' : 'signInWithPassword') + '?key=' + FIREBASE.apiKey,
-      { email, password: pw, returnSecureToken: true });
+    const d = await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:' + (su ? 'signUp' : 'signInWithPassword') + '?key=' + FIREBASE.apiKey, { email, password: pw, returnSecureToken: true });
     setAuth(d); $('auth-password').value = ''; $('auth-password').type = 'password'; $('pw-eye').innerHTML = ic('eye');
-    await syncStart(mode === 'signup' ? 'new' : 'login');
+    if (su) { me = { nom, prenom, phone }; try { await profSave(); } catch (e) {} }
+    await syncStart(su ? 'new' : 'login');
   } catch (e) { authMsg(frError(e.message)); }
 }
 async function syncNow() {
@@ -1573,7 +2139,7 @@ async function syncNow() {
     const r = await cloudLoad();
     if (r && r.ts > localMod) { applyRemote(r); setSync('saved'); authMsg('Parties mises à jour depuis votre compte.'); }
     else { const ok = await pushNow(); if (r) reconcileSession(r); authMsg(ok ? 'Parties enregistrées sur votre compte.' : lastErr); }
-    loadShared().then(renderProgramMeta).catch(() => {});
+    await listShared(); renderProgramMeta();
   } catch (e) { lastErr = frError(e.message); handleAuthFail(e); if (auth) setSync('error'); authMsg(lastErr); }
 }
 async function forgotPassword() {
@@ -1585,47 +2151,166 @@ async function forgotPassword() {
   } catch (e) { authMsg(frError(e.message)); }
 }
 function logoutUser() { signOutLocal('Déconnecté. Les parties restent enregistrées sur cet appareil.'); }
-async function switchProgram(owner) {
-  if (!auth || !owner || owner === active.owner) return;
+function toggleSettings() { const c = $('settings-card'); const on = c.style.display === 'none'; c.style.display = on ? '' : 'none'; if (on) { $('pf-nom').value = me.nom; $('pf-prenom').value = me.prenom; $('pf-phone').value = me.phone; applyPrefs(); c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+async function saveProfile() {
+  me = { nom: $('pf-nom').value.trim(), prenom: $('pf-prenom').value.trim(), phone: $('pf-phone').value.trim() };
+  if (me.phone && !/^[0-9+().\s-]{6,20}$/.test(me.phone)) return authMsg('Numéro de téléphone invalide.');
+  try { if (auth) await profSave(); authMsg('Profil enregistré.'); renderAuthUI(); } catch (e) { authMsg(frError(e.message)); }
+}
+function replayTour() { store.remove('lm_tuto_done'); tutoShown = false; openTuto(); }
+
+/* ---------- MODE VISITEUR : parties d'exemple, rien n'est enregistré ---------- */
+function enterVisitor() {
+  const d = demoProgram();
+  visitor = true; programList = d.programList; assocName = d.assoc; consolation = d.cons; welcomeMsg = d.wm; endMsg = d.em; logo = '';
+  drawnNumbers = []; stats = { d: new Array(90).fill(0), w: new Array(90).fill(0) }; phase = 'welcome'; currentProgIdx = 0; currentStepKeyIdx = 0;
+  active = { pid: '', name: 'Soirée de démonstration', mine: false, ownerName: '' };
+  updateUserBadge(); renderAuthUI(); renderAll(); renderLiveCard();
+  switchTab('control', document.querySelector('.tab-btn')); toast("Mode visiteur : testez librement, rien n'est enregistré.", 6000);
+}
+function leaveVisitor() { location.reload(); }             // revient à l'écran de connexion avec les données de l'appareil
+
+/* ---------- PROGRAMMES MULTIPLES ---------- */
+async function switchProgram(pid, silent) {
+  if (!auth || !pid || (pid === active.pid && !silent)) return;
   if (cloudDirty) await pushNow();
-  const sh = sharedList.find(s => s.owner === owner);
-  active = owner === auth.uid ? { owner: auth.uid, email: auth.email } : { owner, email: sh ? sh.email : '' };
-  store.set('lm_active', active.owner); progNotice = ''; setSync('saving');
+  const mine = myProgs.find(p => p.pid === pid), sh = sharedProgs.find(p => p.pid === pid);
+  if (!mine && !sh) return;
+  active = mine ? { pid, name: mine.name, mine: true, ownerName: '' } : { pid, name: sh.name, mine: false, ownerName: sh.ownerName };
+  store.set('lm_active_pid', pid); progNotice = ''; lastRoom = ''; inviteToken = ''; msgSeen = new Set(); msgCount = { faster: 0, slower: 0 }; setSync('saving');
   try {
     const remote = await cloudLoad();
-    if (remote) applyRemote(remote, true);
-    else { programList = []; assocName = ''; consolation = ''; drawnNumbers = []; currentProgIdx = 0; currentStepKeyIdx = 0; admins = []; lastCloudStr = cloudState(); localMod = Date.now(); renderAll(); }
-    setSync('saved'); syncProjection(true);
+    if (remote) { applyRemote(remote, true); } else { programList = []; assocName = ''; consolation = ''; welcomeMsg = ''; endMsg = ''; logo = ''; drawnNumbers = []; phase = 'welcome'; currentProgIdx = 0; currentStepKeyIdx = 0; lastCloudStr = cloudState(); localMod = Date.now(); renderAll(); }
+    setSync('saved'); syncProjection(true); await loadMedia(); if (logo || mediaDocs.length) publishMedia(); pollLive();
   } catch (e) { lastErr = frError(e.message); handleAuthFail(e); if (auth) setSync('error'); }
 }
-async function addAdmin() {
-  const inp = $('admin-email'), email = inp.value.trim().toLowerCase();
-  if (!isOwner()) return;
-  if (!/^\S+@\S+\.\S+$/.test(email)) return shareMsg('Adresse e-mail invalide.');
-  if (email === auth.email.toLowerCase()) return shareMsg('Vous êtes déjà le propriétaire de ce programme.');
-  if (admins.includes(email)) return shareMsg('Cette adresse est déjà administrateur.');
+async function newProgramPrompt() {
+  if (!auth) return;
+  const name = (prompt('Nom du nouveau programme :', 'Soirée ' + (myProgs.length + 1)) || '').trim().slice(0, 40); if (!name) return;
   try {
-    if (!progExists) { const ok = await pushNow(); if (!ok) return shareMsg(lastErr); }
-    const list = admins.concat([email]); await saveAdmins(list); admins = list;
-    inp.value = ''; renderProgramMeta(); shareMsg(email + ' peut maintenant modifier ce programme.');
-  } catch (e) { shareMsg(frError(e.message)); }
+    if (cloudDirty) await pushNow();
+    const pid = rid(20); await createProgramDoc(pid, name); myProgs.push({ pid, name, created: Date.now() });
+    await switchProgram(pid); toast('Programme « ' + name + ' » créé.');
+  } catch (e) { toast(frError(e.message), 7000); }
 }
-async function removeAdmin(email) {
+async function renameProgram() {
   if (!isOwner()) return;
-  try { const list = admins.filter(x => x !== email); await saveAdmins(list); admins = list; renderProgramMeta(); shareMsg(email + " n'est plus administrateur."); }
-  catch (e) { shareMsg(frError(e.message)); }
+  const name = (prompt('Nouveau nom du programme :', active.name) || '').trim().slice(0, 40); if (!name || name === active.name) return;
+  try { await patchDoc('programs/' + active.pid, { name: S(name) }); active.name = name; const p = myProgs.find(x => x.pid === active.pid); if (p) p.name = name; renderProgramMeta(); }
+  catch (e) { toast(frError(e.message), 7000); }
+}
+async function deleteProgramPrompt() {
+  if (!auth || !active.pid) return;
+  if (!isOwner()) {                                        // une personne qui a accès peut quitter le programme
+    if (!confirm('Quitter le programme « ' + active.name + ' » ? Vous n\'y aurez plus accès (le lien de partage permettra de revenir).')) return;
+    try { await fsReq('DELETE', 'programs/' + active.pid + '/members/' + auth.uid); await fsReq('DELETE', 'profiles/' + auth.uid + '/joined/' + active.pid); sharedProgs = sharedProgs.filter(p => p.pid !== active.pid); await switchProgram(myProgs[0].pid, true); toast('Vous avez quitté le programme.'); }
+    catch (e) { toast(frError(e.message), 7000); }
+    return;
+  }
+  if (!confirm('Supprimer définitivement le programme « ' + active.name + ' » et toutes ses parties ? Les personnes qui y ont accès le perdront aussi. Cette action est irréversible.')) return;
+  try {
+    const pid = active.pid, ms = await loadMembers().catch(() => []), acts = await loadActivity().catch(() => []);
+    for (const m of ms) await fsReq('DELETE', 'programs/' + pid + '/members/' + m.uid).catch(() => {});
+    for (const a of acts) await fsReq('DELETE', 'programs/' + pid + '/activity/' + a.id).catch(() => {});
+    if (inviteToken) await fsReq('DELETE', 'invites/' + inviteToken).catch(() => {});
+    await fsReq('DELETE', 'programs/' + pid);
+    myProgs = myProgs.filter(p => p.pid !== pid);
+    if (!myProgs.length) { await createProgramDoc(auth.uid, 'Mon programme'); myProgs.push({ pid: auth.uid, name: 'Mon programme', created: Date.now() }); }
+    await switchProgram(myProgs[0].pid, true); toast('Programme supprimé.');
+  } catch (e) { toast(frError(e.message), 7000); }
 }
 
-/* ---------- CONNEXION OBLIGATOIRE ---------- */
+/* ---------- PARTAGE PAR LIEN, PERSONNES AYANT ACCÈS ---------- */
+function readJoinParam() {
+  const j = new URLSearchParams(location.search).get('join');
+  if (j) { pendingJoin = j.replace(/[^A-Za-z0-9_-]/g, ''); try { sessionStorage.setItem('lm_join', pendingJoin); } catch (e) {} history.replaceState(null, '', location.pathname + location.hash); }
+  else { try { pendingJoin = sessionStorage.getItem('lm_join') || ''; } catch (e) {} }
+}
+async function runPendingJoin() {
+  const token = pendingJoin; pendingJoin = ''; try { sessionStorage.removeItem('lm_join'); } catch (e) {}
+  try {
+    const inv = await fsReq('GET', 'invites/' + token, { ok404: true });
+    if (!inv || !(inv.fields.active && inv.fields.active.booleanValue)) return toast("Ce lien de partage n'est plus valide.", 7000);
+    const f = inv.fields, pid = fv(f, 'pid');
+    if (!myProgs.some(p => p.pid === pid) && !sharedProgs.some(p => p.pid === pid)) {
+      const at = Date.now();
+      await fsReq('PATCH', 'programs/' + pid + '/members/' + auth.uid, { body: { fields: { token: S(token), name: S(displayName()), email: S(auth.email), at: I(at) } } });
+      await fsReq('PATCH', 'profiles/' + auth.uid + '/joined/' + pid, { body: { fields: { pid: S(pid), name: S(fv(f, 'name')), ownerName: S(fv(f, 'ownerName')), at: I(at) } } });
+      await logActivity(pid, 'a rejoint le programme').catch(() => {});
+      await listShared(); toast('Vous avez rejoint le programme « ' + fv(f, 'name') + ' » de ' + fv(f, 'ownerName') + '.', 7000);
+    }
+    store.set('lm_active_pid', pid);
+  } catch (e) { toast("Impossible de rejoindre ce programme : " + frError(e.message), 8000); }
+}
+const shareLink = () => location.href.split('#')[0].split('?')[0] + '?join=' + inviteToken;
+function openShare() {
+  if (!isOwner()) return toast("Seul le propriétaire du programme peut le partager.");
+  shareMsg(''); renderShareBox(); openModal('share-modal');
+}
+function renderShareBox() {
+  const box = $('share-link-box');
+  if (!inviteToken) { box.innerHTML = '<button class="btn primary" onclick="makeInvite()"><svg class="ic"><use href="#i-share"/></svg>Créer le lien de partage</button>'; return; }
+  box.innerHTML = '<div class="link-box"><input class="form-control" id="share-link" readonly value="' + esc(shareLink()) + '"><button class="btn primary" onclick="copyShare()">Copier</button></div>' +
+    '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn small" onclick="makeInvite()">Nouveau lien</button><button class="btn small danger" onclick="stopInvite()">Désactiver le lien</button></div>' +
+    '<div class="hint">« Nouveau lien » rend l\'ancien inutilisable. Les personnes qui ont déjà accès le gardent (vous pouvez le leur retirer).</div>';
+}
+async function makeInvite() {
+  try {
+    if (inviteToken) await fsReq('DELETE', 'invites/' + inviteToken).catch(() => {});
+    const token = rid(24);
+    await fsReq('PATCH', 'invites/' + token, { body: { fields: { pid: S(active.pid), owner: S(auth.uid), active: B(true), name: S(active.name), ownerName: S(displayName()), at: I(Date.now()) } } });
+    await patchDoc('programs/' + active.pid, { inviteToken: S(token) }); inviteToken = token; renderShareBox(); shareMsg('Lien créé : copiez-le et envoyez-le aux personnes de votre choix.');
+  } catch (e) { shareMsg(frError(e.message)); }
+}
+async function stopInvite() {
+  try { if (inviteToken) await fsReq('DELETE', 'invites/' + inviteToken); await patchDoc('programs/' + active.pid, { inviteToken: S('') }); inviteToken = ''; renderShareBox(); shareMsg("Lien désactivé : plus personne ne peut rejoindre avec ce lien."); }
+  catch (e) { shareMsg(frError(e.message)); }
+}
+function copyShare() {
+  const el = $('share-link'), txt = el.value;
+  const done = () => shareMsg('Lien copié.');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => { el.select(); document.execCommand('copy'); done(); });
+  else { el.select(); document.execCommand('copy'); done(); }
+}
+async function loadMembers() {
+  const d = await fsReq('GET', 'programs/' + active.pid + '/members', { ok404: true });
+  return ((d && d.documents) || []).map(x => ({ uid: x.name.split('/').pop(), name: fv(x.fields, 'name'), email: fv(x.fields, 'email'), at: fi(x.fields, 'at') })).sort((a, b) => a.at - b.at);
+}
+async function loadActivity() {
+  const d = await fsReq('GET', 'programs/' + active.pid + '/activity', { ok404: true, query: '?pageSize=80&orderBy=' + enc('at desc') });
+  return ((d && d.documents) || []).map(x => ({ id: x.name.split('/').pop(), at: fi(x.fields, 'at'), name: fv(x.fields, 'name'), text: fv(x.fields, 'text') }));
+}
+async function openPeople() {
+  if (!isOwner()) return;
+  const pl = $('people-list'), al = $('activity-list'); pl.innerHTML = '<div class="muted">Chargement…</div>'; al.innerHTML = ''; openModal('people-modal');
+  try {
+    const [ms, acts] = await Promise.all([loadMembers(), loadActivity()]);
+    pl.innerHTML = '<div class="person-row"><div><strong>' + esc(displayName()) + '</strong> (vous, propriétaire)</div><div class="sub">' + esc(auth.email) + '</div></div>';
+    if (!ms.length) pl.innerHTML += '<div class="muted" style="padding:8px 0">Personne d\'autre n\'a accès à ce programme.</div>';
+    ms.forEach(m => {
+      const row = document.createElement('div'); row.className = 'person-row';
+      row.innerHTML = '<div><strong>' + esc(m.name || m.email) + '</strong></div><div class="sub">' + esc(m.email) + ' · accès depuis le ' + esc(fmtDate(m.at)) + '</div><button class="btn small danger" type="button">Révoquer l\'accès</button>';
+      row.querySelector('button').onclick = () => revokeMember(m); pl.appendChild(row);
+    });
+    al.innerHTML = acts.length ? acts.map(a => '<div class="act-row"><time>' + esc(fmtDate(a.at)) + '</time><strong>' + esc(a.name) + '</strong> ' + esc(a.text) + '</div>').join('') : '<div class="muted">Aucune modification enregistrée pour le moment.</div>';
+  } catch (e) { pl.innerHTML = '<div class="msg">' + esc(frError(e.message)) + '</div>'; }
+}
+async function revokeMember(m) {
+  if (!confirm("Retirer l'accès de " + (m.name || m.email) + " à ce programme ?")) return;
+  try { await fsReq('DELETE', 'programs/' + active.pid + '/members/' + m.uid); await logActivity(active.pid, "a retiré l'accès de " + (m.name || m.email)).catch(() => {}); toast('Accès retiré.'); openPeople(); }
+  catch (e) { toast(frError(e.message), 7000); }
+}
+
+/* ---------- CONNEXION OBLIGATOIRE (sauf mode visiteur) ---------- */
 let wasLocked = null;
 function updateLock() {
   if (IS_SALLE) return;
-  const locked = CLOUD_ON && !auth;            // sans clé Firebase dans le code, l'application reste ouverte
+  const locked = CLOUD_ON && !auth && !visitor;            // sans clé Firebase dans le code, l'application reste ouverte
   document.documentElement.classList.toggle('locked', locked);
   if (locked) {
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    $('tab-auth').classList.add('active');
+    $('tab-auth').classList.add('active'); const sb = $('share-bar'); if (sb) sb.style.display = 'none';
   } else {
     if (wasLocked === true) switchTab('control', document.querySelector('.tab-btn'));   // après la connexion : onglet Tirage
     if (!tutoShown && !store.get('lm_tuto_done')) { tutoShown = true; openTuto(); }     // visite guidée au premier lancement
@@ -1635,38 +2320,43 @@ function updateLock() {
 
 /* ---------- VISITE GUIDÉE (flèche + explication, élément par élément) ---------- */
 let tutoOpen = false, tutoIdx = 0, tutoShown = false, tourTarget = null, tourTimer = null, tourStartTab = 'control', tourPvWas = null;
-const TOUR_TABS = ['control', 'lots', 'params', 'auth'];
-const TOUR_PAGES = { control: 'Onglet Tirage', lots: 'Onglet Programme', params: 'Onglet Réglages', auth: 'Onglet Compte' };
+const TOUR_TABS = ['control', 'lots', 'auth'];
+const TOUR_PAGES = { control: 'Onglet Tirage', lots: 'Onglet Mes parties', auth: 'Onglet Compte' };
 const TUTO = [
   { tab: 'control', sel: null, t: 'Bienvenue sur LotoMatic', h: "Cette visite guidée vous montre, avec une flèche, à quoi sert chaque élément, page après page. Appuyez sur « Suivant » (ou sur la touche → du clavier) pour avancer, et sur « Passer » pour quitter." },
-  { tab: 'control', sel: '.tabs', t: 'Les quatre onglets', h: "Tirage, Programme, Réglages et Compte : c'est ici que vous changez de page. Nous les visitons un par un." },
-  { tab: 'control', sel: '#admin-main-grid', t: 'Le tableau de 1 à 90', h: "Chaque case est un numéro. Cliquez sur une case pour la marquer comme sortie, ou pour la retirer si vous vous êtes trompé. Les numéros sortis passent en couleur." },
+  { tab: 'control', sel: '.tabs', t: 'Les trois onglets', h: "Tirage, Mes parties et Compte : c'est ici que vous changez de page. Nous les visitons un par un." },
+  { tab: 'control', sel: '#tour-settings', t: 'Les styles', h: "À gauche, avant le tableau : choisissez le style de la régie (clair ou sombre, le sombre repose les yeux) et le style de l'écran de salle, avec des animations propres à chaque thème." },
+  { tab: 'control', sel: '#tour-board', t: 'Le tableau de 1 à 90', h: "Chaque case est un numéro. Cliquez sur une case pour la marquer comme sortie, ou pour la retirer si vous vous êtes trompé. Les numéros sortis passent en couleur." },
   { tab: 'control', sel: '.last-drawn-box', t: 'Le dernier numéro tiré', h: "Le numéro qui vient de sortir s'affiche ici, en grand." },
-  { tab: 'control', sel: ['#draw-mode-random-box .btn', '#draw-mode-manual-box'], t: 'Tirer un numéro', h: "Tire un numéro au hasard parmi ceux qui restent (raccourci : la barre Espace). Si vous choisissez la saisie manuelle dans Réglages, un champ pour taper le numéro du boulier s'affiche à la place." },
+  { tab: 'control', sel: ['#draw-mode-random-box .btn', '#draw-mode-manual-box'], t: 'Tirer un numéro', h: "Tire un numéro au hasard parmi ceux qui restent (raccourci : la barre Espace). En mode saisie, un champ pour taper le numéro du boulier s'affiche à la place." },
   { tab: 'control', sel: '#tour-undo', t: 'Annuler', h: "Retire le dernier numéro tiré, par exemple après une erreur de saisie." },
-  { tab: 'control', sel: '#tour-reset', t: 'Tout effacer', h: "Remet le tirage à zéro pour une nouvelle partie. Une confirmation vous est demandée avant d'effacer." },
-  { tab: 'control', sel: '#tour-step-card', t: 'La partie en cours', h: "Rappelle la partie, l'étape (1 ligne, 2 lignes ou carton plein), le lot à gagner, son donateur et le lot de consolation. Cette partie en cours (numéros tirés et étape) est enregistrée automatiquement : en cas de problème, vous la retrouvez." },
-  { tab: 'control', sel: '#tour-step-nav', t: 'Précédente et Suivante', h: "Passent d'une étape à l'autre : 1 ligne, 2 lignes, carton plein, puis la partie suivante ou l'entracte. L'écran de salle change en même temps." },
-  { tab: 'control', sel: '#tour-open-salle', t: "Ouvrir l'écran de salle", h: "Ouvre une fenêtre à placer sur le vidéoprojecteur (bouton « Plein écran » en haut de cette fenêtre). L'aperçu en direct s'affiche en même temps dans cette page. Chaque partie a son QR code : les spectateurs le scannent pour suivre les numéros sur leur téléphone." },
+  { tab: 'control', sel: '#tour-reset', t: 'Tout effacer', h: "Remet le tirage à zéro pour une nouvelle partie. Une confirmation vous est demandée (réglable dans Compte, Paramètres)." },
+  { tab: 'control', sel: '#mode-btn', t: 'Le mode de tirage', h: "Passe du tirage aléatoire (l'application tire pour vous) à la saisie des numéros du boulier (2 chiffres : validé tout seul ; 1 chiffre : appuyez sur Entrée)." },
+  { tab: 'control', sel: '#tour-step-card', t: 'La partie en cours', h: "Rappelle la partie, l'étape (1 ligne, 2 lignes ou carton plein), le lot, son donateur et le lot de consolation. Cette partie en cours (numéros tirés, étape) est enregistrée automatiquement : en cas de problème, vous la retrouvez." },
+  { tab: 'control', sel: '#tour-start-btn', t: 'Démarrer le loto', h: "Tant que le loto n'est pas démarré, la salle affiche votre message d'accueil. Ce bouton (ou un premier numéro tiré) lance la partie." },
+  { tab: 'control', sel: '#tour-step-nav', t: 'Précédente et Suivante', h: "Passent d'une étape à l'autre : 1 ligne, 2 lignes, carton plein, puis la partie suivante ou l'entracte (quelqu'un a gagné : la statistique des numéros gagnants est mise à jour). Après le dernier lot, la salle affiche votre message de fin." },
+  { tab: 'control', sel: '#tour-open-salle', t: "Ouvrir l'écran de salle", h: "Ouvre une fenêtre à placer sur le vidéoprojecteur. L'aperçu en direct s'affiche en même temps dans cette page. Chaque partie a son QR code : les spectateurs le scannent pour suivre les numéros sur leur téléphone." },
+  { tab: 'control', sel: '#tour-salle-ctrl', t: "Piloter l'écran de salle", h: "Plein écran, Actualiser et Fermer agissent sur l'écran de salle, depuis la régie. Si le navigateur refuse le plein écran à distance, double-cliquez dans la fenêtre de salle (ou touche F)." },
   { tab: 'control', sel: '#tour-preview-btn', t: "L'aperçu en direct", h: "Affiche ou masque l'aperçu de l'écran de salle dans cette page, utile quand vous ne pouvez pas voir l'écran." },
-  { tab: 'control', before: () => showPreview(true, true), sel: '#preview-card', t: 'Ce qui se passe dans la salle', h: "Cette fenêtre montre en direct l'écran de salle : numéros, lot, entracte et QR code. Déplacez-la en tirant sa barre, réduisez-la avec la flèche ou fermez-la avec la croix." },
+  { tab: 'control', pv: true, sel: '#preview-card', t: 'Ce qui se passe dans la salle', h: "Cette fenêtre montre en direct l'écran de salle : numéros, lot, entracte, QR code. Déplacez-la en tirant sa barre, réduisez-la avec la flèche ou fermez-la avec la croix." },
   { tab: 'control', sel: '#btn-toggle-pause', t: "L'entracte", h: "Lance le compte à rebours d'entracte affiché dans la salle. Appuyez de nouveau pour l'arrêter et reprendre le jeu." },
+  { tab: 'control', sel: '#card-live', t: 'Live sur téléphone', h: "Le nombre de spectateurs connectés, et leurs demandes (« plus vite » ou « moins vite », en messages pré-écrits). Sur leur téléphone, ils vérifient aussi leurs numéros et consultent des statistiques par programme." },
+  { tab: 'control', sel: '#tour-doc-btn', t: 'Documents pour les spectateurs', h: "Déposez jusqu'à 3 documents (PDF ou JPEG) : flyer du loto, tarifs de la buvette… Les spectateurs les ouvrent depuis leur téléphone." },
+  { tab: 'lots', sel: '#card-prog', t: 'Plusieurs programmes', h: "Créez plusieurs programmes, renommez-les ou supprimez-les. Celui que vous choisissez ici est celui qui s'affiche à l'écran. « Recommencer la soirée » remet les tirages à zéro." },
+  { tab: 'lots', sel: '#tour-share-btn', t: 'Partager un programme', h: "Crée un lien : toute personne qui l'ouvre et se connecte peut modifier les parties, sans adresse e-mail à donner. Vous voyez ensuite qui a accès (avec l'heure) et leurs modifications, et vous pouvez retirer un accès." },
   { tab: 'lots', sel: '#new-game-type', t: 'Créer une partie : le format', h: "Choisissez une partie landaise (1 ligne, 2 lignes, carton plein) ou un carton plein direct. Les parties se nomment toutes seules : Partie 1, 2, 3…" },
-  { tab: 'lots', sel: '#lots-fields', t: 'Les lots et leurs donateurs', h: "Pour chaque ligne, indiquez le lot et son donateur. Laissez le donateur vide si le lot vient de l'association." },
+  { tab: 'lots', sel: '#lots-fields', t: 'Les lots et leurs donateurs', h: "20 caractères maximum par lot. Laissez le donateur vide si le lot vient de l'association. La touche Entrée passe à la ligne suivante." },
   { tab: 'lots', sel: '#btn-save-game', t: 'Ajouter la partie', h: "Enregistre la partie dans le déroulé de la soirée." },
   { tab: 'lots', sel: '#tour-pause-card', t: 'Ajouter un entracte', h: "Choisissez sa durée et le message qui s'affichera dans la salle, puis ajoutez-le au déroulé." },
-  { tab: 'lots', sel: '#card-assoc', t: "L'association organisatrice", h: "Son nom s'affiche en bas de l'écran de salle. Il sert aussi de donateur quand un lot n'en a pas." },
+  { tab: 'lots', sel: '#card-assoc', t: "L'association et son logo", h: "Le nom s'affiche en bas de l'écran de salle et sert de donateur par défaut. Ajoutez un logo JPEG : vous le cadrez dans un cercle." },
   { tab: 'lots', sel: '#card-cons', t: 'Le lot de consolation', h: "Facultatif. Le même pour toutes les parties : il s'affiche en petit sous le lot, en cas d'égalité." },
-  { tab: 'lots', sel: '#card-prog', t: 'Programmes partagés avec vous', h: "Si un autre compte vous a ajouté comme administrateur, vous choisissez ici le programme à afficher et à modifier." },
-  { tab: 'lots', sel: '#card-share', t: 'Partager ce programme', h: "Ajoutez l'adresse e-mail d'une personne pour qu'elle puisse modifier vos parties depuis son propre compte. Vous pouvez la retirer à tout moment." },
+  { tab: 'lots', sel: '#card-msgs', t: "Messages d'accueil et de fin", h: "Le message d'accueil s'affiche jusqu'au démarrage du loto. Le message de fin s'affiche en grand, en bas de l'écran, avec le dernier lot." },
   { tab: 'lots', sel: ['#program-drag-list [data-a=edit]', '#program-drag-list'], t: 'Modifier une partie', h: "Rouvre la partie pour changer ses lots ou ses donateurs." },
   { tab: 'lots', sel: ['#program-drag-list .drag-handle', '#program-drag-list'], t: "Changer l'ordre", h: "Faites glisser la poignée, ou utilisez les flèches, pour déplacer une partie ou un entracte. Les numéros se mettent à jour tout seuls." },
   { tab: 'lots', sel: ['#program-drag-list [data-a=del]', '#program-drag-list'], t: 'Supprimer', h: "La croix retire la partie ou l'entracte. Les autres parties se renumérotent automatiquement." },
-  { tab: 'params', sel: '#ui-theme-select', t: 'Apparence de la régie', h: "Choisissez un style clair ou sombre pour cette page. Le sombre repose les yeux en soirée." },
-  { tab: 'params', sel: '#draw-mode-select', t: 'Le mode de tirage', h: "Aléatoire : l'application tire pour vous. Saisie : vous tapez les numéros du boulier (2 chiffres : validé tout seul ; 1 chiffre : appuyez sur Entrée)." },
-  { tab: 'params', sel: '#theme-select', t: "Le thème de l'écran de salle", h: "Change les couleurs de l'écran projeté (et du suivi sur téléphone) : thèmes sombres, clairs, ou de fête comme Noël, Halloween ou Octobre rose." },
-  { tab: 'auth', sel: ['#auth-out', '#auth-nocfg', '#auth-in'], t: 'Votre compte', h: "Vos parties sont enregistrées en ligne à chaque modification. Connectez-vous avec la même adresse e-mail sur un autre appareil pour les retrouver." },
+  { tab: 'auth', sel: ['#auth-out', '#auth-visitor', '#auth-nocfg', '#auth-in'], t: 'Votre compte', h: "Vos parties sont enregistrées en ligne à chaque modification. Connectez-vous avec la même adresse e-mail sur un autre appareil pour les retrouver. Le mode visiteur permet de tester sans rien enregistrer." },
   { tab: 'auth', sel: '#tour-sync', t: 'Synchroniser maintenant', h: "Force l'envoi ou la récupération immédiate de vos parties." },
+  { tab: 'auth', sel: '#tour-settings-btn', t: 'Les paramètres', h: "Confirmation avant d'effacer, raccourci Espace, texte plus grand, bip ou annonce vocale à chaque numéro, et votre profil. Ils ne changent rien à la salle ni au téléphone des spectateurs." },
   { tab: 'auth', sel: '#tour-logout', t: 'Se déconnecter', h: "Ferme votre session sur cet appareil. Vos parties restent enregistrées sur votre compte." },
   { tab: 'auth', sel: '#btn-help', t: "Le bouton d'aide", h: "Cette visite guidée reste disponible ici, à tout moment. Bonne soirée !" }
 ];
@@ -1717,7 +2407,7 @@ function placeTour() {
 }
 function renderTuto() {
   const st = TUTO[tutoIdx], last = tutoIdx === TUTO.length - 1;
-  tourTab(st.tab); if (st.before) st.before();
+  tourTab(st.tab); showPreview(!!st.pv, true);
   tourTarget = tourPick(st.sel);
   $('tuto-page').textContent = TOUR_PAGES[st.tab];
   $('tuto-step').textContent = 'Étape ' + (tutoIdx + 1) + ' sur ' + TUTO.length;
@@ -1750,7 +2440,7 @@ function tutoGo(d) {
     n += d;
     if (n < 0) return;
     if (n >= TUTO.length) { closeTuto(); return; }
-    tourTab(TUTO[n].tab); if (TUTO[n].before) TUTO[n].before();
+    tourTab(TUTO[n].tab); showPreview(!!TUTO[n].pv, true);
     if (!TUTO[n].sel || tourPick(TUTO[n].sel)) { tutoIdx = n; renderTuto(); return; }   // saute les éléments absents
   }
 }
@@ -1767,6 +2457,7 @@ document.addEventListener('keydown', e => {
   }
 });
 window.addEventListener('resize', () => { if (tutoOpen) placeTour(); });
+
 </script>
 </body>
 </html>
