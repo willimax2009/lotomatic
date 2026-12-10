@@ -83,6 +83,12 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .ans.yes{background:var(--ok);border-color:var(--ok);color:#052e16;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
 .ans.no{border-color:var(--pa)}
 .cell.chk{outline:3px solid var(--fg);outline-offset:1px;z-index:1}
+.stars{display:flex;justify-content:center;gap:6px;margin:8px 0}
+.stars button{border:0;background:none;font-size:2.4rem;line-height:1;color:var(--line);cursor:pointer;transition:transform .12s,color .15s;padding:2px 4px}
+.stars button.on{color:#fbbf24}
+.stars button:active{transform:scale(1.25)}
+#sugg{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--fg);padding:10px 12px;font:inherit;resize:none}
+#sugg:focus{outline:2px solid var(--pa)}
 .help{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--soft);font-weight:700;cursor:pointer;flex:none}
 .tour{position:fixed;inset:0;z-index:50;display:none;overflow:hidden;touch-action:none}
 .tour.on{display:block}
@@ -114,6 +120,8 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .pause h2{font-family:Georgia,serif;font-size:2.4rem;color:var(--pa)}
 .pause p{font-size:1.2rem;margin:10px 0 18px;max-width:420px}
 .pause .t{font-size:4.2rem;font-weight:600;color:var(--pa);font-variant-numeric:tabular-nums}
+.pause .t.done{font-size:1.7rem;line-height:1.3;max-width:340px}
+.lot{white-space:pre-line}
 .endb{display:none;position:sticky;bottom:10px;z-index:5;text-align:center;font-family:Georgia,serif;font-weight:700;font-size:1.5rem;line-height:1.25;color:var(--pa);padding:14px 18px;border-radius:16px;background:rgba(0,0,0,.6);border:2px solid var(--pa);animation:glow 2.4s ease-in-out infinite}
 body.light .endb{background:rgba(255,255,255,.85)}
 .endb.on{display:block}
@@ -157,8 +165,17 @@ body.light .endb{background:rgba(255,255,255,.85)}
 
     <div class="sec stat" id="statsSec" style="margin-top:14px"><h2>Statistiques de la soirée</h2>
       <div id="stats"></div></div>
+
+    <div class="sec" id="rateSec" style="margin-top:14px" hidden><h2>Votre avis sur ce site</h2>
+      <div id="rateForm"><div class="hint">Le loto est terminé : qu'avez-vous pensé du suivi en direct ?</div>
+        <div class="stars" id="stars" role="radiogroup" aria-label="Note sur 5"></div>
+        <textarea id="sugg" maxlength="300" rows="3" placeholder="Une suggestion pour améliorer le site ? (facultatif)"></textarea>
+        <button class="btn pa" style="width:100%;margin-top:8px" onclick="sendRating()">Envoyer mon avis</button></div>
+      <div id="rateThanks" hidden class="ans yes">Merci pour votre avis !</div>
+      <div class="hint" id="rateAvg" style="text-align:center;margin-top:10px"></div></div>
   </div>
   <div class="endb" id="endb"></div>
+  <div class="small" id="avgLine"></div>
   <div class="small">Suivi en direct des numéros</div>
 </div>
 <div class="pause" id="pause"><h2>Entracte</h2><p id="pauseMsg"></p><div class="t" id="pauseT"></div></div>
@@ -253,6 +270,7 @@ function render() {
   drawnArr = drawn; renderAns(true);
   renderStats(d.stats);
   $('endb').textContent = d.em || ''; $('endb').classList.toggle('on', d.ph === 'end');
+  $('rateSec').hidden = d.ph !== 'end'; if (d.ph === 'end') rateUI();
   if (d.paused) { $('pauseMsg').textContent = d.pauseMsg || ''; $('pause').classList.add('on'); tickPause(); } else $('pause').classList.remove('on');
 }
 function renderStats(st) {
@@ -271,7 +289,7 @@ function renderStats(st) {
 function tickPause() {
   if (!$('pause').classList.contains('on')) return;
   const left = Math.max(0, Math.ceil(pauseRemain0 - (performance.now() - pauseRecv) / 1000));
-  $('pauseT').textContent = left > 0 ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : 'Reprise imminente';
+  const pt = $('pauseT'); pt.classList.toggle('done', left <= 0); pt.textContent = left > 0 ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : 'La partie reprendra dans quelques instants';
 }
 setInterval(tickPause, 500);
 function received() {
@@ -350,6 +368,33 @@ function startPresence() {
   beat(); hb = setInterval(beat, 20000);
 }
 window.addEventListener('pagehide', () => { if (pk && vid) try { fetch(DB + '/presence/' + pk + '/' + vid + '.json', { method: 'DELETE', keepalive: true }); } catch (e) {} });
+
+/* ---------- avis sur le site : une note sur 5 pour tous les lotos ---------- */
+let stars = 0;
+const starsBox = $('stars');
+for (let i = 1; i <= 5; i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '★'; b.setAttribute('aria-label', i + ' étoile' + (i > 1 ? 's' : '')); b.onclick = () => { stars = i; paintStars(); }; starsBox.appendChild(b); }
+function paintStars() { [...starsBox.children].forEach((b, i) => b.classList.toggle('on', i < stars)); }
+const ratedKey = () => 'lm_rated_' + (pk || 'x');
+function rateUI() { let done = false; try { done = !!localStorage.getItem(ratedKey()); } catch (e) {} $('rateForm').hidden = done; $('rateThanks').hidden = !done; }
+async function loadAvg() {
+  try {
+    const r = await fetch(DB + '/ratings.json'), d = r.ok ? await r.json() : null;
+    if (d && d.count > 0) { const t = '★ ' + (d.sum / d.count).toFixed(1).replace('.', ',') + ' / 5 · ' + d.count + ' avis';
+      $('avgLine').textContent = 'Note moyenne du site : ' + t; $('rateAvg').textContent = 'Note moyenne du site : ' + t; }
+  } catch (e) {}
+}
+async function sendRating() {
+  if (!stars) return toast('Choisissez une note de 1 à 5 étoiles.');
+  const body = { count: { '.sv': { increment: 1 } }, sum: { '.sv': { increment: stars } } }; body['s' + stars] = { '.sv': { increment: 1 } };
+  try {
+    const r = await fetch(DB + '/ratings.json', { method: 'PATCH', body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status);
+    const txt = $('sugg').value.trim().slice(0, 300);
+    if (txt) await fetch(DB + '/suggestions/' + Math.random().toString(36).slice(2, 14) + '.json', { method: 'PUT', body: JSON.stringify({ txt, s: stars, t: { '.sv': 'timestamp' } }) }).catch(() => {});
+    try { localStorage.setItem(ratedKey(), '1'); } catch (e) {}
+    toast('Merci pour votre avis !'); rateUI(); loadAvg();
+  } catch (e) { toast("L'avis n'a pas pu être envoyé. Réessayez dans un instant."); }
+}
+setTimeout(loadAvg, 800); setInterval(loadAvg, 90000);
 
 /* ---------- guide : une flèche montre chaque élément ---------- */
 const STEPS = [
