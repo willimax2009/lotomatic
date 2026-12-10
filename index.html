@@ -86,6 +86,8 @@ button,input,select{font-family:inherit;font-size:inherit}
 .lot-block{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
 .lot-head{font-weight:700;margin-bottom:8px;color:var(--pine-t)}
 .lot-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lot-ta{height:64px;padding-top:9px;resize:none;line-height:1.35}
+.lot-br{margin-top:4px;height:30px;padding:0 8px;font-size:.78rem}
 .lot-row label{display:block;font-size:.8rem;font-weight:600;margin-bottom:4px;color:var(--label)}
 @media(max-width:520px){.lot-row{grid-template-columns:1fr}}
 .btn.small{height:34px;padding:0 10px;width:auto;font-size:.88rem}
@@ -171,9 +173,16 @@ html.salle .topbar,html.salle .main-container{display:none}
 .proj-foot{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;color:rgba(238,243,242,.6);font-size:.95rem;min-height:1.4em}
 .pause-screen{display:none;position:absolute;inset:0;background:inherit;z-index:99;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
 .pause-screen.active{display:flex}
-.pause-title{font-family:Georgia,serif;font-size:3.6rem;font-weight:700;color:var(--pa)}
-.pause-sub{font-size:2rem;max-width:900px}
-.pause-timer{font-size:8rem;font-weight:600;color:var(--pa);margin:24px 0;font-variant-numeric:tabular-nums}
+.pause-title{font-family:Georgia,serif;font-size:clamp(2.4rem,7vh,3.6rem);font-weight:700;color:var(--pa)}
+.pause-sub{font-size:clamp(1.3rem,4vh,2rem);max-width:900px}
+/* ENTRACTE : minuteur + QR code */
+.pause-timer{font-size:clamp(4rem,15vh,8rem);font-weight:600;color:var(--pa);margin:clamp(8px,2vh,24px) 0;font-variant-numeric:tabular-nums;line-height:1.1}
+.pause-timer.done{font-size:clamp(1.8rem,5.5vh,3.2rem);font-weight:700;max-width:1000px}
+.pause-qr{display:none;align-items:center;justify-content:center;gap:clamp(14px,2.6vh,26px);margin-top:clamp(6px,2vh,18px)}
+.pause-qr .qr-box{width:clamp(110px,22vh,230px);height:clamp(110px,22vh,230px)}
+.pause-qr .qr-cap{font-size:clamp(1.05rem,2.8vh,1.7rem);max-width:420px;line-height:1.35}
+.is-light .pause-qr .qr-cap{color:#46565a}
+#p-lot-name{white-space:pre-line}
 /* QR CODE SUR L'ECRAN DE SALLE */
 .proj-qr{display:none;flex:none;align-items:center;justify-content:center;gap:16px;width:100%}
 .qr-box{background:#fff;border-radius:10px;padding:4px;flex:none;width:clamp(100px,17vh,190px);height:clamp(100px,17vh,190px)}
@@ -466,15 +475,16 @@ html.big-text{font-size:18px}
           <option value="Direct">Carton plein direct</option>
         </select></div>
       <div id="lots-fields"></div>
-      <div class="hint" style="margin:-4px 0 12px">Lot : 20 caractères maximum. Donateur : laissez vide si le lot vient de l'association. Entrée passe à la ligne suivante.</div>
+      <div class="hint" style="margin:-4px 0 12px">Lot : 20 caractères par ligne, 2 lignes au maximum (Maj + Entrée ou « Retour à la ligne »). Donateur : laissez vide si le lot vient de l'association. Entrée passe au champ suivant.</div>
       <button class="btn primary" id="btn-save-game" onclick="saveGame()"><svg class="ic"><use href="#i-plus"/></svg> Ajouter la partie</button>
       <button class="btn ghost" id="btn-cancel-edit" style="margin-top:6px;display:none" onclick="cancelEdit()">Annuler la modification</button>
     </div>
     <div class="card" id="tour-pause-card">
-      <div class="card-title">Ajouter un entracte</div>
+      <div class="card-title" id="pause-form-title">Ajouter un entracte</div>
       <div class="form-group"><label for="pause-duration-input">Durée en minutes</label><input type="number" id="pause-duration-input" class="form-control" value="15" min="1"></div>
       <div class="form-group"><label for="pause-msg-input">Message affiché dans la salle</label><input type="text" id="pause-msg-input" class="form-control" value="Profitez de notre buvette et nos crêpes !"></div>
-      <button class="btn" onclick="addPauseToProgram()"><svg class="ic"><use href="#i-plus"/></svg>Ajouter l'entracte</button>
+      <button class="btn" id="btn-save-pause" onclick="addPauseToProgram()"><svg class="ic"><use href="#i-plus"/></svg>Ajouter l'entracte</button>
+      <button class="btn ghost" id="btn-cancel-pause" style="margin-top:6px;display:none" onclick="cancelPauseEdit()">Annuler la modification</button>
     </div>
     <div class="card" id="card-assoc">
       <div class="card-title">Association organisatrice</div>
@@ -529,11 +539,20 @@ html.big-text{font-size:18px}
     <div class="form-group"><label for="auth-password">Mot de passe</label>
       <div class="pw-wrap"><input type="password" id="auth-password" class="form-control" autocomplete="current-password"><button type="button" class="pw-eye" id="pw-eye" onclick="togglePw()" aria-label="Afficher le mot de passe" title="Afficher ou masquer le mot de passe"><svg class="ic"><use href="#i-eye"/></svg></button></div>
       <div class="hint">6 caractères minimum. Touchez l'œil pour vérifier ce que vous tapez.</div></div>
-    <div id="signup-phone" style="display:none"><div class="form-group"><label for="auth-phone">Numéro de téléphone (facultatif)</label><input type="tel" id="auth-phone" class="form-control" autocomplete="tel" placeholder="06 12 34 56 78"><div class="hint">Pratique en cas d'oubli de mot de passe.</div></div></div>
+    <div id="signup-phone" style="display:none"><div class="form-group"><label for="auth-phone">Numéro de téléphone (facultatif)</label><input type="tel" id="auth-phone" class="form-control" autocomplete="tel" placeholder="06 12 34 56 78"><div class="hint">Enregistré comme contact (pratique en cas d'oubli de mot de passe). La confirmation du compte se fait par e-mail.</div></div></div>
     <button class="btn primary" id="auth-go" style="margin-top:6px" onclick="authSubmit()">Se connecter</button>
     <button class="btn ghost" id="auth-forgot" style="margin-top:6px" onclick="forgotPassword()">Mot de passe oublié ?</button>
+    <button class="btn" id="auth-link-btn" style="margin-top:6px" onclick="sendEmailLink()">Recevoir un lien de connexion par e-mail</button>
     <div class="visitor-box"><button class="btn" id="tour-visitor-btn" onclick="enterVisitor()">Continuer en visiteur</button>
       <div class="hint">Le mode visiteur permet de tester le site avec des parties d'exemple. <strong>Rien n'y est enregistré</strong> : ni les parties, ni les programmes que vous créez.</div></div>
+  </div>
+  <div class="card" id="auth-verify" style="display:none">
+    <div class="card-title">Confirmez votre adresse e-mail</div>
+    <p class="muted">Pour protéger votre compte, confirmez votre adresse e-mail : ouvrez le message que nous vous avons envoyé (pensez aux courriers indésirables) et cliquez sur le lien.</p>
+    <button class="btn primary" style="margin-top:12px" onclick="confirmVerified()">J'ai confirmé mon adresse e-mail</button>
+    <button class="btn" style="margin-top:8px" onclick="sendVerify().catch(e => verifyMsg(frError(e.message)))">Renvoyer l'e-mail de confirmation</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="logoutUser()">Utiliser un autre compte</button>
+    <div class="msg" id="verify-msg"></div>
   </div>
   <div class="card" id="auth-visitor" style="display:none">
     <div class="card-title">Mode visiteur</div>
@@ -810,8 +829,9 @@ function init() {
   try { updateCurrentStepInfo(); } catch (e) { console.error(e); }
   try { updateState(); updateUserBadge(); } catch (e) { console.error(e); }
   try { initPreview(); } catch (e) { console.error(e); }
-  try { readJoinParam(); } catch (e) { console.error(e); }
+  try { readJoinParam(); readLinkParam(); } catch (e) { console.error(e); }
   try { initCloud(); } catch (e) { console.error(e); }
+  try { if (pendingLink) completeEmailLink(); } catch (e) { console.error(e); }
   document.addEventListener('keydown', e => {
     const t = document.activeElement.tagName;
     if (e.code === 'Space' && prefs.spaceKey && !tutoOpen && drawMode === 'random' && t !== 'INPUT' && t !== 'SELECT' && t !== 'BUTTON' && t !== 'TEXTAREA' &&
@@ -967,24 +987,37 @@ function renderLotFields(type, lots) {
     const v = (lots && lots[k]) || { name: '', donor: '' };
     const b = document.createElement('div'); b.className = 'lot-block'; b.dataset.key = k;
     b.innerHTML = `<div class="lot-head">${LOT_LABEL[k]}</div>
-      <div class="lot-row"><div><label>Lot</label><input type="text" class="form-control" data-f="name" maxlength="${MAX_LOT}" placeholder="Ex : Bouteille de vin" onkeydown="lotKeydown(event)" oninput="lotCount(this)"><div class="cnt"></div></div>
+      <div class="lot-row"><div><label>Lot</label><textarea class="form-control lot-ta" data-f="name" rows="2" maxlength="${MAX_LOT * 2 + 1}" placeholder="Ex : Bouteille de vin" onkeydown="lotKeydown(event)" oninput="lotCount(this)"></textarea><div class="cnt"></div><button type="button" class="btn small ghost lot-br" onclick="lotBreak(this)">↵ Retour à la ligne</button></div>
       <div><label>Donateur</label><input type="text" class="form-control" data-f="donor" maxlength="${MAX_DONOR}" placeholder="Association" onkeydown="lotKeydown(event)" oninput="lotCount(this)"><div class="cnt"></div></div></div>`;
-    b.querySelector('[data-f=name]').value = v.name.slice(0, MAX_LOT); b.querySelector('[data-f=donor]').value = v.donor.slice(0, MAX_DONOR);
-    b.querySelectorAll('input').forEach(lotCount);
+    b.querySelector('[data-f=name]').value = normLot(v.name); b.querySelector('[data-f=donor]').value = v.donor.slice(0, MAX_DONOR);
+    b.querySelectorAll('input, textarea').forEach(lotCount);
     box.appendChild(b);
   });
 }
-function lotCount(el) { const c = el.parentNode.querySelector('.cnt'); if (c) c.textContent = el.value.length + ' / ' + el.maxLength; }
+const normLot = s => String(s || '').replace(/\r/g, '').split('\n').slice(0, 2).map(x => x.trim().slice(0, MAX_LOT)).filter(Boolean).join('\n');
+function lotCount(el) {
+  const c = el.parentNode.querySelector('.cnt'); if (!c) return;
+  if (el.tagName === 'TEXTAREA') {                          // 2 lignes de 20 caractères au maximum
+    const lines = el.value.replace(/\r/g, '').split('\n').slice(0, 2).map(x => x.slice(0, MAX_LOT)), v = lines.join('\n');
+    if (v !== el.value) { const p = el.selectionStart; el.value = v; try { el.setSelectionRange(Math.min(p, v.length), Math.min(p, v.length)); } catch (e) {} }
+    c.textContent = lines.length > 1 ? 'ligne 1 : ' + lines[0].length + ' / ' + MAX_LOT + ' · ligne 2 : ' + lines[1].length + ' / ' + MAX_LOT : lines[0].length + ' / ' + MAX_LOT + ' par ligne';
+  } else c.textContent = el.value.length + ' / ' + el.maxLength;
+}
+function lotBreak(btn) {                                    // insère un retour à la ligne (utile sur téléphone)
+  const ta = btn.parentNode.querySelector('textarea'); if (ta.value.split('\n').length >= 2) return;
+  const p = ta.selectionStart == null ? ta.value.length : ta.selectionStart; ta.value = ta.value.slice(0, p) + '\n' + ta.value.slice(p); lotCount(ta); ta.focus(); try { ta.setSelectionRange(p + 1, p + 1); } catch (e) {}
+}
 function lotKeydown(e) {                       // Entrée : on saute à la ligne suivante
   if (e.key !== 'Enter') return;
+  if (e.shiftKey && e.target.tagName === 'TEXTAREA') return;      // Maj + Entrée : retour à la ligne dans le lot
   e.preventDefault();
-  const inputs = [...document.querySelectorAll('#lots-fields input')], i = inputs.indexOf(e.target);
+  const inputs = [...document.querySelectorAll('#lots-fields input, #lots-fields textarea')], i = inputs.indexOf(e.target);
   if (i >= 0 && i < inputs.length - 1) inputs[i + 1].focus(); else $('btn-save-game').focus();
 }
 function readLotFields() {
   const out = {};
   document.querySelectorAll('#lots-fields .lot-block').forEach(b => {
-    out[b.dataset.key] = { name: b.querySelector('[data-f=name]').value.trim().slice(0, MAX_LOT), donor: b.querySelector('[data-f=donor]').value.trim().slice(0, MAX_DONOR) };
+    out[b.dataset.key] = { name: normLot(b.querySelector('[data-f=name]').value), donor: b.querySelector('[data-f=donor]').value.trim().slice(0, MAX_DONOR) };
   });
   return out;
 }
@@ -1018,10 +1051,26 @@ function saveGame() {
   } else programList.push({ isPause: false, id: newId(), liveKey: rid(10), type, lots });
   resetForm(); renderProgramDragList(); updateCurrentStepInfo();
 }
+let editPauseId = null;
+function resetPauseForm() {
+  editPauseId = null; $('pause-duration-input').value = 15; $('pause-msg-input').value = 'Profitez de notre buvette et nos crêpes !';
+  $('pause-form-title').textContent = 'Ajouter un entracte'; $('btn-save-pause').innerHTML = ic('plus') + "Ajouter l'entracte"; $('btn-cancel-pause').style.display = 'none';
+}
+function editPause(idx) {
+  const it = programList[idx]; if (!it || !it.isPause) return;
+  editPauseId = it.id; $('pause-duration-input').value = it.durationMins; $('pause-msg-input').value = it.message;
+  $('pause-form-title').textContent = "Modifier l'entracte"; $('btn-save-pause').innerHTML = ic('check') + "Enregistrer l'entracte"; $('btn-cancel-pause').style.display = '';
+  renderProgramDragList(); $('tour-pause-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function cancelPauseEdit() { resetPauseForm(); renderProgramDragList(); }
 function addPauseToProgram() {
   const durationMins = parseInt($('pause-duration-input').value) || 15;
   const message = $('pause-msg-input').value.trim() || "Buvette et crêpes vous attendent !";
-  programList.push({ isPause: true, id: newId(), liveKey: rid(10), durationMins, message });
+  if (editPauseId) {
+    const idx = programList.findIndex(p => p.id === editPauseId);
+    if (idx >= 0) { programList[idx] = Object.assign({}, programList[idx], { durationMins, message }); if (isPaused && idx === currentProgIdx) pauseMessage = message; }
+    resetPauseForm();
+  } else programList.push({ isPause: true, id: newId(), liveKey: rid(10), durationMins, message });
   renderProgramDragList(); updateCurrentStepInfo();
 }
 function saveAssocName() { assocName = $('assoc-name-input').value.trim(); updateCurrentStepInfo(); }
@@ -1108,23 +1157,24 @@ function deleteProgramItem(idx) {
 }
 function renderProgramDragList() {
   if (editingId && !programList.some(p => p.id === editingId)) resetForm();
+  if (editPauseId && !programList.some(p => p.id === editPauseId)) resetPauseForm();
   const c = $('program-drag-list'); c.innerHTML = '';
   if (!programList.length) c.innerHTML = '<div class="empty-hint">Aucune partie pour le moment. Créez la première avec le formulaire « Ajouter la partie ».</div>';
   programList.forEach((item, idx) => {
     const el = document.createElement('div');
-    el.className = 'game-item' + (item.isPause ? ' pause-item' : '') + (idx === currentProgIdx ? ' current' : '') + (item.id === editingId ? ' editing' : '');
+    el.className = 'game-item' + (item.isPause ? ' pause-item' : '') + (idx === currentProgIdx ? ' current' : '') + ((item.id === editingId || item.id === editPauseId) ? ' editing' : '');
     el.draggable = true;
     let label;
     if (item.isPause) label = `<strong>Entracte de ${esc(item.durationMins)} min</strong><span class="meta">${esc(item.message)}</span>`;
     else {
-      const lines = Object.keys(item.lots).map(k => { const l = item.lots[k]; return `${esc(LOT_LABEL[k])} : ${esc(l.name)}${l.donor ? ' (' + esc(l.donor) + ')' : ''}`; }).join('<br>');
+      const lines = Object.keys(item.lots).map(k => { const l = item.lots[k]; return `${esc(LOT_LABEL[k])} : ${esc(l.name).replace(/\n/g, ' / ')}${l.donor ? ' (' + esc(l.donor) + ')' : ''}`; }).join('<br>');
       label = `<strong>${esc(gameName(idx))}</strong><span class="meta">${lines}</span>`;
     }
     el.innerHTML = `<span class="drag-handle">${ic('grip')}</span><div class="item-body">${label}${idx === currentProgIdx ? '<span class="tag">En cours</span>' : ''}</div>
-      ${item.isPause ? '' : `<button class="btn small" data-a="edit">${ic('edit')}Modifier</button>`}
+      <button class="btn small" data-a="edit">${ic('edit')}Modifier</button>
       <button class="btn ghost icon" data-a="up" aria-label="Monter">${ic('up')}</button><button class="btn ghost icon" data-a="down" aria-label="Descendre">${ic('down')}</button>
       <button class="btn ghost icon" data-a="del" aria-label="Supprimer" style="color:var(--red)">${ic('x')}</button>`;
-    if (!item.isPause) el.querySelector('[data-a=edit]').onclick = () => editGame(idx);
+    el.querySelector('[data-a=edit]').onclick = () => item.isPause ? editPause(idx) : editGame(idx);
     el.querySelector('[data-a=up]').onclick = () => moveItem(idx, idx - 1);
     el.querySelector('[data-a=down]').onclick = () => moveItem(idx, idx + 1);
     el.querySelector('[data-a=del]').onclick = () => deleteProgramItem(idx);
@@ -1198,7 +1248,8 @@ let projLegacy = false;
 function projInner() {
   return `<div class="fx" id="p-fx"></div>
 <div class="welcome-screen" id="p-welcome"><div class="wl-logo" id="p-wl-logo"></div><div class="wl-title" id="p-wl-title"></div><div class="wl-assoc" id="p-wl-assoc"></div></div>
-<div class="pause-screen" id="p-pause-screen"><div class="pause-title">Entracte</div><div class="pause-sub" id="p-pause-msg">--</div><div class="pause-timer" id="p-pause-timer">15:00</div></div>
+<div class="pause-screen" id="p-pause-screen"><div class="pause-title">Entracte</div><div class="pause-sub" id="p-pause-msg">--</div><div class="pause-timer" id="p-pause-timer">15:00</div>
+<div class="pause-qr" id="p-pause-qr"><div class="qr-box" id="p-pause-qr-img"></div><div class="qr-cap">Scannez ce QR code pour suivre<br>les numéros en direct<br>sur votre téléphone</div></div></div>
 <div class="proj-header"><div class="proj-logo">LotoMatic</div><div class="proj-step" id="p-step">--</div><div style="min-width:200px"></div></div>
 <div class="proj-body"><div class="animation-stage"><div class="anim-card" id="p-anim-card"><svg id="p-anim-svg" viewBox="0 0 300 250" style="width:100%;height:100%"></svg><div class="anim-number-overlay" id="p-num">--</div></div>
 <div class="proj-lot-card"><div class="lab">Lot en jeu</div><h3 id="p-lot-name">--</h3><p id="p-lot-sponsor"></p><p class="cons" id="p-cons"></p></div>
@@ -1223,11 +1274,20 @@ function salleClose() {
   if (w && !w.closed) { try { w.close(); } catch (e) {} projWindow = null; toast("Écran de salle fermé."); } else toast("L'écran de salle n'est pas ouvert.");
 }
 
+/* Pendant un entracte, le suivi des spectateurs reste sur la partie en cours (la précédente, sinon la suivante) */
+function refGame(item) {
+  if (!item || !item.isPause) return item;
+  const i = programList.indexOf(item);
+  for (let k = i - 1; k >= 0; k--) if (!programList[k].isPause) return programList[k];
+  for (let k = i + 1; k < programList.length; k++) if (!programList[k].isPause) return programList[k];
+  return item;
+}
 /* Lien du suivi en direct (site 2) pour une partie : une adresse différente par partie */
 function roomKey(item) { return item.liveKey + auth.uid.slice(0, 6); }
 function liveUrl(item) {
-  if (!DB_ON || !auth || !item || item.isPause) return '';
-  return location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '') + LIVE_PAGE + '?k=' + roomKey(item);
+  const g = refGame(item);
+  if (!DB_ON || !auth || !g) return '';
+  return location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '') + LIVE_PAGE + '?k=' + roomKey(g);
 }
 
 /* État envoyé à l'écran de salle */
@@ -1261,10 +1321,11 @@ function fitBalls(d, n, ctx) {
   }
   if (ctx.bs !== size) { ctx.bs = size; wrap.style.setProperty('--bs', size + 'px'); }
 }
-function setQr(d, url, ctx) {
-  const box = d.getElementById('p-qr'); if (!box) return;
-  if (!url) { box.style.display = 'none'; ctx.qr = ''; return; }
-  if (ctx.qr !== url) { d.getElementById('p-qr-img').innerHTML = qrSvg(url); ctx.qr = url; }
+function setQr(d, url, ctx, ids) {
+  ids = ids || ['p-qr', 'p-qr-img', 'qr'];
+  const box = d.getElementById(ids[0]); if (!box) return;
+  if (!url) { box.style.display = 'none'; ctx[ids[2]] = ''; return; }
+  if (ctx[ids[2]] !== url) { d.getElementById(ids[1]).innerHTML = qrSvg(url); ctx[ids[2]] = url; }
   box.style.display = 'flex';
 }
 
@@ -1325,12 +1386,12 @@ function renderProjection(d, st, ctx, force) {
   if (st.paused) {
     const left = Math.max(0, Math.ceil((st.pauseEnd - Date.now()) / 1000));
     ps.classList.add('active');
-    if (left <= 0) { g('p-pause-msg').textContent = "Le loto va reprendre dans un instant !"; g('p-pause-timer').textContent = "Reprise imminente"; }
-    else {
-      g('p-pause-msg').textContent = st.pauseMsg;
-      g('p-pause-timer').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
-    }
+    g('p-pause-msg').textContent = st.pauseMsg;
+    const pt = g('p-pause-timer');
+    if (left <= 0) { pt.textContent = "La partie reprendra dans quelques instants"; pt.classList.add('done'); }
+    else { pt.classList.remove('done'); pt.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); }
   } else ps.classList.remove('active');
+  setQr(d, st.paused && !isEnd ? st.qr : '', ctx, ['p-pause-qr', 'p-pause-qr-img', 'pqr']);
 
   g('p-step').textContent = st.step;
   g('p-lot-name').textContent = st.lot;
@@ -1632,7 +1693,7 @@ function publishLive() {
 async function pushLiveNow() {
   const item = programList[currentProgIdx]; if (!item || !liveReady()) return;
   try {
-    const tok = await getToken(), st = liveState(), room = roomKey(item);
+    const tok = await getToken(), st = liveState(), room = roomKey(refGame(item));
     const body = { owner: auth.uid, t: Date.now(), game: st.game, assoc: st.assoc, step: st.step, lot: st.lot, donor: st.sponsor, cons: st.cons,
                    drawn: st.drawn, paused: st.paused, pauseEnd: st.pauseEnd, pauseMsg: st.pauseMsg, theme: st.theme,
                    ph: st.phase, wm: st.wm, em: st.em, gt: st.gt, pk: progKey(), mv: mediaVersion, cur: room, stats: st.stats };
@@ -1797,7 +1858,9 @@ const FR_ERR = {
   INVALID_LOGIN_CREDENTIALS: "E-mail ou mot de passe incorrect.", INVALID_EMAIL: "Adresse e-mail invalide.",
   MISSING_PASSWORD: "Saisissez votre mot de passe.", WEAK_PASSWORD: "Mot de passe trop court (6 caractères minimum).",
   TOO_MANY_ATTEMPTS_TRY_LATER: "Trop d'essais. Réessayez dans quelques minutes.", USER_DISABLED: "Ce compte est désactivé.",
-  OPERATION_NOT_ALLOWED: "La connexion par e-mail n'est pas activée dans Firebase.",
+  OPERATION_NOT_ALLOWED: "Cette méthode de connexion n'est pas activée dans Firebase (Authentication, Méthode de connexion, E-mail/Mot de passe, et « Lien envoyé par e-mail »).",
+  INVALID_OOB_CODE: "Ce lien n'est plus valide ou a déjà été utilisé. Demandez-en un nouveau.", EXPIRED_OOB_CODE: "Ce lien a expiré. Demandez-en un nouveau.",
+  UNAUTHORIZED_DOMAIN: "Ce site n'est pas autorisé dans Firebase : ajoutez-le dans Authentication, Paramètres, Domaines autorisés.", INVALID_CONTINUE_URI: "Ce site n'est pas autorisé dans Firebase : ajoutez-le dans Authentication, Paramètres, Domaines autorisés.", UNAUTHORIZED_CONTINUE_URI: "Ce site n'est pas autorisé dans Firebase : ajoutez-le dans Authentication, Paramètres, Domaines autorisés.",
   PERMISSION_DENIED: "Le serveur refuse l'opération : vérifiez que les nouvelles règles de la base Firestore sont bien publiées.",
   NOT_FOUND: "La base Firestore n'est pas encore créée dans votre projet Firebase.",
   API_KEY_INVALID: "La clé Firebase du code est incorrecte.", 'API key not valid': "La clé Firebase du code est incorrecte."
@@ -1828,13 +1891,18 @@ function setAuth(d) {
   };
   store.set('lm_auth', JSON.stringify({ email: auth.email, uid: auth.uid, refreshToken: auth.refreshToken }));
 }
-async function getToken() {
+async function getToken(force) {
   if (!auth) throw new Error('NO_AUTH');
-  if (auth.idToken && Date.now() < auth.exp - 60000) return auth.idToken;
+  if (!force && auth.idToken && Date.now() < auth.exp - 60000) return auth.idToken;
   const d = await fbPost('https://securetoken.googleapis.com/v1/token?key=' + FIREBASE.apiKey,
     'grant_type=refresh_token&refresh_token=' + encodeURIComponent(auth.refreshToken), true);
   setAuth(d); return auth.idToken;
 }
+
+const tokenClaims = () => { try { return JSON.parse(atob(auth.idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; } };
+const isVerified = () => !!auth && tokenClaims().email_verified === true;      // adresse e-mail confirmée
+let pendingMode = 'login', pendingLink = '';
+const verifyMsg = t => { const e = $('verify-msg'); if (e) e.textContent = t; };
 
 /* ----- accès à Firestore ----- */
 const fsBase = () => 'https://firestore.googleapis.com/v1/projects/' + enc(auth.project || FIREBASE.projectId) + '/databases/(default)/documents';
@@ -1940,7 +2008,8 @@ function authMsg(t) { const e = $('auth-msg'); if (e) e.textContent = t; }
 function shareMsg(t) { const e = $('share-msg'); if (e) e.textContent = t; }
 function renderAuthUI() {
   const show = (id, on) => { const e = $(id); if (e) e.style.display = on ? '' : 'none'; };
-  show('auth-nocfg', !CLOUD_ON); show('auth-in', CLOUD_ON && !auth && !visitor); show('auth-visitor', visitor); show('auth-out', CLOUD_ON && !!auth);
+  const ver = isVerified();
+  show('auth-nocfg', !CLOUD_ON); show('auth-in', CLOUD_ON && !auth && !visitor); show('auth-verify', CLOUD_ON && !!auth && !ver); show('auth-visitor', visitor); show('auth-out', CLOUD_ON && !!auth && ver);
   show('visitor-banner', visitor); const vb = $('visitor-banner'); if (vb && visitor) vb.style.display = 'flex';
   if (auth && $('auth-who')) {
     $('auth-who').textContent = auth.email; $('auth-name').textContent = (me.prenom + ' ' + me.nom).trim() || '--'; $('auth-tel').textContent = me.phone || '--';
@@ -2061,6 +2130,8 @@ async function syncStart(mode) {            // mode : 'new' (compte créé), 'lo
   setSync('saving');
   try {
     await profLoad();
+    if (!me.nom && !me.prenom) { try { const pp = JSON.parse(store.get('lm_pending_profile') || 'null'); if (pp && (pp.nom || pp.prenom)) { me = pp; await profSave(); } } catch (e) {} }
+    store.remove('lm_pending_profile');
     await listMine(); try { await listShared(); } catch (e) { sharedProgs = []; }
     if (pendingJoin) await runPendingJoin();
     pickActive();
@@ -2100,6 +2171,8 @@ async function initCloud() {
   let saved = null; try { saved = JSON.parse(store.get('lm_auth')); } catch (e) {}
   if (!saved || !saved.refreshToken) return;
   auth = { email: saved.email, uid: saved.uid, refreshToken: saved.refreshToken, idToken: '', exp: 0 };
+  try { await getToken(); if (!isVerified()) await getToken(true); } catch (e) { handleAuthFail(e); return; }
+  if (!isVerified()) { pendingMode = 'login'; renderAuthUI(); return; }
   await syncStart('resume');
 }
 
@@ -2114,7 +2187,7 @@ function setAuthMode(m) {
   authMode = m; const su = m === 'signup';
   $('seg-login').classList.toggle('on', !su); $('seg-signup').classList.toggle('on', su);
   $('signup-names').style.display = su ? '' : 'none'; $('signup-phone').style.display = su ? '' : 'none';
-  $('auth-go').textContent = su ? 'Créer mon compte' : 'Se connecter'; $('auth-forgot').style.display = su ? 'none' : '';
+  $('auth-go').textContent = su ? 'Créer mon compte' : 'Se connecter'; $('auth-forgot').style.display = su ? 'none' : ''; $('auth-link-btn').style.display = su ? 'none' : '';
   $('auth-password').autocomplete = su ? 'new-password' : 'current-password'; authMsg('');
 }
 async function authSubmit() {
@@ -2128,8 +2201,45 @@ async function authSubmit() {
   try {
     const d = await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:' + (su ? 'signUp' : 'signInWithPassword') + '?key=' + FIREBASE.apiKey, { email, password: pw, returnSecureToken: true });
     setAuth(d); $('auth-password').value = ''; $('auth-password').type = 'password'; $('pw-eye').innerHTML = ic('eye');
-    if (su) { me = { nom, prenom, phone }; try { await profSave(); } catch (e) {} }
-    await syncStart(su ? 'new' : 'login');
+    if (su) {                                                   // l'adresse e-mail doit être confirmée avant d'utiliser le site
+      me = { nom, prenom, phone }; store.set('lm_pending_profile', JSON.stringify(me)); pendingMode = 'new';
+      try { await sendVerify(); } catch (e) { verifyMsg(frError(e.message)); }
+      authMsg(''); renderAuthUI(); return;
+    }
+    pendingMode = 'login';
+    if (!isVerified()) { authMsg(''); verifyMsg("Votre adresse e-mail n'est pas encore confirmée. Appuyez sur « Renvoyer l'e-mail de confirmation », ouvrez le message, puis revenez ici."); renderAuthUI(); return; }
+    await syncStart('login');
+  } catch (e) { authMsg(frError(e.message)); }
+}
+async function sendVerify() {
+  const tok = await getToken();
+  await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=' + FIREBASE.apiKey, { requestType: 'VERIFY_EMAIL', idToken: tok });
+  verifyMsg("Un e-mail de confirmation vient d'être envoyé à " + auth.email + ". Ouvrez-le, cliquez sur le lien, puis revenez ici et appuyez sur « J'ai confirmé mon adresse e-mail ».");
+}
+async function confirmVerified() {
+  try { await getToken(true); } catch (e) { return verifyMsg(frError(e.message)); }
+  if (!isVerified()) return verifyMsg("Votre adresse n'est pas encore confirmée. Ouvrez l'e-mail reçu et cliquez sur le lien (pensez aux courriers indésirables), puis réessayez.");
+  verifyMsg(''); await syncStart(pendingMode || 'login');
+}
+/* Connexion sans mot de passe : un lien est envoyé par e-mail */
+async function sendEmailLink() {
+  const email = $('auth-email').value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return authMsg("Saisissez d'abord votre adresse e-mail.");
+  try {
+    await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=' + FIREBASE.apiKey, { requestType: 'EMAIL_SIGNIN', email, continueUrl: location.href.split('#')[0].split('?')[0], canHandleCodeInApp: true });
+    store.set('lm_link_email', email); authMsg("Un lien de connexion vient d'être envoyé à " + email + ". Ouvrez-le sur cet appareil pour vous connecter (pensez aux courriers indésirables).");
+  } catch (e) { authMsg(frError(e.message)); }
+}
+function readLinkParam() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('mode') === 'signIn' && q.get('oobCode')) { pendingLink = q.get('oobCode'); history.replaceState(null, '', location.pathname + location.hash); }
+}
+async function completeEmailLink() {
+  const code = pendingLink; pendingLink = ''; if (!code || auth) return;
+  let email = store.get('lm_link_email') || ''; if (!email) email = (prompt('Confirmez votre adresse e-mail pour terminer la connexion :') || '').trim(); if (!email) return;
+  try {
+    const d = await fbPost('https://identitytoolkit.googleapis.com/v1/accounts:signInWithEmailLink?key=' + FIREBASE.apiKey, { email, oobCode: code });
+    store.remove('lm_link_email'); setAuth(d); pendingMode = 'login'; await syncStart('login');
   } catch (e) { authMsg(frError(e.message)); }
 }
 async function syncNow() {
@@ -2305,7 +2415,7 @@ async function revokeMember(m) {
 let wasLocked = null;
 function updateLock() {
   if (IS_SALLE) return;
-  const locked = CLOUD_ON && !auth && !visitor;            // sans clé Firebase dans le code, l'application reste ouverte
+  const locked = CLOUD_ON && (!auth || !isVerified()) && !visitor;     // sans clé Firebase dans le code, l'application reste ouverte
   document.documentElement.classList.toggle('locked', locked);
   if (locked) {
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -2351,7 +2461,7 @@ const TUTO = [
   { tab: 'lots', sel: '#card-assoc', t: "L'association et son logo", h: "Le nom s'affiche en bas de l'écran de salle et sert de donateur par défaut. Ajoutez un logo JPEG : vous le cadrez dans un cercle." },
   { tab: 'lots', sel: '#card-cons', t: 'Le lot de consolation', h: "Facultatif. Le même pour toutes les parties : il s'affiche en petit sous le lot, en cas d'égalité." },
   { tab: 'lots', sel: '#card-msgs', t: "Messages d'accueil et de fin", h: "Le message d'accueil s'affiche jusqu'au démarrage du loto. Le message de fin s'affiche en grand, en bas de l'écran, avec le dernier lot." },
-  { tab: 'lots', sel: ['#program-drag-list [data-a=edit]', '#program-drag-list'], t: 'Modifier une partie', h: "Rouvre la partie pour changer ses lots ou ses donateurs." },
+  { tab: 'lots', sel: ['#program-drag-list [data-a=edit]', '#program-drag-list'], t: 'Modifier une partie ou un entracte', h: "Rouvre la partie pour changer ses lots, ou l'entracte pour changer sa durée et le texte affiché dans la salle." },
   { tab: 'lots', sel: ['#program-drag-list .drag-handle', '#program-drag-list'], t: "Changer l'ordre", h: "Faites glisser la poignée, ou utilisez les flèches, pour déplacer une partie ou un entracte. Les numéros se mettent à jour tout seuls." },
   { tab: 'lots', sel: ['#program-drag-list [data-a=del]', '#program-drag-list'], t: 'Supprimer', h: "La croix retire la partie ou l'entracte. Les autres parties se renumérotent automatiquement." },
   { tab: 'auth', sel: ['#auth-out', '#auth-visitor', '#auth-nocfg', '#auth-in'], t: 'Votre compte', h: "Vos parties sont enregistrées en ligne à chaque modification. Connectez-vous avec la même adresse e-mail sur un autre appareil pour les retrouver. Le mode visiteur permet de tester sans rien enregistrer." },
