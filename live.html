@@ -115,7 +115,13 @@ button{font:inherit;color:inherit;touch-action:manipulation}
 .bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--pa);border-radius:5px;transition:width .4s}
 .row .c{text-align:right;opacity:.85;font-variant-numeric:tabular-nums}
-.pause{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--bg)}
+.pausebox{padding:18px;text-align:center;border-radius:18px;background:var(--soft);border:2px solid var(--pa)}
+.pausebox h2{font-family:Georgia,serif;font-size:1.8rem;color:var(--pa)}
+.pausebox p{margin:6px 0 10px}
+.pausebox .t{font-size:3.4rem;font-weight:600;color:var(--pa);font-variant-numeric:tabular-nums;line-height:1.1}
+.pausebox .t.done{font-size:1.45rem;line-height:1.3}
+.tip{padding:12px 14px;border-radius:14px;background:var(--soft);border:1px dashed var(--line);text-align:center;font-size:.92rem;line-height:1.4}
+.pause-old{position:fixed;inset:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--bg)}
 .pause.on{display:flex}
 .pause h2{font-family:Georgia,serif;font-size:2.4rem;color:var(--pa)}
 .pause p{font-size:1.2rem;margin:10px 0 18px;max-width:420px}
@@ -142,6 +148,7 @@ body.light .endb{background:rgba(255,255,255,.85)}
   <div class="top"><div class="logo" id="logo"></div><div class="brand">LotoMatic</div><div class="assoc" id="assoc"></div><div class="live"><span class="dot" id="dot"></span><span id="state">Connexion…</span></div><button class="help" id="helpBtn" onclick="startTour()" aria-label="Aide">?</button></div>
   <div class="wait" id="wait"><div class="spin"></div><div id="waitMsg">En attente du début de la partie…</div></div>
   <div class="welcome" id="welcome" hidden><div class="wl" id="wl"></div><div class="wt" id="wt"></div><div class="wa" id="wa"></div></div>
+  <div class="pausebox" id="pauseBox" hidden><h2>Entracte</h2><p id="pauseMsg"></p><div class="t" id="pauseT"></div></div>
   <div id="main" hidden>
     <div class="game" id="game"></div>
     <div class="hero" id="heroBox" style="margin-top:10px"><div class="ball" id="ball">--</div>
@@ -161,10 +168,10 @@ body.light .endb{background:rgba(255,255,255,.85)}
     <div class="sec" id="askSec" style="margin-top:14px"><h2>Un message pour la régie</h2>
       <div class="ask"><button class="btn" id="askF" onclick="ask('faster')">Pourriez-vous aller plus vite svp ?</button>
       <button class="btn" id="askS" onclick="ask('slower')">Pourriez-vous aller moins vite svp ?</button>
+      <button class="btn" onclick="ask('louder')">Pourriez-vous mettre le son plus fort svp ?</button>
+      <button class="btn" onclick="ask('quieter')">Pourriez-vous mettre le son moins fort svp ?</button>
       <small id="askNote">Messages pré-écrits : la régie voit qu'on lui demande d'ajuster le rythme.</small></div></div>
 
-    <div class="sec stat" id="statsSec" style="margin-top:14px"><h2>Statistiques de la soirée</h2>
-      <div id="stats"></div></div>
 
     <div class="sec" id="rateSec" style="margin-top:14px" hidden><h2>Votre avis sur ce site</h2>
       <div id="rateForm"><div class="hint">Le loto est terminé : qu'avez-vous pensé du suivi en direct ?</div>
@@ -174,11 +181,15 @@ body.light .endb{background:rgba(255,255,255,.85)}
       <div id="rateThanks" hidden class="ans yes">Merci pour votre avis !</div>
       <div class="hint" id="rateAvg" style="text-align:center;margin-top:10px"></div></div>
   </div>
+  <div id="extra" hidden>
+    <div class="tip" id="tip" hidden>Parlez de ce site autour de vous : il permet à chacun de suivre les lotos en direct depuis son téléphone, sans application ni compte.</div>
+    <div class="sec stat" id="statsSec" style="margin-top:14px"><h2>Statistiques de la soirée</h2>
+      <div id="stats"></div></div>
+  </div>
   <div class="endb" id="endb"></div>
   <div class="small" id="avgLine"></div>
   <div class="small">Suivi en direct des numéros</div>
 </div>
-<div class="pause" id="pause"><h2>Entracte</h2><p id="pauseMsg"></p><div class="t" id="pauseT"></div></div>
 <div class="lb" id="lb"><button onclick="$('lb').classList.remove('on')" aria-label="Fermer">×</button><img id="lbImg" alt=""></div>
 <div class="tour" id="tour"><div class="hole" id="hole"></div><div class="arrow" id="arrow"><svg viewBox="0 0 40 40" width="36" height="36"><path d="M20 3 L35 20 H25 V37 H15 V20 H5 Z"/></svg></div>
   <div class="bub" id="bub"><div class="tm"><span id="tpage">Guide</span><span id="tstep"></span></div><h3 id="tt"></h3><p id="tp"></p>
@@ -194,7 +205,7 @@ const THEMES = {
   bordeaux: ['#f0b7a4', '#5b1426', '#1f070d'], violet: ['#c3a6ff', '#33205e', '#0e0a1c'], ardoise: ['#9db8ff', '#22315c', '#0a0e1a'],
   emeraude: ['#6ee7a8', '#0b4a37', '#03150f'], rubis: ['#ff8a9b', '#6a1020', '#1c050a'], saphir: ['#8fb4ff', '#14337a', '#050d26'],
   mandarine: ['#ffb347', '#6a3207', '#1a0b02'], etoile: ['#ffd76a', '#241a5a', '#05030f'], graphite: ['#e9eef0', '#2e3238', '#0c0d10'],
-  neon: ['#37f5d4', '#2a0a52', '#06000f'], noir: ['#e3b341', '#000', '#000'],
+  neon: ['#37f5d4', '#2a0a52', '#06000f'], noir: ['#e3b341', '#000', '#000'], pompiers: ['#ffcc33', '#8a1420', '#0a1424'], pecheur: ['#8fe3ff', '#0c5470', '#04141f'],
   clair: ['#0e5a52', '#f1f4f3', '#cdd7d5', 1], ciel: ['#0b5cad', '#eef6ff', '#cfe3f7', 1], menthe: ['#0e6b4a', '#eefaf3', '#c9ecd9', 1],
   rose: ['#a3204a', '#fff2f6', '#f5cfd9', 1], sable: ['#8a5a12', '#f7f1e3', '#e6d8b8', 1],
   pink: ['#f6a8cb', '#6a1b45', '#2b0a1c'], halloween: ['#ff9a3c', '#4a2008', '#150a03'], noel: ['#f2c75c', '#6b1118', '#1a0406'], valentin: ['#ffb3c7', '#7a1235', '#240510']
@@ -243,7 +254,7 @@ $('chkIn').addEventListener('focus', () => setTimeout(() => $('chk').scrollIntoV
 /* ---------- affichage principal ---------- */
 function render() {
   raf = 0; const d = cur;
-  if (!d || typeof d !== 'object') { $('wait').hidden = false; $('main').hidden = true; $('welcome').hidden = true; $('pause').classList.remove('on'); $('endb').classList.remove('on'); return; }
+  if (!d || typeof d !== 'object') { $('wait').hidden = false; $('main').hidden = true; $('welcome').hidden = true; $('pauseBox').hidden = true; $('extra').hidden = true; $('endb').classList.remove('on'); return; }
   applyTheme(d.theme);
   $('assoc').textContent = d.assoc || '';
   if (d.pk && d.pk !== pk) { pk = d.pk; mediaV = null; startPresence(); }             // logo, documents et présence : dès l'accueil
@@ -251,7 +262,7 @@ function render() {
   const welcome = d.ph === 'welcome';
   $('wait').hidden = true; $('welcome').hidden = !welcome; $('main').hidden = welcome;
   if (!welcome && !tourAuto) { tourAuto = true; let seen = false; try { seen = !!localStorage.getItem('lm_live_tour'); } catch (e) {} if (!seen) setTimeout(startTour, 700); }
-  if (welcome) { $('wt').textContent = d.wm || ''; $('wa').textContent = d.assoc || ''; $('pause').classList.remove('on'); $('endb').classList.remove('on'); return; }
+  if (welcome) { $('wt').textContent = d.wm || ''; $('wa').textContent = d.assoc || ''; $('pauseBox').hidden = true; $('endb').classList.remove('on'); $('extra').hidden = false; $('tip').hidden = false; renderStats(d.stats); return; }
   $('game').textContent = d.game || '';
   $('step').textContent = d.step && d.step !== '--' ? d.step : '';
   $('lot').textContent = d.lot && d.lot !== '--' ? d.lot : '';
@@ -271,7 +282,8 @@ function render() {
   renderStats(d.stats);
   $('endb').textContent = d.em || ''; $('endb').classList.toggle('on', d.ph === 'end');
   $('rateSec').hidden = d.ph !== 'end'; if (d.ph === 'end') rateUI();
-  if (d.paused) { $('pauseMsg').textContent = d.pauseMsg || ''; $('pause').classList.add('on'); tickPause(); } else $('pause').classList.remove('on');
+  $('pauseBox').hidden = !d.paused; if (d.paused) { $('pauseMsg').textContent = d.pauseMsg || ''; tickPause(); }
+  $('extra').hidden = false; $('tip').hidden = !(d.paused || d.ph === 'end'); $('askSec').hidden = d.ask === false;
 }
 function renderStats(st) {
   const d = num90(st && st.d), w = num90(st && st.w), key = d.join() + '|' + w.join(); if (key === statsKey) return; statsKey = key;
@@ -287,7 +299,7 @@ function renderStats(st) {
     '<h3>Les numéros sur lesquels on gagne le plus</h3>' + (wins.length ? rows(wins, mxw, c => c + (c > 1 ? ' gains' : ' gain')) : '<div class="empty">Pas encore de gagnant dans ce programme.</div>');
 }
 function tickPause() {
-  if (!$('pause').classList.contains('on')) return;
+  if ($('pauseBox').hidden) return;
   const left = Math.max(0, Math.ceil(pauseRemain0 - (performance.now() - pauseRecv) / 1000));
   const pt = $('pauseT'); pt.classList.toggle('done', left <= 0); pt.textContent = left > 0 ? String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0') : 'La partie reprendra dans quelques instants';
 }
