@@ -406,7 +406,17 @@ async function sendRating() {
     toast('Merci pour votre avis !'); rateUI(); loadAvg();
   } catch (e) { toast("L'avis n'a pas pu être envoyé. Réessayez dans un instant."); }
 }
-setTimeout(loadAvg, 800); setInterval(loadAvg, 90000);
+function listenAvg() {                                                   // note moyenne en temps réel (plus d'interrogation toutes les 90 s)
+  if (!window.EventSource) { setTimeout(loadAvg, 800); setInterval(loadAvg, 90000); return; }
+  let rt = {}; const es = new EventSource(DB + '/ratings.json');
+  const show = () => { if (rt && rt.count > 0) { const t = '★ ' + (rt.sum / rt.count).toFixed(1).replace('.', ',') + ' / 5 · ' + rt.count + ' avis';
+    $('avgLine').textContent = 'Note moyenne du site : ' + t; $('rateAvg').textContent = 'Note moyenne du site : ' + t; } };
+  const upd = (path, data) => { const k = path.split('/').filter(Boolean)[0]; if (!k) rt = data || {}; else if (path.split('/').filter(Boolean).length === 1) rt[k] = data; };
+  es.addEventListener('put', e => { try { const m = JSON.parse(e.data); upd(m.path || '/', m.data); show(); } catch (_) {} });
+  es.addEventListener('patch', e => { try { const m = JSON.parse(e.data); Object.keys(m.data || {}).forEach(k => upd((m.path === '/' ? '' : m.path) + '/' + k, m.data[k])); show(); } catch (_) {} });
+  es.addEventListener('cancel', () => { es.close(); loadAvg(); });
+}
+listenAvg();
 
 /* ---------- guide : une flèche montre chaque élément ---------- */
 const STEPS = [
