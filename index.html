@@ -1870,33 +1870,72 @@ function onDocFile(inp) {
   rd.readAsArrayBuffer(f);
 }
 
-/* ----- nombre de spectateurs et demandes (plus vite / moins vite) ----- */
-function startLivePolling() { if (livePollT || !liveReady()) return; livePollT = setInterval(pollLive, 4000); pollLive(); }
-function stopLivePolling() { clearInterval(livePollT); livePollT = null; msgSeen = new Set(); msgCount = { faster: 0, slower: 0, louder: 0, quieter: 0 }; renderLiveCard(); }
-async function pollLive() {
-  if (!liveReady() || document.visibilityState !== 'visible') return;
+/* ----- nombre de spectateurs et demandes (plus vite / moins vite) : écoute en temps réel, sans interrogation en boucle ----- */
+let liveES = { pres: null, msgs: null }, livePk = '', presData = {}, srvOffset = 0, presTick = null, liveRetry = null;
+function startLivePolling() { if (!liveReady()) return; if (livePk === progKey() && liveES.pres && liveES.msgs) return; openLiveStreams(); }
+function stopLivePolling() { closeLiveStreams(); msgSeen = new Set(); msgCount = { faster: 0, slower: 0, louder: 0, quieter: 0 }; renderLiveCard(); }
+function pollLive() { if (liveReady()) startLivePolling(); }              // conservée : appelée au changement de programme
+function closeLiveStreams() {
+  Object.keys(liveES).forEach(k => { if (liveES[k]) { liveES[k].close(); liveES[k] = null; } });
+  clearInterval(presTick); presTick = null; clearTimeout(liveRetry); liveRetry = null; livePk = ''; presData = {};
+}
+function setLivePath(obj, path, val) {                                  // applique un événement « put » de la base temps réel
+  const p = path.split('/').filter(Boolean); if (!p.length) return val && typeof val === 'object' ? val : {};
+  obj = obj && typeof obj === 'object' ? obj : {}; let o = obj;
+  for (let i = 0; i < p.length - 1; i++) { if (!o[p[i]] || typeof o[p[i]] !== 'object') o[p[i]] = {}; o = o[p[i]]; }
+  if (val === null) delete o[p[p.length - 1]]; else o[p[p.length - 1]] = val; return obj;
+}
+function liveStream(url, onData) {                                      // ouvre un flux et rouvre avec un jeton neuf s'il expire
+  const es = new EventSource(url);
+  es.addEventListener('put', e => { try { const m = JSON.parse(e.data); onData('put', m.path || '/', m.data); } catch (_) {} });
+  es.addEventListener('patch', e => { try { const m = JSON.parse(e.data); onData('patch', m.path || '/', m.data); } catch (_) {} });
+  const reopen = () => { closeLiveStreams(); clearTimeout(liveRetry); liveRetry = setTimeout(() => { liveRetry = null; startLivePolling(); }, 3000); };
+  es.addEventListener('auth_revoked', reopen);
+  es.addEventListener('cancel', reopen);
+  es.onerror = () => { if (es.readyState === 2) reopen(); };            // fermé définitivement : on rouvre
+  return es;
+}
+function countPresence() {
+  if (!liveReady()) return;
+  const now = Date.now() + srvOffset; let n = 0; const stale = [];
+  Object.keys(presData).forEach(k => { if (k !== '_now') { if (now - presData[k] < 45000) n++; else stale.push(k); } });
+  $('live-count').textContent = String(n);
+  return stale;
+}
+async function openLiveStreams() {
+  if (!window.EventSource) return;
+  closeLiveStreams();
   const pk = progKey(); let tok; try { tok = await liveToken(); } catch (e) { return; }
-  const q = '?auth=' + enc(tok);
-  try {
-    await fetch(DB + '/presence/' + pk + '/_now.json' + q, { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }) });   // horloge du serveur
-    const r = await fetch(DB + '/presence/' + pk + '.json' + q), d = r.ok ? await r.json() : null;
-    let n = 0;
-    if (d) {
-      const now = d._now || Date.now(), stale = [];
-      Object.keys(d).forEach(k => { if (k !== '_now') { if (now - d[k] < 45000) n++; else stale.push(k); } });
-      stale.slice(0, 20).forEach(k => fetch(DB + '/presence/' + pk + '/' + k + '.json' + q, { method: 'DELETE' }).catch(() => {}));
+  if (!liveReady() || pk !== progKey()) return;
+  livePk = pk; const q = '?auth=' + enc(tok);
+  fetch(DB + '/presence/' + pk + '/_now.json' + q, { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }) }).catch(() => {});   // horloge du serveur, une seule fois
+  liveES.pres = liveStream(DB + '/presence/' + pk + '.json' + q, (kind, path, data) => {
+    if (kind === 'put') presData = setLivePath(presData, path, data);
+    else Object.keys(data || {}).forEach(k => { presData = setLivePath(presData, path + '/' + k, data[k]); });
+    if (path === '/_now' && typeof data === 'number') srvOffset = data - Date.now();
+    else if (path === '/' && presData._now) srvOffset = presData._now - Date.now();
+    countPresence();
+  });
+  liveES.msgs = liveStream(DB + '/msgs/' + pk + '.json' + q, (kind, path, data) => {
+    let md = {};
+    if (path === '/') md = data || {};
+    else { const id = path.split('/').filter(Boolean)[0]; if (id && data) md[id] = data; }
+    const fresh = { faster: 0, slower: 0, louder: 0, quieter: 0 }; let any = false;
+    Object.keys(md).forEach(id => { if (!msgSeen.has(id)) { msgSeen.add(id); any = true; const k = md[id] && md[id].k; if (k in fresh) { fresh[k]++; msgCount[k]++; } } });
+    if (!any) return;
+    const TXT = { faster: "d'aller plus vite", slower: "d'aller moins vite", louder: 'de mettre le son plus fort', quieter: 'de mettre le son moins fort' };
+    Object.keys(TXT).forEach(k => { if (fresh[k]) toast(fresh[k] > 1 ? fresh[k] + ' spectateurs demandent ' + TXT[k] + '.' : 'Un spectateur demande ' + TXT[k] + '.', 6500); });
+    Object.keys(md).forEach(id => fetch(DB + '/msgs/' + pk + '/' + id + '.json' + q, { method: 'DELETE' }).catch(() => {}));
+    renderLiveCard();
+  });
+  let tick = 0;
+  presTick = setInterval(async () => {                                   // calcul local (aucune requête), ménage des absents toutes les minutes
+    const stale = countPresence() || [];
+    if (++tick % 12 === 0 && stale.length) {
+      let t; try { t = await liveToken(); } catch (e) { return; }
+      stale.slice(0, 20).forEach(k => fetch(DB + '/presence/' + pk + '/' + k + '.json?auth=' + enc(t), { method: 'DELETE' }).catch(() => {}));
     }
-    $('live-count').textContent = String(n);
-    const m = await fetch(DB + '/msgs/' + pk + '.json' + q), md = m.ok ? await m.json() : null;
-    if (md) {
-      const fresh = { faster: 0, slower: 0, louder: 0, quieter: 0 };
-      Object.keys(md).forEach(id => { if (!msgSeen.has(id)) { msgSeen.add(id); const k = md[id] && md[id].k; if (k in fresh) { fresh[k]++; msgCount[k]++; } } });
-      const TXT = { faster: "d'aller plus vite", slower: "d'aller moins vite", louder: 'de mettre le son plus fort', quieter: 'de mettre le son moins fort' };
-      Object.keys(TXT).forEach(k => { if (fresh[k]) toast(fresh[k] > 1 ? fresh[k] + ' spectateurs demandent ' + TXT[k] + '.' : 'Un spectateur demande ' + TXT[k] + '.', 6500); });
-            fetch(DB + '/msgs/' + pk + '.json' + q, { method: 'DELETE' }).catch(() => {});
-      renderLiveCard();
-    }
-  } catch (e) {}
+  }, 5000);
 }
 function renderLiveCard() {
   const el = $('live-state'); if (!el) return;
