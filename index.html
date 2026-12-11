@@ -1261,8 +1261,8 @@ function startPause(mins, msg) {
   clearInterval(pauseTimerInterval);
   pauseTimerInterval = setInterval(() => {
     pauseSecondsLeft = Math.max(0, Math.ceil((pauseEnd - Date.now()) / 1000));
-    if (pauseSecondsLeft <= 0) { clearInterval(pauseTimerInterval); pauseEndedWaiting = true; }
-    syncProjection();
+    if (pauseSecondsLeft <= 0) { clearInterval(pauseTimerInterval); pauseEndedWaiting = true; syncProjection(); return; }
+    syncProjection(false, true);                 // écrans locaux seulement : les téléphones font leur propre compte à rebours
   }, 500);
   syncProjection();
 }
@@ -1593,14 +1593,14 @@ window.addEventListener('message', e => {
   if (e.data && e.data.lmHello && !IS_SALLE) { salleSrc = e.source; try { e.source.postMessage({ lmLive: liveState() }, '*'); } catch (_) {} }
 });
 
-function syncProjection(force) {
+function syncProjection(force, localOnly) {
   if (IS_SALLE) return;
   const st = liveState();
   try { store.set('lm_live', JSON.stringify(st)); } catch (e) {}
   try { if (bc) bc.postMessage(st); } catch (e) {}
   [projWindow, salleSrc].forEach(w => { try { if (w && !w.closed) w.postMessage({ lmLive: st }, '*'); } catch (e) {} });
   renderPreview();
-  publishLive();
+  if (!localOnly) publishLive();
   if (!projLegacy || !projWindow || projWindow.closed) return;
   try {
     let d = projWindow.document;
@@ -2181,7 +2181,7 @@ function renderProgramMeta() {
   renderShareBar();
 }
 function signOutLocal(msg) {
-  auth = null; store.remove('lm_auth'); clearTimeout(saveTimer); cloudDirty = false; stopLivePolling();
+  auth = null; store.remove('lm_auth'); clearTimeout(saveTimer); cloudDirty = false; stopLivePolling(); stopSync();
   me = { nom: '', prenom: '', phone: '' }; myProgs = []; sharedProgs = []; active = { pid: '', name: '', mine: false, ownerName: '' }; progExists = false; liveStatus = 'idle'; lastRoom = ''; inviteToken = ''; baseline = null; mediaDocs = [];
   setSync('idle'); renderProgramMeta(); renderDocs(); if (msg) authMsg(msg);
 }
@@ -2199,7 +2199,7 @@ async function pushNow() {
   if (savingNow) { clearTimeout(saveTimer); saveTimer = setTimeout(pushNow, 800); return false; }
   clearTimeout(saveTimer); savingNow = true; setSync('saving');
   const ts = Date.now(); let ok = false;
-  try { await cloudSave(ts); localMod = ts; store.set('lm_mod', String(ts)); cloudDirty = false; ok = true; setSync('saved'); }
+  try { await cloudSave(ts); localMod = ts; store.set('lm_mod', String(ts)); cloudDirty = false; ok = true; setSync('saved'); signalSync(); }
   catch (e) { lastErr = frError(e.message); handleAuthFail(e); if (auth) setSync('error'); }
   savingNow = false; return ok;
 }
@@ -2209,7 +2209,36 @@ function scheduleSessionSave() {          // partie en cours : enregistrée auto
 }
 async function pushSession() {
   if (visitor || !auth || !active.pid) return;
-  try { await patchDoc('programs/' + active.pid, { session: S(JSON.stringify(sessionState())), sessionAt: I(localSessMod) }); } catch (e) { handleAuthFail(e); }
+  try { await patchDoc('programs/' + active.pid, { session: S(JSON.stringify(sessionState())), sessionAt: I(localSessMod) }); signalSync(); } catch (e) { handleAuthFail(e); }
+}
+
+/* ----- signal de modification en temps réel : les autres appareils rechargent dès qu'un changement est enregistré ----- */
+const syncDev = Math.random().toString(36).slice(2, 12);
+let syncES = null, syncPid = '', syncRetry = null;
+async function signalSync() {
+  if (!DB_ON || visitor || !auth || !active.pid) return;
+  try { const tok = await getToken(); fetch(DB + '/sync/' + active.pid + '.json?auth=' + enc(tok), { method: 'PUT', body: JSON.stringify({ t: { '.sv': 'timestamp' }, by: syncDev }) }).catch(() => {}); } catch (e) {}
+}
+function stopSync() { if (syncES) { syncES.close(); syncES = null; } syncPid = ''; clearTimeout(syncRetry); syncRetry = null; }
+function pullSoon(n) {                                                   // attend la fin d'une modification en cours avant de recharger
+  n = n || 0;
+  if (savingNow || cloudDirty || editingId) { if (n < 40) setTimeout(() => pullSoon(n + 1), 3000); return; }
+  pullIfNewer();
+}
+async function listenSync(reopened) {
+  if (!DB_ON || !window.EventSource || !CLOUD_ON || visitor || !auth || !active.pid) { stopSync(); return; }
+  if (syncES && syncPid === active.pid) return;
+  stopSync(); const pid = active.pid; let tok; try { tok = await getToken(); } catch (e) { return; }
+  if (pid !== active.pid || syncES) return;
+  syncPid = pid; let first = true;
+  const es = syncES = new EventSource(DB + '/sync/' + pid + '.json?auth=' + enc(tok));
+  es.addEventListener('put', e => {
+    if (first) { first = false; if (reopened) pullSoon(); return; }    // état initial : rien à faire (sauf après une coupure)
+    try { const d = JSON.parse(e.data).data; if (d && d.by !== syncDev) pullSoon(); } catch (_) {}
+  });
+  const reopen = () => { if (syncES !== es) return; stopSync(); syncRetry = setTimeout(() => listenSync(true), 3000); };
+  es.addEventListener('auth_revoked', reopen); es.addEventListener('cancel', reopen);
+  es.onerror = () => { if (es.readyState === 2) reopen(); };
 }
 
 /* ---------- reprise des données du compte ---------- */
@@ -2299,7 +2328,7 @@ async function syncStart(mode) {            // mode : 'new' (compte créé), 'lo
     store.set('lm_active_pid', active.pid);
     if (needsPush) { needsPush = false; pushNow(); }
     renderProgramMeta(); renderAuthUI(); syncProjection(true);
-    await loadMedia(); if (logo || mediaDocs.length) publishMedia(); startLivePolling();
+    await loadMedia(); if (logo || mediaDocs.length) publishMedia(); startLivePolling(); listenSync();
   } catch (e) { lastErr = frError(e.message); handleAuthFail(e); if (auth) setSync('error'); if (mode !== 'resume') authMsg(lastErr); }
 }
 async function initCloud() {
@@ -2309,7 +2338,7 @@ async function initCloud() {
   window.addEventListener('focus', pullIfNewer);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullIfNewer(); });
   window.addEventListener('online', () => { if (cloudDirty) pushNow(); else pullIfNewer(); });
-  setInterval(() => { if (document.visibilityState === 'visible') pullIfNewer(); }, 30000);     // modifications faites par les personnes qui ont accès
+  setInterval(() => { listenSync(); if (document.visibilityState === 'visible') pullIfNewer(); }, 300000);   // filet de sécurité toutes les 5 min (accès retirés…) : le reste arrive en temps réel
   let saved = null; try { saved = JSON.parse(store.get('lm_auth')); } catch (e) {}
   if (!saved || !saved.refreshToken) return;
   auth = { email: saved.email, uid: saved.uid, refreshToken: saved.refreshToken, idToken: '', exp: 0 };
@@ -2433,7 +2462,7 @@ async function switchProgram(pid, silent) {
   try {
     const remote = await cloudLoad();
     if (remote) { applyRemote(remote, true); } else { programList = []; assocName = ''; consolation = ''; welcomeMsg = ''; endMsg = ''; logo = ''; drawnNumbers = []; phase = 'welcome'; currentProgIdx = 0; currentStepKeyIdx = 0; lastCloudStr = cloudState(); localMod = Date.now(); renderAll(); }
-    setSync('saved'); syncProjection(true); await loadMedia(); if (logo || mediaDocs.length) publishMedia(); pollLive();
+    setSync('saved'); syncProjection(true); await loadMedia(); if (logo || mediaDocs.length) publishMedia(); pollLive(); listenSync();
   } catch (e) { lastErr = frError(e.message); handleAuthFail(e); if (auth) setSync('error'); }
 }
 async function newProgramPrompt() {
