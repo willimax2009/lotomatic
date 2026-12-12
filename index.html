@@ -338,6 +338,9 @@ html.big-text{font-size:18px}
 
 /* ====== ÉCRAN DE SALLE : accueil, fin, logo, animations ====== */
 .proj-header,.proj-body,.proj-foot{position:relative;z-index:1}
+#p-foot-txt:not(:empty){background:rgba(10,14,18,.78);padding:3px 14px;border-radius:999px;color:rgba(238,243,242,.9)}
+.is-light #p-foot-txt:not(:empty){background:rgba(255,255,255,.9);color:#46565a}
+.proj-foot{position:relative;z-index:3}
 .has-end{padding-bottom:150px}
 .foot-logo{display:none;width:44px;height:44px;border-radius:50%;overflow:hidden;border:2px solid var(--pa);flex:none}
 .foot-logo img,.wl-logo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -1120,12 +1123,12 @@ function renderLotFields(type, lots) {
     box.appendChild(b);
   });
 }
-/* Photo d'un lot : réduite (420 px, JPEG) pour rester légère dans le programme enregistré */
+/* Photo d'un lot : réduite (400 px, JPEG léger) pour rester légère dans le programme enregistré */
 function imgToJpeg(img) {
-  const k = Math.min(1, 420 / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height)), c = document.createElement('canvas');
+  const k = Math.min(1, 400 / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height)), c = document.createElement('canvas');
   c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k)); c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-  let u = c.toDataURL('image/jpeg', .72); if (u.length > 50000) u = c.toDataURL('image/jpeg', .5);   // erreur si le site refuse le partage de l'image
+  let u = c.toDataURL('image/jpeg', .6); if (u.length > 26000) u = c.toDataURL('image/jpeg', .45);   // erreur si le site refuse le partage de l'image
   return u;
 }
 function loadImg(src, cors) {
