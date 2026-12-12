@@ -134,6 +134,13 @@ body.light .endb{background:rgba(255,255,255,.85)}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 28px 2px color-mix(in srgb,var(--pa),transparent 50%)}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);opacity:0;z-index:30;background:#111;color:#fff;padding:10px 18px;border-radius:999px;font-size:.92rem;transition:opacity .25s,transform .25s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.hint{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;width:min(360px,calc(100vw - 24px));margin-left:calc(min(360px,calc(100vw - 24px)) / -2);background:#111;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 38px 12px 14px;font-size:.9rem;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(12px);transition:opacity .3s,transform .3s;pointer-events:none}
+.hint.show{opacity:1;transform:none;pointer-events:auto}
+.hint b{display:block;margin-bottom:2px}
+.hint button{position:absolute;top:6px;right:6px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:1.1rem;cursor:pointer;opacity:.7}
+.hint .bar{position:absolute;left:14px;right:14px;bottom:6px;height:2px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}
+.hint .bar i{display:block;height:100%;background:#fff;transform-origin:left;animation:hintBar 8s linear forwards}
+@keyframes hintBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 .lb{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:10px}
 .lb.on{display:flex}
 .lb img{max-width:100%;max-height:92vh;border-radius:8px}
@@ -201,6 +208,7 @@ body.ended #rateSec{margin-top:24px!important}
   <div class="small">Suivi en direct des numéros</div>
 </div>
 <div class="lb" id="lb"><button onclick="$('lb').classList.remove('on')" aria-label="Fermer">×</button><img id="lbImg" alt=""></div>
+<div class="hint" id="hint" role="status"><b>Suivi en direct</b>Les numéros arrivent tout seuls. Plus bas, tapez un numéro pour savoir s'il est sorti. Le bouton « ? » en haut ouvre le guide.<button onclick="hideHint()" aria-label="Fermer">×</button><div class="bar"><i></i></div></div>
 <div class="tour" id="tour"><div class="hole" id="hole"></div><div class="arrow" id="arrow"><svg viewBox="0 0 40 40" width="36" height="36"><path d="M20 3 L35 20 H25 V37 H15 V20 H5 Z"/></svg></div>
   <div class="bub" id="bub"><div class="tm"><span id="tpage">Guide</span><span id="tstep"></span></div><h3 id="tt"></h3><p id="tp"></p>
   <div class="tn"><button class="btn sm" onclick="endTour()">Passer</button><button class="btn sm" id="tprev" onclick="nav(-1)">Précédent</button><button class="btn sm pa" id="tnext" onclick="nav(1)">Suivant</button></div></div></div>
@@ -273,7 +281,7 @@ function render() {
   if (d.pk && d.mv !== mediaV) { mediaV = d.mv; loadMedia(); }
   const welcome = d.ph === 'welcome';
   $('wait').hidden = true; $('welcome').hidden = !welcome; $('main').hidden = welcome;
-  if (!welcome && !tourAuto) { tourAuto = true; let seen = false; try { seen = !!localStorage.getItem('lm_live_tour'); } catch (e) {} if (!seen) setTimeout(startTour, 700); }
+  if (!welcome && !tourAuto) { tourAuto = true; let seen = false; try { seen = !!localStorage.getItem('lm_live_tour'); } catch (e) {} if (!seen) setTimeout(showHint, 700); }
   if (welcome) { $('wt').textContent = d.wm || ''; $('wa').textContent = d.assoc || ''; $('pauseBox').hidden = true; $('endb').classList.remove('on'); $('extra').hidden = false; $('tip').hidden = false; renderStats(d.stats); return; }
   $('game').textContent = d.game || '';
   $('step').textContent = d.step && d.step !== '--' ? d.step : '';
@@ -459,7 +467,11 @@ const STEPS = [
 ];
 let ti = 0, tOn = false, tTarget = null, tTimer = null, tourAuto = false;
 function pick(sel) { if (!sel) return null; const e = document.querySelector(sel); if (!e || e.hidden || e.offsetParent === null && sel !== '#helpBtn') return null; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? e : null; }
+let hintT = null;
+function showHint() { const h = $('hint'); if (!h || tOn) return; h.classList.add('show'); clearTimeout(hintT); hintT = setTimeout(hideHint, 8000); try { localStorage.setItem('lm_live_tour', '1'); } catch (e) {} }
+function hideHint() { clearTimeout(hintT); const h = $('hint'); if (h) h.classList.remove('show'); }
 function startTour() {
+  hideHint();
   if ($('main').hidden) return toast('Le guide sera disponible dès que la partie commence.');
   ti = 0; tOn = true; $('tour').classList.add('on', 'first'); showStep(); clearInterval(tTimer); tTimer = setInterval(placeTour, 120);
   requestAnimationFrame(() => requestAnimationFrame(() => $('tour').classList.remove('first')));
