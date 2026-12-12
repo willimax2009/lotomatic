@@ -183,6 +183,12 @@ html.salle .topbar,html.salle .main-container{display:none}
 @keyframes chkBtn{50%{filter:brightness(1.18)}}
 .lot-photo-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .lot-photo-row img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,.2)}
+.lot-photo-row{border:2px dashed transparent;border-radius:12px;padding:4px;transition:border-color .15s,background .15s}
+.lot-photo-row .drop-hint{font-size:.78rem;opacity:.6}
+.lot-photo-row.drop-on{border-color:var(--brass);background:rgba(214,168,67,.14)}
+.lot-photo-row.drop-on .drop-hint{opacity:1;font-weight:600}
+.lot-photo-row.busy{opacity:.6;pointer-events:none}
+.lot-photo-row [hidden]{display:none!important}
 .pause-title{font-family:Georgia,serif;font-size:clamp(2.4rem,7vh,3.6rem);font-weight:700;color:var(--pa)}
 .pause-sub{font-size:clamp(1.3rem,4vh,2rem);max-width:900px}
 /* ENTRACTE : minuteur + QR code */
@@ -1084,37 +1090,80 @@ function renderLotFields(type, lots) {
     b.innerHTML = `<div class="lot-head">${LOT_LABEL[k]}</div>
       <div class="lot-row"><div><label>Lot</label><textarea class="form-control lot-ta" data-f="name" rows="2" maxlength="${MAX_LOT * 2 + 1}" placeholder="Ex : Bouteille de vin" onkeydown="lotKeydown(event)" oninput="lotCount(this)"></textarea><div class="cnt"></div></div>
       <div><label>Donateur</label><input type="text" class="form-control" data-f="donor" maxlength="${MAX_DONOR}" placeholder="Association" onkeydown="lotKeydown(event)" oninput="lotCount(this)"><div class="cnt"></div></div></div>
-      <div class="lot-photo-row"><img alt="Photo du lot" hidden><button type="button" class="btn small" data-f="pick"></button><button type="button" class="btn small ghost" data-f="rm" hidden>Retirer la photo</button><input type="file" accept="image/*" hidden></div>`;
+      <div class="lot-photo-row"><img alt="Photo du lot" hidden><button type="button" class="btn small" data-f="pick"></button><button type="button" class="btn small ghost" data-f="rm" hidden>Retirer la photo</button><input type="file" accept="image/*" hidden><span class="drop-hint">ou glissez une image ici</span></div>`;
     b.querySelector('[data-f=name]').value = normLot(v.name); b.querySelector('[data-f=donor]').value = v.donor.slice(0, MAX_DONOR);
     b.querySelectorAll('input[data-f], textarea').forEach(lotCount);
     const im = b.querySelector('.lot-photo-row img'), pick = b.querySelector('[data-f=pick]'), rm = b.querySelector('[data-f=rm]'), inp = b.querySelector('.lot-photo-row input');
     const setImg = u => { b._img = u || ''; im.hidden = !u; if (u) im.src = u; else im.removeAttribute('src'); rm.hidden = !u; pick.innerHTML = ic('plus') + (u ? ' Changer la photo' : ' Photo du lot (facultatif)'); };
     setImg(v.img); pick.onclick = () => inp.click(); rm.onclick = () => setImg('');
+    const accept = u => {
+      if (programSize() + u.length - (b._img || '').length > 880000) { toast("Trop de photos dans ce programme : l'enregistrement sur votre compte serait refusé. Retirez une photo avant d'en ajouter une autre.", 8000); return; }
+      setImg(u);
+    };
     inp.onchange = async () => {
       const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
-      try {
-        const u = await lotPhoto(f);
-        if (programSize() + u.length - (b._img || '').length > 880000) return toast("Trop de photos dans ce programme : l'enregistrement sur votre compte serait refusé. Retirez une photo avant d'en ajouter une autre.", 8000);
-        setImg(u);
-      } catch (e) { toast("Cette image n'a pas pu être lue. Essayez une photo JPEG ou PNG."); }
+      try { accept(await lotPhoto(f)); } catch (e) { toast("Cette image n'a pas pu être lue. Essayez une photo JPEG ou PNG."); }
+    };
+    /* Glisser-déposer : une image prise sur un autre site (Google Images…) ou un fichier de l'ordinateur */
+    const row = b.querySelector('.lot-photo-row');
+    row.ondragenter = row.ondragover = e => { e.preventDefault(); e.stopPropagation(); try { e.dataTransfer.dropEffect = 'copy'; } catch (_) {} row.classList.add('drop-on'); };
+    row.ondragleave = e => { if (!row.contains(e.relatedTarget)) row.classList.remove('drop-on'); };
+    row.ondrop = async e => {
+      e.preventDefault(); e.stopPropagation(); row.classList.remove('drop-on');
+      const src = dropSources(e.dataTransfer);                 // à lire tout de suite : le navigateur vide le glisser-déposer ensuite
+      if (!src.f && !src.urls.length) return toast("Aucune image reconnue : glissez directement l'image, pas un lien ou du texte.", 6000);
+      row.classList.add('busy'); pick.innerHTML = 'Chargement de la photo…';
+      try { accept(await photoFromDrop(src)); }
+      catch (err) { setImg(b._img); toast("Ce site ne laisse pas récupérer cette image. Essayez une autre image, ou enregistrez-la puis utilisez le bouton « Photo du lot ».", 9000); }
+      row.classList.remove('busy');
     };
     box.appendChild(b);
   });
 }
 /* Photo d'un lot : réduite (420 px, JPEG) pour rester légère dans le programme enregistré */
-function lotPhoto(file) {
+function imgToJpeg(img) {
+  const k = Math.min(1, 420 / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k)); c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  let u = c.toDataURL('image/jpeg', .72); if (u.length > 50000) u = c.toDataURL('image/jpeg', .5);   // erreur si le site refuse le partage de l'image
+  return u;
+}
+function loadImg(src, cors) {
   return new Promise((ok, ko) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const k = Math.min(1, 420 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
-      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
-      let u = c.toDataURL('image/jpeg', .72); if (u.length > 50000) u = c.toDataURL('image/jpeg', .5); ok(u);
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('illisible')); }; img.src = url;
+    const i = new Image(), t = setTimeout(() => ko(new Error('délai')), 15000);
+    if (cors) i.crossOrigin = 'anonymous';
+    i.onload = () => { clearTimeout(t); ok(i); }; i.onerror = () => { clearTimeout(t); ko(new Error('illisible')); }; i.src = src;
   });
 }
+async function lotPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try { return imgToJpeg(await loadImg(url)); } finally { URL.revokeObjectURL(url); }
+}
+/* Ce que contient le glisser-déposer : un fichier image, ou l'adresse de l'image (Google Images : adresse d'origine en priorité) */
+function dropSources(dt) {
+  const f = [...((dt && dt.files) || [])].find(x => /^image\//.test(x.type)) || null, urls = [];
+  const html = (dt && dt.getData('text/html')) || '', list = ((dt && dt.getData('text/uri-list')) || '').split(/\r?\n/).map(x => x.trim()).filter(x => x && x[0] !== '#');
+  const txt = ((dt && dt.getData('text/plain')) || '').trim();
+  [...list, txt].forEach(u => { try { const o = new URL(u).searchParams.get('imgurl'); if (o) urls.push(o); } catch (e) {} });
+  const m = html.match(/<img[^>]*?\ssrc\s*=\s*["']([^"']+)["']/i); if (m) urls.push(m[1].replace(/&amp;/g, '&'));
+  [...list, txt].forEach(u => { if (/^(https?:\/\/|data:image\/)/i.test(u)) urls.push(u); });
+  return { f, urls: [...new Set(urls)].filter(u => /^(https?:\/\/|data:image\/)/i.test(u)).slice(0, 4) };
+}
+async function photoFromUrl(u) {
+  if (/^data:image\//i.test(u)) return imgToJpeg(await loadImg(u));
+  try { return imgToJpeg(await loadImg(u, true)); } catch (e) {}
+  // la plupart des sites refusent le partage direct : on passe par un service public qui renvoie l'image redimensionnée
+  return imgToJpeg(await loadImg('https://images.weserv.nl/?url=' + encodeURIComponent(u) + '&w=600&h=600&fit=inside&output=jpg', true));
+}
+async function photoFromDrop(src) {
+  if (src.f) return lotPhoto(src.f);
+  let last = null;
+  for (const u of src.urls) { try { return await photoFromUrl(u); } catch (e) { last = e; } }
+  throw last || new Error('aucune image');
+}
+/* Une image lâchée à côté de la zone ne doit pas remplacer la régie */
+document.addEventListener('dragover', e => { const t = e.target; if (t && t.closest && t.closest('input, textarea')) return; e.preventDefault(); });
+document.addEventListener('drop', e => { const t = e.target; if (t && t.closest && t.closest('input, textarea')) return; e.preventDefault(); });
 const programSize = () => JSON.stringify(programList).length + (logo || '').length;
 const normLot = s => String(s || '').replace(/\r/g, '').split('\n').slice(0, 2).map(x => x.trim().slice(0, MAX_LOT)).filter(Boolean).join('\n');
 function lotCount(el) {
