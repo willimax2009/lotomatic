@@ -140,6 +140,10 @@ body.light .endb{background:rgba(255,255,255,.85)}
 .lb button{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;font-size:1.3rem;cursor:pointer}
 .small{font-size:.75rem;opacity:.55;text-align:center}
 [hidden]{display:none!important}
+/* fin du loto : seul le formulaire d'avis reste affiché */
+body.ended #main>:not(#rateSec),body.ended #extra,body.ended #endb,body.ended #pauseBox,body.ended #wait,body.ended #welcome,body.ended .app>.small{display:none!important}
+body.ended #rateSec{margin-top:24px!important}
+.credit{text-align:center;font-size:.85rem;opacity:.8;margin-top:14px;line-height:1.4}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -179,7 +183,8 @@ body.light .endb{background:rgba(255,255,255,.85)}
         <textarea id="sugg" maxlength="300" rows="3" placeholder="Une suggestion pour améliorer le site ? (facultatif)"></textarea>
         <button class="btn pa" style="width:100%;margin-top:8px" onclick="sendRating()">Envoyer mon avis</button></div>
       <div id="rateThanks" hidden class="ans yes">Merci pour votre avis !</div>
-      <div class="hint" id="rateAvg" style="text-align:center;margin-top:10px"></div></div>
+      <div class="hint" id="rateAvg" style="text-align:center;margin-top:10px"></div>
+      <div class="credit">LotoMatic a été entièrement conçu par un adolescent de 17 ans.</div></div>
   </div>
   <div id="extra" hidden>
     <div class="tip" id="tip" hidden>Parlez de ce site autour de vous : il permet à chacun de suivre les lotos en direct depuis son téléphone, sans application ni compte.</div>
@@ -254,6 +259,7 @@ $('chkIn').addEventListener('focus', () => setTimeout(() => $('chk').scrollIntoV
 /* ---------- affichage principal ---------- */
 function render() {
   raf = 0; const d = cur;
+  document.body.classList.toggle('ended', !!d && typeof d === 'object' && d.ph === 'end');
   if (!d || typeof d !== 'object') { $('wait').hidden = false; $('main').hidden = true; $('welcome').hidden = true; $('pauseBox').hidden = true; $('extra').hidden = true; $('endb').classList.remove('on'); return; }
   applyTheme(d.theme);
   $('assoc').textContent = d.assoc || '';
