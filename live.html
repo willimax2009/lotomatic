@@ -140,6 +140,9 @@ body.light .endb{background:rgba(255,255,255,.85)}
 .lb button{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;font-size:1.3rem;cursor:pointer}
 .small{font-size:.75rem;opacity:.55;text-align:center}
 [hidden]{display:none!important}
+.netbar{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#7f1d1d;border:1px solid #f87171;color:#fff;font-size:.92rem;line-height:1.35;text-align:center}
+.chkbox{margin-top:10px;padding:14px;border-radius:16px;background:var(--pa);color:#14100a;font-family:Georgia,serif;font-weight:700;font-size:1.35rem;text-align:center;animation:chkp 1.4s ease-in-out infinite}
+@keyframes chkp{50%{transform:scale(1.03)}}
 /* fin du loto : seul le formulaire d'avis reste affiché */
 body.ended #main>:not(#rateSec),body.ended #extra,body.ended #endb,body.ended #pauseBox,body.ended #wait,body.ended #welcome,body.ended .app>.small{display:none!important}
 body.ended #rateSec{margin-top:24px!important}
@@ -150,11 +153,13 @@ body.ended #rateSec{margin-top:24px!important}
 <body>
 <div class="app">
   <div class="top"><div class="logo" id="logo"></div><div class="brand">LotoMatic</div><div class="assoc" id="assoc"></div><div class="live"><span class="dot" id="dot"></span><span id="state">Connexion…</span></div><button class="help" id="helpBtn" onclick="startTour()" aria-label="Aide">?</button></div>
+  <div class="netbar" id="netbar" role="alert" hidden></div>
   <div class="wait" id="wait"><div class="spin"></div><div id="waitMsg">En attente du début de la partie…</div></div>
   <div class="welcome" id="welcome" hidden><div class="wl" id="wl"></div><div class="wt" id="wt"></div><div class="wa" id="wa"></div></div>
   <div class="pausebox" id="pauseBox" hidden><h2>Entracte</h2><p id="pauseMsg"></p><div class="t" id="pauseT"></div></div>
   <div id="main" hidden>
     <div class="game" id="game"></div>
+    <div class="chkbox" id="chkBox" hidden>Vérification en cours…</div>
     <div class="hero" id="heroBox" style="margin-top:10px"><div class="ball" id="ball">--</div>
       <div class="meta"><div class="step" id="step"></div><div class="lot" id="lot"></div><div class="donor" id="donor"></div><div class="cons" id="cons"></div></div></div>
     <div class="recent" id="recent" style="margin-top:14px"></div>
@@ -231,7 +236,8 @@ for (let i = 1; i <= 90; i++) { const c = document.createElement('div'); c.class
 let cur = null, drawnSet = new Set(), prevDrawn = new Set(), lastNum = null, themeId = '', pauseRemain0 = 0, pauseRecv = 0, es = null, errs = 0, pollT = null, raf = 0;
 let pk = '', mediaV = null, media = null, statsKey = '', gtype = '', vid = '', hb = null;
 
-function setState(on, txt) { $('dot').classList.toggle('on', on); $('state').textContent = txt || (on ? 'En direct' : 'Reconnexion…'); }
+let lastOk = performance.now(), lastT = null, lastTChange = 0;
+function setState(on, txt) { if (on) lastOk = performance.now(); $('dot').classList.toggle('on', on); $('state').textContent = txt || (on ? 'En direct' : 'Reconnexion…'); }
 function applyTheme(id) {
   if (id === themeId) return; themeId = id;
   const t = THEMES[id] || THEMES.classic, st = document.documentElement.style;
@@ -288,6 +294,7 @@ function render() {
   renderStats(d.stats);
   $('endb').textContent = d.em || ''; $('endb').classList.toggle('on', d.ph === 'end');
   $('rateSec').hidden = d.ph !== 'end'; if (d.ph === 'end') rateUI();
+  $('chkBox').hidden = !d.chk || !!d.paused || d.ph === 'end';
   $('pauseBox').hidden = !d.paused; if (d.paused) { $('pauseMsg').textContent = d.pauseMsg || ''; tickPause(); }
   $('extra').hidden = false; $('tip').hidden = !(d.paused || d.ph === 'end'); $('askSec').hidden = d.ask === false;
 }
@@ -311,6 +318,7 @@ function tickPause() {
 }
 setInterval(tickPause, 500);
 function received() {
+  if (cur && cur.t !== lastT) { lastT = cur.t; lastTChange = performance.now(); }
   if (cur && cur.paused) { pauseRemain0 = Math.max(0, ((+cur.pauseEnd || 0) - (+cur.t || 0)) / 1000); pauseRecv = performance.now(); }
   if (cur && cur.cur && cur.cur !== K) { switchRoom(cur.cur); return; }              // la régie est passée à la partie suivante : on la suit
   if (!raf) raf = requestAnimationFrame(render);
@@ -319,6 +327,19 @@ function switchRoom(room) {
   K = clean(room); try { history.replaceState(null, '', location.pathname + '?k=' + K); } catch (e) {}
   if (es) { es.close(); es = null; } clearInterval(pollT); pollT = null; cur = null; errs = 0; connect();
 }
+/* Messages d'erreur de connexion : seul le site des spectateurs en affiche */
+function netCheck() {
+  const bar = $('netbar'); if (!bar || !K || !DB_URL) return;
+  const now = performance.now(); let msg = '';
+  if (navigator.onLine === false || (now - lastOk > 20000 && !$('dot').classList.contains('on')))
+    msg = "Pas de connexion internet sur votre téléphone : les numéros ne se mettent plus à jour. Vérifiez votre réseau (4G ou wifi).";
+  else if (cur && cur.ph === 'play' && lastTChange && now - lastTChange > 75000)
+    msg = "La régie a perdu la connexion internet : les numéros affichés ici ne sont peut-être plus à jour. Fiez-vous à l'écran de la salle, le suivi reprendra tout seul.";
+  bar.hidden = !msg; if (msg && bar.textContent !== msg) bar.textContent = msg;
+}
+setInterval(netCheck, 3000);
+addEventListener('offline', netCheck); addEventListener('online', netCheck);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { const n = performance.now(); if (lastTChange) lastTChange = Math.max(lastTChange, n - 60000); lastOk = Math.max(lastOk, n - 15000); } });
 function setPath(obj, path, val) {
   const p = path.split('/').filter(Boolean); if (!p.length) return val;
   obj = obj && typeof obj === 'object' ? obj : {}; let o = obj;

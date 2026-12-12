@@ -172,6 +172,17 @@ html.salle .topbar,html.salle .main-container{display:none}
 .proj-foot{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;color:rgba(238,243,242,.6);font-size:.95rem;min-height:1.4em}
 .pause-screen{display:none;position:absolute;inset:0;background:inherit;z-index:99;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
 .pause-screen.active{display:flex}
+/* VÉRIFICATION D'UN GAGNANT + PHOTO DU LOT (écran de salle) */
+.check-banner{display:none;position:absolute;left:50%;top:clamp(70px,12vh,130px);transform:translateX(-50%);z-index:60;padding:clamp(12px,2.2vh,22px) clamp(26px,4vw,56px);border-radius:999px;background:var(--pa);color:#14100a;font-family:Georgia,serif;font-weight:700;font-size:clamp(1.8rem,6vh,3.4rem);box-shadow:0 10px 40px rgba(0,0,0,.55);animation:chkPulse 1.4s ease-in-out infinite;white-space:nowrap}
+.check-banner.active{display:block}
+@keyframes chkPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
+.lot-photo{display:none;margin:8px auto 6px}
+.lot-photo.on{display:block}
+.lot-photo img{display:block;margin:0 auto;max-width:100%;max-height:clamp(80px,17vh,210px);border-radius:14px;object-fit:contain;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.btn.check-on{background:var(--brass);border-color:var(--brass);color:#1a1205;font-weight:700;animation:chkBtn 1.4s ease-in-out infinite}
+@keyframes chkBtn{50%{filter:brightness(1.18)}}
+.lot-photo-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.lot-photo-row img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,.2)}
 .pause-title{font-family:Georgia,serif;font-size:clamp(2.4rem,7vh,3.6rem);font-weight:700;color:var(--pa)}
 .pause-sub{font-size:clamp(1.3rem,4vh,2rem);max-width:900px}
 /* ENTRACTE : minuteur + QR code */
@@ -452,6 +463,7 @@ html.big-text{font-size:18px}
             <button class="btn primary auto" onclick="drawManual()">OK</button>
           </div><div class="hint">Deux chiffres : validé automatiquement. Un chiffre : appuyez sur Entrée.</div></div>
       </div>
+      <button class="btn amber" id="btn-check" style="margin-top:10px;width:100%" onclick="toggleCheck()"></button>
       <div class="row">
         <button class="btn" id="tour-undo" onclick="undoLastDraw()"><svg class="ic"><use href="#i-undo"/></svg>Annuler</button>
         <button class="btn danger" id="tour-reset" onclick="resetGame()"><svg class="ic"><use href="#i-reset"/></svg>Tout effacer</button>
@@ -739,6 +751,7 @@ const DEFAULT_END = "Merci d'avoir participé, à bientôt !";
 let drawnNumbers = [], currentTheme = 'classic', drawMode = 'random', projWindow = null;
 let isPaused = false, pauseTimerInterval = null, pauseEnd = 0, pauseSecondsLeft = 0, pauseEndedWaiting = false, pauseMessage = '';
 let assocName = '', consolation = '', welcomeMsg = '', endMsg = '', logo = '', currentProgIdx = 0, currentStepKeyIdx = 0, programList = [];
+let checking = false;                       // vérification d'un gagnant : le tirage est bloqué
 let phase = 'welcome';                       // welcome : accueil, play : loto en cours, end : fin de soirée
 let stats = { d: new Array(90).fill(0), w: new Array(90).fill(0) };   // d : fois sortis, w : fois gagnants (par programme)
 let keysAdded = false, needsPush = false, visitor = false, askEnabled = true;
@@ -767,6 +780,7 @@ function normalizeProgram(list) {
       const v = src[k];
       lots[k] = (v && typeof v === 'object') ? { name: String(v.name || 'À définir'), donor: String(v.donor || '') }
                                               : { name: v ? String(v) : 'À définir', donor: String(it.sponsor || '') };
+      if (v && typeof v.img === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(v.img) && v.img.length < 200000) lots[k].img = v.img;
     });
     return Object.assign({ isPause: false }, base, { type, lots });
   });
@@ -869,6 +883,7 @@ function buildThemeSelect() {
 }
 
 function init() {
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   if (IS_SALLE) { initSalle(); return; }
   try { checkStorage(); } catch (e) { console.error(e); }
   try { loadPrefs(); } catch (e) { console.error(e); }
@@ -927,11 +942,13 @@ function renderAdminMainGrid() {
 const bumpDraw = (n, d) => { stats.d[n - 1] = Math.max(0, (stats.d[n - 1] || 0) + d); };
 function autoStart() { if (phase === 'welcome') phase = 'play'; }      // un premier numéro tiré démarre le loto
 function toggleNumber(n) {
+  if (checking) return checkBlocked();
   const i = drawnNumbers.indexOf(n);
   if (i > -1) { drawnNumbers.splice(i, 1); bumpDraw(n, -1); } else { autoStart(); drawnNumbers.push(n); bumpDraw(n, 1); }
   updateState();
 }
 function drawRandom() {
+  if (checking) return checkBlocked();
   if (isPaused) return alert("Arrêtez l'entracte avant de tirer !");
   const av = []; for (let i = 1; i <= 90; i++) if (!drawnNumbers.includes(i)) av.push(i);
   if (!av.length) return alert("Tous les numéros sont sortis !");
@@ -948,6 +965,7 @@ function handleManualKeydown(e) {
 }
 function drawManual() {
   const input = $('manual-num-input');
+  if (checking) { input.value = ''; return checkBlocked(); }
   if (isPaused) { input.value = ''; return alert("Arrêtez l'entracte avant de tirer !"); }
   const raw = input.value.trim(); if (!raw) return;
   const v = parseInt(raw, 10); input.value = '';
@@ -972,7 +990,26 @@ function updateState() {
 }
 
 /* ---------- DÉMARRAGE ET FIN DU LOTO ---------- */
+/* ---------- VÉRIFICATION D'UN GAGNANT ---------- */
+function checkBlocked() { toast("Vérification en cours : appuyez sur « Reprendre le tirage » pour continuer.", 4500); }
+function renderCheckUI() {
+  const b = $('btn-check'); if (!b) return;
+  b.classList.toggle('check-on', checking); b.classList.toggle('amber', !checking);
+  b.innerHTML = checking ? 'Vérification en cours · Reprendre le tirage' : ic('check') + ' Vérifier un gagnant';
+  b.style.display = phase === 'end' ? 'none' : '';
+}
+function toggleCheck() {
+  if (!checking) {
+    const item = programList[currentProgIdx];
+    if (phase !== 'play' || !item || item.isPause || isPaused) return toast("La vérification se lance pendant une partie, quand quelqu'un annonce un gain.");
+  }
+  checking = !checking; renderCheckUI(); syncProjection();
+  if (!checking) toast('Tirage repris.');
+}
+function stopCheck() { if (checking) { checking = false; renderCheckUI(); } }
+
 function renderPhaseUI() {
+  renderCheckUI();
   const b = $('tour-start-btn'), h = $('phase-hint'); if (!b) return;
   b.style.display = phase === 'welcome' ? '' : 'none';
   h.textContent = phase === 'welcome' ? "Le message d'accueil s'affiche dans la salle tant que le loto n'est pas démarré (un premier numéro tiré le démarre aussi)."
@@ -1005,6 +1042,7 @@ function updateCurrentStepInfo(autoPause) {
   renderPhaseUI(); saveData(); syncProjection();
 }
 function nextStep() {
+  stopCheck();
   if (phase === 'welcome') { startLoto(); return; }
   const item = programList[currentProgIdx]; if (!item) return;
   if (phase === 'end') return toast("C'est la fin du programme. « Précédente » permet de revenir au jeu.");
@@ -1017,6 +1055,7 @@ function nextStep() {
   updateCurrentStepInfo(true);
 }
 function prevStep() {
+  stopCheck();
   if (phase === 'welcome') return;
   if (phase === 'end') { phase = 'play'; updateCurrentStepInfo(); return; }
   if (isPaused) stopPause(true);
@@ -1044,12 +1083,39 @@ function renderLotFields(type, lots) {
     const b = document.createElement('div'); b.className = 'lot-block'; b.dataset.key = k;
     b.innerHTML = `<div class="lot-head">${LOT_LABEL[k]}</div>
       <div class="lot-row"><div><label>Lot</label><textarea class="form-control lot-ta" data-f="name" rows="2" maxlength="${MAX_LOT * 2 + 1}" placeholder="Ex : Bouteille de vin" onkeydown="lotKeydown(event)" oninput="lotCount(this)"></textarea><div class="cnt"></div></div>
-      <div><label>Donateur</label><input type="text" class="form-control" data-f="donor" maxlength="${MAX_DONOR}" placeholder="Association" onkeydown="lotKeydown(event)" oninput="lotCount(this)"><div class="cnt"></div></div></div>`;
+      <div><label>Donateur</label><input type="text" class="form-control" data-f="donor" maxlength="${MAX_DONOR}" placeholder="Association" onkeydown="lotKeydown(event)" oninput="lotCount(this)"><div class="cnt"></div></div></div>
+      <div class="lot-photo-row"><img alt="Photo du lot" hidden><button type="button" class="btn small" data-f="pick"></button><button type="button" class="btn small ghost" data-f="rm" hidden>Retirer la photo</button><input type="file" accept="image/*" hidden></div>`;
     b.querySelector('[data-f=name]').value = normLot(v.name); b.querySelector('[data-f=donor]').value = v.donor.slice(0, MAX_DONOR);
-    b.querySelectorAll('input, textarea').forEach(lotCount);
+    b.querySelectorAll('input[data-f], textarea').forEach(lotCount);
+    const im = b.querySelector('.lot-photo-row img'), pick = b.querySelector('[data-f=pick]'), rm = b.querySelector('[data-f=rm]'), inp = b.querySelector('.lot-photo-row input');
+    const setImg = u => { b._img = u || ''; im.hidden = !u; if (u) im.src = u; else im.removeAttribute('src'); rm.hidden = !u; pick.innerHTML = ic('plus') + (u ? ' Changer la photo' : ' Photo du lot (facultatif)'); };
+    setImg(v.img); pick.onclick = () => inp.click(); rm.onclick = () => setImg('');
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+      try {
+        const u = await lotPhoto(f);
+        if (programSize() + u.length - (b._img || '').length > 880000) return toast("Trop de photos dans ce programme : l'enregistrement sur votre compte serait refusé. Retirez une photo avant d'en ajouter une autre.", 8000);
+        setImg(u);
+      } catch (e) { toast("Cette image n'a pas pu être lue. Essayez une photo JPEG ou PNG."); }
+    };
     box.appendChild(b);
   });
 }
+/* Photo d'un lot : réduite (420 px, JPEG) pour rester légère dans le programme enregistré */
+function lotPhoto(file) {
+  return new Promise((ok, ko) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const k = Math.min(1, 420 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      let u = c.toDataURL('image/jpeg', .72); if (u.length > 50000) u = c.toDataURL('image/jpeg', .5); ok(u);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('illisible')); }; img.src = url;
+  });
+}
+const programSize = () => JSON.stringify(programList).length + (logo || '').length;
 const normLot = s => String(s || '').replace(/\r/g, '').split('\n').slice(0, 2).map(x => x.trim().slice(0, MAX_LOT)).filter(Boolean).join('\n');
 function lotCount(el) {
   const c = el.parentNode.querySelector('.cnt'); if (!c) return;
@@ -1069,7 +1135,7 @@ function lotKeydown(e) {                       // Entrée : on saute à la ligne
 function readLotFields() {
   const out = {};
   document.querySelectorAll('#lots-fields .lot-block').forEach(b => {
-    out[b.dataset.key] = { name: normLot(b.querySelector('[data-f=name]').value), donor: b.querySelector('[data-f=donor]').value.trim().slice(0, MAX_DONOR) };
+    out[b.dataset.key] = { name: normLot(b.querySelector('[data-f=name]').value), donor: b.querySelector('[data-f=donor]').value.trim().slice(0, MAX_DONOR), img: b._img || '' };
   });
   return out;
 }
@@ -1095,7 +1161,7 @@ const visitorBlock = () => { if (visitor) { toast("En mode visiteur, créer ou s
 function saveGame() {
   if (!editingId && visitorBlock()) return;
   const type = $('new-game-type').value, raw = readLotFields(), lots = {};
-  LOT_KEYS[type].forEach(k => { const v = raw[k] || { name: '', donor: '' }; lots[k] = { name: v.name || 'À définir', donor: v.donor }; });
+  LOT_KEYS[type].forEach(k => { const v = raw[k] || { name: '', donor: '' }; lots[k] = { name: v.name || 'À définir', donor: v.donor }; if (v.img) lots[k].img = v.img; });
   if (editingId) {
     const idx = programList.findIndex(p => p.id === editingId);
     if (idx >= 0) {
@@ -1223,7 +1289,7 @@ function renderProgramDragList() {
     let label;
     if (item.isPause) label = `<strong>Entracte de ${esc(item.durationMins)} min</strong><span class="meta">${esc(item.message)}</span>`;
     else {
-      const lines = Object.keys(item.lots).map(k => { const l = item.lots[k]; return `${esc(LOT_LABEL[k])} : ${esc(l.name).replace(/\n/g, ' / ')}${l.donor ? ' (' + esc(l.donor) + ')' : ''}`; }).join('<br>');
+      const lines = Object.keys(item.lots).map(k => { const l = item.lots[k]; return `${esc(LOT_LABEL[k])} : ${esc(l.name).replace(/\n/g, ' / ')}${l.donor ? ' (' + esc(l.donor) + ')' : ''}${l.img ? ' · avec photo' : ''}`; }).join('<br>');
       label = `<strong>${esc(gameName(idx))}</strong><span class="meta">${lines}</span>`;
     }
     el.innerHTML = `<span class="drag-handle">${ic('grip')}</span><div class="item-body">${label}${idx === currentProgIdx ? '<span class="tag">En cours</span>' : ''}</div>
@@ -1255,7 +1321,7 @@ function togglePause() {
   }
 }
 function startPause(mins, msg) {
-  isPaused = true; pauseEndedWaiting = false; pauseMessage = msg || '';
+  stopCheck(); isPaused = true; pauseEndedWaiting = false; pauseMessage = msg || '';
   pauseEnd = Date.now() + mins * 60000; pauseSecondsLeft = mins * 60;
   $('btn-toggle-pause').innerHTML = ic('cup') + " Arrêter l'entracte";
   clearInterval(pauseTimerInterval);
@@ -1313,13 +1379,14 @@ let projLegacy = false;
 
 function projInner() {
   return `<div class="fx" id="p-fx"></div>
+<div class="check-banner" id="p-check">Vérification en cours…</div>
 <div class="welcome-screen" id="p-welcome"><div class="wl-logo" id="p-wl-logo"></div><div class="wl-title" id="p-wl-title"></div><div class="wl-assoc" id="p-wl-assoc"></div>
 <div class="pause-qr" id="p-wl-qr"><div class="qr-box" id="p-wl-qr-img"></div><div class="qr-cap">Scannez ce QR code avec votre téléphone<br>pour suivre les numéros du loto en direct,<br>sans application ni compte</div></div></div>
 <div class="pause-screen" id="p-pause-screen"><div class="pause-title">Entracte</div><div class="pause-sub" id="p-pause-msg">--</div><div class="pause-timer" id="p-pause-timer">15:00</div>
 <div class="pause-qr" id="p-pause-qr"><div class="qr-box" id="p-pause-qr-img"></div><div class="qr-cap">Scannez ce QR code pour suivre<br>les numéros en direct<br>sur votre téléphone</div></div></div>
 <div class="proj-header"><div class="proj-logo">LotoMatic</div><div class="proj-step" id="p-step">--</div><div style="min-width:200px"></div></div>
 <div class="proj-body"><div class="animation-stage"><div class="anim-card" id="p-anim-card"><svg id="p-anim-svg" viewBox="0 0 300 250" style="width:100%;height:100%"></svg><div class="anim-number-overlay" id="p-num">--</div></div>
-<div class="proj-lot-card"><div class="lab">Lot en jeu</div><h3 id="p-lot-name">--</h3><p id="p-lot-sponsor"></p><p class="cons" id="p-cons"></p></div>
+<div class="proj-lot-card"><div class="lab">Lot en jeu</div><div class="lot-photo" id="p-lot-photo"></div><h3 id="p-lot-name">--</h3><p id="p-lot-sponsor"></p><p class="cons" id="p-cons"></p></div>
 <div class="proj-qr" id="p-qr"><div class="qr-box" id="p-qr-img"></div><div class="qr-cap">Suivez les numéros<br>sur votre téléphone :<br><b>scannez le QR code</b></div></div></div>
 <div class="balls-display-container"><div class="balls-header-title">Numéros tirés (<span id="p-count-val">0</span> / 90)</div><div class="balls-flex-wrap" id="p-balls-flex"></div></div></div>
 <div class="end-banner" id="p-end"></div>
@@ -1366,6 +1433,7 @@ function liveState() {
     cons: item && !item.isPause ? consolation : '',
     game: item && !item.isPause ? gameName(currentProgIdx) : '',
     gt: item && !item.isPause ? (item.type === 'Direct' ? 'D' : 'L') : '',
+    chk: checking && phase === 'play' && !isPaused, img: lot && lot.img ? lot.img : '',
     qr: liveUrl(item), phase, wm: welcomeMsg || DEFAULT_WELCOME, em: (endMsg || DEFAULT_END).slice(0, 70), logo, stats
   };
 }
@@ -1498,6 +1566,9 @@ function renderProjection(d, st, ctx, force) {
 
   g('p-step').textContent = st.step;
   g('p-lot-name').textContent = st.lot;
+  const ck = g('p-check'); if (ck) ck.classList.toggle('active', !!st.chk && !welcome && !isEnd && !st.paused);
+  const lp = g('p-lot-photo');
+  if (lp) { const im = isEnd ? '' : (st.img || ''); if (ctx.lotImg !== im) { lp.innerHTML = im ? '<img alt="" src="' + im + '">' : ''; ctx.lotImg = im; } lp.classList.toggle('on', !!im); }
   g('p-lot-sponsor').textContent = st.sponsor ? 'Donateur : ' + st.sponsor : '';
   g('p-cons').textContent = st.cons ? "Lot de consolation en cas d'égalité : " + st.cons : '';
   setQr(d, isEnd ? '' : st.qr, ctx);             // plus de QR code à l'écran de fin
@@ -1573,7 +1644,7 @@ function buildProjection() {
 function openProjectionWindow() {
   showPreview(true);                          // l'aperçu en direct s'affiche dans la régie
   const base = location.href.split('#')[0];
-  if (/^(https?|file):/.test(base)) {
+  if (/^(https?|file):/.test(base) && navigator.onLine !== false) {
     projLegacy = false;
     syncProjection(true);                      // prépare l'état avant l'ouverture
     projWindow = window.open(base + '#salle', 'LotoMaticProjection', 'width=1200,height=800');
@@ -1627,6 +1698,7 @@ function liveFoot() {
   if (!programList.length) return "Ajoutez une partie : le QR code apparaîtra.";
   if (liveStatus === 'ok') return "QR code actif : les spectateurs suivent les numéros en direct.";
   if (liveStatus === 'idle') return "QR code : connexion en cours…";
+  if (liveStatus === 'hors connexion') return "Hors connexion : la régie et l'écran de salle continuent normalement. Les téléphones se remettront à jour au retour du réseau.";
   return "QR code : " + liveStatus;
 }
 function renderPreview() {
@@ -1790,7 +1862,7 @@ async function pushLiveNow() {
     const tok = await liveToken(), st = liveState(), room = roomKey(refGame(item));
     const body = { owner: liveUid(), t: Date.now(), game: st.game, assoc: st.assoc, step: st.step, lot: st.lot, donor: st.sponsor, cons: st.cons,
                    drawn: st.drawn, paused: st.paused, pauseEnd: st.pauseEnd, pauseMsg: st.pauseMsg, theme: st.theme,
-                   ph: st.phase, wm: st.wm, em: st.em, gt: st.gt, pk: progKey(), mv: mediaVersion, cur: room, stats: st.stats, ask: askEnabled };
+                   ph: st.phase, chk: st.chk, wm: st.wm, em: st.em, gt: st.gt, pk: progKey(), mv: mediaVersion, cur: room, stats: st.stats, ask: askEnabled };
     const r = await fetch(DB + '/live/' + room + '.json?auth=' + enc(tok), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (r.ok && lastRoom && lastRoom !== room)         // les spectateurs de la partie précédente suivent automatiquement la nouvelle
       fetch(DB + '/live/' + lastRoom + '.json?auth=' + enc(tok), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cur: room }) }).catch(() => {});
@@ -1800,6 +1872,17 @@ async function pushLiveNow() {
 }
 
 /* ----- documents (flyer, tarifs…) et logo, lus par les spectateurs à la demande ----- */
+async function liveBeat() {
+  try {
+    const tok = await liveToken();
+    const r = await fetch(DB + '/live/' + lastRoom + '.json?auth=' + enc(tok), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: Date.now() }) });
+    if (!r.ok) publishLive();
+  } catch (e) { liveStatus = 'hors connexion'; }
+}
+setInterval(() => {
+  if (IS_SALLE || !liveReady() || !programList.length || navigator.onLine === false) return;
+  if (liveStatus !== 'ok' || !lastRoom) publishLive(); else liveBeat();
+}, 15000);
 async function publishMedia() {
   if (!liveReady()) return;
   mediaVersion = Date.now();
@@ -2143,14 +2226,41 @@ function diffProgram(a, b) {
 const logActivity = (pid, text) => fsReq('POST', 'programs/' + pid + '/activity', { body: { fields: { at: I(Date.now()), uid: S(auth.uid), name: S(displayName()), text: S(text) } } });
 
 /* ---------- affichage de l'état du compte ---------- */
-function syncLabel() { return { idle: '', pending: 'modifications en attente', saving: 'enregistrement…', saved: 'synchronisé', error: 'erreur de synchronisation' }[syncState] || ''; }
-function setSync(st) { syncState = st; updateUserBadge(); renderAuthUI(); }
+function syncLabel() { return { idle: '', pending: 'modifications en attente', saving: 'enregistrement…', saved: 'synchronisé', offline: 'hors connexion, enregistré sur cet appareil', error: 'erreur de synchronisation' }[syncState] || ''; }
+const isNetFail = m => navigator.onLine === false || /Failed to fetch|NetworkError|Load failed|network|Impossible de joindre le serveur/i.test(String(m || ''));
+function setSync(st) { if (st === 'error' && isNetFail(lastErr)) st = 'offline'; syncState = st; updateUserBadge(); renderAuthUI(); }
+/* ---------- SANS CONNEXION : la régie et l'écran de salle continuent avec les données de cet appareil ---------- */
+let offlineStart = false, resuming = false, sessDirty = false;
+const verOk = () => isVerified() || (offlineStart && !!auth);
+function startOffline() {
+  if (!auth || store.get('lm_verified') !== auth.uid) return;          // compte jamais ouvert sur cet appareil : connexion nécessaire
+  offlineStart = true; liveStatus = 'hors connexion';
+  let m = null; try { m = JSON.parse(store.get('lm_active_meta') || 'null'); } catch (e) {}
+  if (m && m.pid) { active = m; if (m.mine) myProgs = [{ pid: m.pid, name: m.name }]; else sharedProgs = [{ pid: m.pid, name: m.name, ownerName: m.ownerName }]; }
+  try { const mm = JSON.parse(store.get('lm_me') || 'null'); if (mm) me = mm; } catch (e) {}
+  setSync('offline'); renderProgramMeta(); renderAuthUI(); syncProjection(true);
+}
+async function resumeOnline() {
+  if (!offlineStart || resuming || !auth) return; resuming = true;
+  try { await getToken(true); offlineStart = false; await syncStart('resume'); }
+  catch (e) { handleAuthFail(e); }
+  resuming = false;
+}
+function goOnline() {
+  if (!auth || visitor) return;
+  if (offlineStart) { resumeOnline(); return; }
+  if (cloudDirty) pushNow(); else pullIfNewer();
+  if (sessDirty) pushSession();
+  publishLive(); listenSync();
+}
+setInterval(() => { if (navigator.onLine !== false && auth && !visitor && (offlineStart || (cloudDirty && !savingNow) || sessDirty)) goOnline(); }, 20000);
 function updateUserBadge() { const l = syncLabel(); $('user-display').textContent = visitor ? 'Mode visiteur' : auth ? auth.email + (l ? ' (' + l + ')' : '') : 'Mode hors-ligne'; }
 function authMsg(t) { const e = $('auth-msg'); if (e) e.textContent = t; }
 function shareMsg(t) { const e = $('share-msg'); if (e) e.textContent = t; }
 function renderAuthUI() {
   const show = (id, on) => { const e = $(id); if (e) e.style.display = on ? '' : 'none'; };
-  const ver = isVerified();
+  const ver = verOk();
+  if (auth && isVerified() && store.get('lm_verified') !== auth.uid) store.set('lm_verified', auth.uid);
   show('auth-nocfg', !CLOUD_ON); show('auth-in', CLOUD_ON && !auth && !visitor); show('auth-verify', CLOUD_ON && !!auth && !ver); show('auth-visitor', visitor); show('auth-out', CLOUD_ON && !!auth && ver);
   show('visitor-banner', visitor); const vb = $('visitor-banner'); if (vb && visitor) vb.style.display = 'flex';
   if (auth && $('auth-who')) {
@@ -2167,6 +2277,7 @@ function renderShareBar() {
 }
 function renderProgramMeta() {
   const logged = !!auth && !!active.pid;
+  if (logged && !offlineStart) { store.set('lm_active_meta', JSON.stringify(active)); store.set('lm_me', JSON.stringify(me)); }
   $('card-prog').style.display = logged ? '' : 'none';
   const sel = $('prog-select'); sel.innerHTML = '';
   if (logged) {
@@ -2181,7 +2292,7 @@ function renderProgramMeta() {
   renderShareBar();
 }
 function signOutLocal(msg) {
-  auth = null; store.remove('lm_auth'); clearTimeout(saveTimer); cloudDirty = false; stopLivePolling(); stopSync();
+  auth = null; store.remove('lm_auth'); store.remove('lm_verified'); store.remove('lm_active_meta'); store.remove('lm_me'); offlineStart = false; clearTimeout(saveTimer); cloudDirty = false; stopLivePolling(); stopSync();
   me = { nom: '', prenom: '', phone: '' }; myProgs = []; sharedProgs = []; active = { pid: '', name: '', mine: false, ownerName: '' }; progExists = false; liveStatus = 'idle'; lastRoom = ''; inviteToken = ''; baseline = null; mediaDocs = [];
   setSync('idle'); renderProgramMeta(); renderDocs(); if (msg) authMsg(msg);
 }
@@ -2196,6 +2307,7 @@ function scheduleCloudSave() {
 }
 async function pushNow() {
   if (visitor || !auth || !CLOUD_ON || !active.pid) return false;
+  if (offlineStart) { cloudDirty = true; setSync('offline'); return false; }
   if (savingNow) { clearTimeout(saveTimer); saveTimer = setTimeout(pushNow, 800); return false; }
   clearTimeout(saveTimer); savingNow = true; setSync('saving');
   const ts = Date.now(); let ok = false;
@@ -2205,11 +2317,11 @@ async function pushNow() {
 }
 function scheduleSessionSave() {          // partie en cours : enregistrée automatiquement
   if (visitor || !auth || !CLOUD_ON || !active.pid) return;
-  clearTimeout(sessTimer); sessTimer = setTimeout(pushSession, 700);
+  sessDirty = true; clearTimeout(sessTimer); sessTimer = setTimeout(pushSession, 700);
 }
 async function pushSession() {
-  if (visitor || !auth || !active.pid) return;
-  try { await patchDoc('programs/' + active.pid, { session: S(JSON.stringify(sessionState())), sessionAt: I(localSessMod) }); signalSync(); } catch (e) { handleAuthFail(e); }
+  if (visitor || !auth || !active.pid || offlineStart) return;
+  try { await patchDoc('programs/' + active.pid, { session: S(JSON.stringify(sessionState())), sessionAt: I(localSessMod) }); sessDirty = false; signalSync(); } catch (e) { handleAuthFail(e); }
 }
 
 /* ----- signal de modification en temps réel : les autres appareils rechargent dès qu'un changement est enregistré ----- */
@@ -2226,7 +2338,7 @@ function pullSoon(n) {                                                   // atte
   pullIfNewer();
 }
 async function listenSync(reopened) {
-  if (!DB_ON || !window.EventSource || !CLOUD_ON || visitor || !auth || !active.pid) { stopSync(); return; }
+  if (!DB_ON || !window.EventSource || !CLOUD_ON || visitor || !auth || !active.pid || offlineStart) { stopSync(); return; }
   if (syncES && syncPid === active.pid) return;
   stopSync(); const pid = active.pid; let tok; try { tok = await getToken(); } catch (e) { return; }
   if (pid !== active.pid || syncES) return;
@@ -2276,12 +2388,12 @@ function reconcileSession(r) {
   else if (localSessMod > (r.sessionAt || 0) && drawnNumbers.length) scheduleSessionSave();
 }
 async function pullIfNewer() {
-  if (visitor || !auth || !CLOUD_ON || !active.pid || savingNow || cloudDirty || editingId) return;
+  if (visitor || !auth || !CLOUD_ON || !active.pid || savingNow || cloudDirty || editingId || offlineStart) return;
   try {
     const r = await cloudLoad();
     if (!r && !isOwner()) { lostAccess(); return; }                 // le programme partagé a été supprimé
     if (r) { inviteToken = r.invite || inviteToken; if (r.ts > localMod) applyRemote(r); else reconcileSession(r); }
-    if (syncState === 'error') setSync('saved');
+    if (syncState === 'error' || syncState === 'offline') setSync('saved');
     listShared().then(renderProgramMeta).catch(() => {});
   } catch (e) {
     handleAuthFail(e);
@@ -2337,12 +2449,13 @@ async function initCloud() {
   cloudStarted = true;
   window.addEventListener('focus', pullIfNewer);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pullIfNewer(); });
-  window.addEventListener('online', () => { if (cloudDirty) pushNow(); else pullIfNewer(); });
+  window.addEventListener('online', goOnline);
   setInterval(() => { listenSync(); if (document.visibilityState === 'visible') pullIfNewer(); }, 300000);   // filet de sécurité toutes les 5 min (accès retirés…) : le reste arrive en temps réel
   let saved = null; try { saved = JSON.parse(store.get('lm_auth')); } catch (e) {}
   if (!saved || !saved.refreshToken) return;
   auth = { email: saved.email, uid: saved.uid, refreshToken: saved.refreshToken, idToken: '', exp: 0 };
-  try { await getToken(); if (!isVerified()) await getToken(true); } catch (e) { handleAuthFail(e); return; }
+  try { await getToken(); if (!isVerified()) await getToken(true); }
+  catch (e) { handleAuthFail(e); if (auth && isNetFail(e && e.message)) startOffline(); return; }
   if (!isVerified()) { pendingMode = 'login'; renderAuthUI(); return; }
   await syncStart('resume');
 }
@@ -2586,7 +2699,7 @@ async function revokeMember(m) {
 let wasLocked = null;
 function updateLock() {
   if (IS_SALLE) return;
-  const locked = CLOUD_ON && (!auth || !isVerified()) && !visitor;     // sans clé Firebase dans le code, l'application reste ouverte
+  const locked = CLOUD_ON && (!auth || !verOk()) && !visitor;     // sans clé Firebase dans le code, l'application reste ouverte
   document.documentElement.classList.toggle('locked', locked);
   if (locked) {
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -2610,6 +2723,7 @@ const TUTO = [
   { tab: 'control', sel: '#tour-board', t: 'Le tableau de 1 à 90', h: "Chaque case est un numéro. Cliquez sur une case pour la marquer comme sortie, ou pour la retirer si vous vous êtes trompé. Les numéros sortis passent en couleur." },
   { tab: 'control', sel: '.last-drawn-box', t: 'Le dernier numéro tiré', h: "Le numéro qui vient de sortir s'affiche ici, en grand." },
   { tab: 'control', sel: ['#draw-mode-random-box .btn', '#draw-mode-manual-box'], t: 'Tirer un numéro', h: "Tire un numéro au hasard parmi ceux qui restent (raccourci : la barre Espace). En mode saisie, un champ pour taper le numéro du boulier s'affiche à la place." },
+  { tab: 'control', sel: '#btn-check', t: 'Vérifier un gagnant', h: "Quelqu'un annonce une quine ? Appuyez ici : « Vérification en cours » s'affiche dans la salle et sur les téléphones, et le tirage est bloqué. Appuyez de nouveau pour reprendre, ou sur « Suivante » si le gain est validé." },
   { tab: 'control', sel: '#tour-undo', t: 'Annuler', h: "Retire le dernier numéro tiré, par exemple après une erreur de saisie." },
   { tab: 'control', sel: '#tour-reset', t: 'Tout effacer', h: "Remet le tirage à zéro pour une nouvelle partie. Une confirmation vous est demandée (réglable dans Compte, Paramètres)." },
   { tab: 'control', sel: '#mode-btn', t: 'Le mode de tirage', h: "Passe du tirage aléatoire (l'application tire pour vous) à la saisie des numéros du boulier (2 chiffres : validé tout seul ; 1 chiffre : appuyez sur Entrée)." },
@@ -2625,7 +2739,7 @@ const TUTO = [
   { tab: 'lots', sel: '#card-prog', t: 'Plusieurs programmes', h: "Créez plusieurs programmes, renommez-les ou supprimez-les. Celui que vous choisissez ici est celui qui s'affiche à l'écran. « Recommencer la soirée » remet les tirages à zéro." },
   { tab: 'lots', sel: '#tour-share-btn', t: 'Partager un programme', h: "Crée un lien : toute personne qui l'ouvre et se connecte peut modifier les parties, sans adresse e-mail à donner. Vous voyez ensuite qui a accès (avec l'heure) et leurs modifications, et vous pouvez retirer un accès." },
   { tab: 'lots', sel: '#new-game-type', t: 'Créer une partie : le format', h: "Choisissez une partie landaise (1 ligne, 2 lignes, carton plein) ou un carton plein direct. Les parties se nomment toutes seules : Partie 1, 2, 3…" },
-  { tab: 'lots', sel: '#lots-fields', t: 'Les lots et leurs donateurs', h: "20 caractères maximum par lot. Laissez le donateur vide si le lot vient de l'association. La touche Entrée passe à la ligne suivante." },
+  { tab: 'lots', sel: '#lots-fields', t: 'Les lots et leurs donateurs', h: "20 caractères par ligne, 2 lignes au maximum. Ajoutez si vous voulez une photo du lot : elle s'affiche sur l'écran de salle quand le lot est en jeu. Laissez le donateur vide si le lot vient de l'association. La touche Entrée passe à la ligne suivante." },
   { tab: 'lots', sel: '#btn-save-game', t: 'Ajouter la partie', h: "Enregistre la partie dans le déroulé de la soirée." },
   { tab: 'lots', sel: '#tour-pause-card', t: 'Ajouter un entracte', h: "Choisissez sa durée et le message qui s'affichera dans la salle, puis ajoutez-le au déroulé." },
   { tab: 'lots', sel: '#card-assoc', t: "L'association et son logo", h: "Le nom s'affiche en bas de l'écran de salle et sert de donateur par défaut. Ajoutez un logo JPEG : vous le cadrez dans un cercle." },
