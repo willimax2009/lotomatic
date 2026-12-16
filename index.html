@@ -166,40 +166,16 @@ html.salle .topbar,html.salle .main-container{display:none}
 .animate-pop .hk-drip circle{animation:hkDrip 1.1s ease-in .55s 2}
 .animate-pop .hk-drip circle:nth-child(2){animation-delay:.85s}
 .animate-pop .hk-drip circle:nth-child(3){animation-delay:1.1s}
-/* Pompiers : le numéro apparaît dans une flamme vive, puis un jet d'eau arrive d'en bas et l'éteint */
-.anim-card.fire svg{overflow:visible}
-.anim-card.fire.animate-pop{animation:firePop .45s ease-out forwards}
-@keyframes firePop{0%{transform:scale(.55);opacity:0}100%{transform:scale(1.3);opacity:1}}
-.fr-all,.fr-jet,.fr-steam ellipse,.fr-spark circle,.fr-drop circle{opacity:0}
-.fr-all,.fr-o,.fr-m,.fr-badge{transform-box:view-box;transform-origin:150px 228px}
-.fr-badge{transform-origin:150px 128px}
-.animate-pop .fr-all{animation:frOut .65s ease-in 1.45s both}
-@keyframes frOut{0%{opacity:1;transform:scale(1,1)}45%{opacity:.9;transform:scale(.75,.55)}100%{opacity:0;transform:scale(.3,0)}}
-.animate-pop .fr-o{animation:frFlick .17s ease-in-out infinite alternate}
-.animate-pop .fr-m{animation:frFlick2 .13s ease-in-out infinite alternate}
-@keyframes frFlick{0%{transform:scale(1,1) skewX(-2.5deg)}100%{transform:scale(1.04,.93) skewX(2.5deg)}}
-@keyframes frFlick2{0%{transform:scale(1.03,.95) skewX(2deg)}100%{transform:scale(.97,1.05) skewX(-2deg)}}
-.fr-spark circle{transform-box:fill-box;transform-origin:center}
-.animate-pop .fr-spark circle{animation:frSpark .9s ease-out 2 both}
-.animate-pop .fr-spark circle:nth-child(2){animation-delay:.25s}.animate-pop .fr-spark circle:nth-child(3){animation-delay:.5s}.animate-pop .fr-spark circle:nth-child(4){animation-delay:.12s}
-@keyframes frSpark{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--sx,6px),-70px)}}
-.fr-jet path:not(.fr-flow){stroke-dasharray:100;stroke-dashoffset:100}
-.animate-pop .fr-jet{animation:frJetO 1.25s linear .9s both}
-.animate-pop .fr-jet path:not(.fr-flow){animation:frJet .3s cubic-bezier(.2,.8,.3,1) .9s both}
-.animate-pop .fr-flow{animation:frFlow .18s linear infinite}
-@keyframes frFlow{to{stroke-dashoffset:26}}
-@keyframes frJet{to{stroke-dashoffset:0}}
-@keyframes frJetO{0%{opacity:0}1%,70%{opacity:1}100%{opacity:0}}
-.fr-drop circle{transform-box:fill-box;transform-origin:center}
-.animate-pop .fr-drop circle{animation:frDrop .6s ease-out 1.15s 2 both}
-.animate-pop .fr-drop circle:nth-child(2){--dx:-34px;--dy:-16px}.animate-pop .fr-drop circle:nth-child(3){--dx:30px;--dy:-24px}.animate-pop .fr-drop circle:nth-child(4){--dx:-18px;--dy:-38px}.animate-pop .fr-drop circle:nth-child(5){--dx:40px;--dy:4px}
-@keyframes frDrop{0%{opacity:0;transform:translate(0,0)}8%{opacity:1}100%{opacity:0;transform:translate(var(--dx,26px),var(--dy,-30px))}}
-.fr-steam ellipse{transform-box:fill-box;transform-origin:center}
-.animate-pop .fr-steam ellipse{animation:frSteam 1.5s ease-out 1.55s both}
-.animate-pop .fr-steam ellipse:nth-child(2){animation-delay:1.75s;--sx:-26px}.animate-pop .fr-steam ellipse:nth-child(3){animation-delay:1.95s;--sx:22px}
-@keyframes frSteam{0%{opacity:0;transform:translate(0,0) scale(.5)}25%{opacity:.75}100%{opacity:0;transform:translate(var(--sx,4px),-95px) scale(2.2)}}
-.animate-pop .fr-badge{animation:frBadge .55s ease-out 1.6s both}
-@keyframes frBadge{0%{opacity:0;transform:scale(.8)}100%{opacity:1;transform:scale(1)}}
+/* Pompiers : un camion arrive et s'arrête, le numéro tiré est affiché sur sa caisse (comme le numéro de département) */
+.anim-card.truck svg{overflow:visible}
+.anim-card.truck.animate-pop{animation:truckIn 1.35s cubic-bezier(.2,.75,.3,1) forwards}
+@keyframes truckIn{0%{transform:translateX(-170%) scale(1.3);opacity:0}8%{opacity:1}72%{transform:translateX(2%) scale(1.3)}84%{transform:translateX(0) rotate(-1.3deg) scale(1.3)}93%{transform:rotate(.5deg) scale(1.3)}100%{transform:scale(1.3);opacity:1}}
+.tr-wh{transform-box:fill-box;transform-origin:center}
+.animate-pop .tr-wh{animation:trSpin 1.05s cubic-bezier(.2,.75,.3,1)}
+@keyframes trSpin{from{transform:rotate(-1260deg)}to{transform:rotate(0)}}
+.tr-gy{animation:trGy .55s steps(1) infinite}
+.tr-gy.g2{animation-delay:-.275s}
+@keyframes trGy{50%{opacity:.18}}
 @keyframes hkDrip{0%{opacity:.9;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(34px) scale(.6)}}
 .anim-number-overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:Georgia,"Times New Roman",serif;font-size:4rem;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.45)}
 @supports (container-type:size){.anim-number-overlay{font-size:min(5.4rem,36cqh)}}
@@ -1524,21 +1500,27 @@ function themeSVG(t) {
     <ellipse cx="85" cy="140" rx="55" ry="80" fill="url(#pg)" stroke="#7c2d12" stroke-width="5"/><ellipse cx="215" cy="140" rx="55" ry="80" fill="url(#pg)" stroke="#7c2d12" stroke-width="5"/>
     <ellipse cx="150" cy="140" rx="68" ry="88" fill="url(#pg)" stroke="#7c2d12" stroke-width="5"/>
     <path d="M142 55 C140 30 150 20 165 15 L172 28 C160 32 158 42 160 55Z" fill="#166534" stroke="#14532d" stroke-width="3"/>`;
-  if (t === 'pompiers') return `<defs><radialGradient id="pb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff8277"/><stop offset=".5" stop-color="#d3202f"/><stop offset="1" stop-color="#6e0a14"/></radialGradient>
-    <linearGradient id="frO" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#b3121b"/><stop offset=".45" stop-color="#ef3a12"/><stop offset="1" stop-color="#ff8a1c"/></linearGradient>
-    <linearGradient id="frM" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff9a1a"/><stop offset=".6" stop-color="#ffc21f"/><stop offset="1" stop-color="#ffe066"/></linearGradient>
-    <linearGradient id="frJ" gradientUnits="userSpaceOnUse" x1="0" y1="400" x2="0" y2="190"><stop offset="0" stop-color="#1e88e5" stop-opacity="0"/><stop offset=".4" stop-color="#1e88e5"/><stop offset="1" stop-color="#9fe0ff"/></linearGradient><linearGradient id="frJw" gradientUnits="userSpaceOnUse" x1="0" y1="400" x2="0" y2="190"><stop offset="0" stop-color="#e8f8ff" stop-opacity="0"/><stop offset=".45" stop-color="#e8f8ff"/></linearGradient></defs>
-    <g class="fr-badge"><circle cx="150" cy="128" r="95" fill="url(#pb)" stroke="#ffcc33" stroke-width="8"/>
-    <path d="M150 30 C136 46 158 54 148 72 C165 63 170 45 150 30 Z" fill="#ffcc33"/>
-    <ellipse cx="112" cy="84" rx="26" ry="12" fill="#fff" opacity=".35" transform="rotate(-30 112 84)"/>
-    <circle cx="150" cy="140" r="52" fill="#fff4f2" opacity=".95"/></g>
-    <g class="fr-all"><path class="fr-o" d="M150 228C88 228 58 186 62 140C66 98 96 82 100 46C116 66 118 84 124 96C126 64 142 34 168 6C166 44 186 62 200 84C206 66 210 58 222 46C236 84 242 112 238 146C234 192 206 228 150 228Z" fill="url(#frO)"/>
-    <path class="fr-m" d="M150 222C104 222 84 190 88 152C92 120 112 108 116 84C126 98 130 110 134 120C138 96 150 72 168 50C168 82 182 98 192 116C198 104 202 98 208 92C218 118 218 138 214 160C208 196 186 222 150 222Z" fill="url(#frM)"/>
-    <ellipse cx="150" cy="150" rx="50" ry="56" fill="#fff6c8"/>
-    <g class="fr-spark" fill="#ffb02e"><circle cx="110" cy="70" r="3"/><circle cx="196" cy="62" r="2.6" style="--sx:-10px"/><circle cx="168" cy="24" r="2.2" style="--sx:12px"/><circle cx="128" cy="40" r="2" style="--sx:-6px"/></g></g>
-    <g class="fr-jet"><path d="M150 380V196" pathLength="100" fill="none" stroke="url(#frJ)" stroke-width="44" stroke-linecap="round" opacity=".35"/><path d="M150 380V196" pathLength="100" fill="none" stroke="url(#frJ)" stroke-width="30" stroke-linecap="round"/><path d="M150 380V196" pathLength="100" fill="none" stroke="url(#frJw)" stroke-width="10" stroke-linecap="round" opacity=".85"/><path class="fr-flow" d="M142 380V200M158 380V204" fill="none" stroke="url(#frJw)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="10 16" opacity=".9"/></g>
-    <g class="fr-drop" fill="#bfe9ff"><circle cx="150" cy="196" r="6"/><circle cx="146" cy="192" r="5"/><circle cx="156" cy="190" r="5.5"/><circle cx="148" cy="188" r="4.5"/><circle cx="160" cy="198" r="4.5"/><circle cx="140" cy="196" r="4" style="--dx:-56px;--dy:-30px"/><circle cx="162" cy="192" r="4" style="--dx:58px;--dy:-34px"/><circle cx="150" cy="186" r="3.5" style="--dx:-6px;--dy:-60px"/></g>
-    <g class="fr-steam" fill="#e9eef2"><ellipse cx="150" cy="176" rx="26" ry="15"/><ellipse cx="132" cy="168" rx="20" ry="12"/><ellipse cx="170" cy="170" rx="22" ry="13"/></g>`;
+  if (t === 'pompiers') return `<defs><linearGradient id="trR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef3340"/><stop offset=".55" stop-color="#d11f2b"/><stop offset="1" stop-color="#8f0f18"/></linearGradient>
+    <linearGradient id="trW" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d7eef8"/><stop offset="1" stop-color="#6c93a8"/></linearGradient></defs>
+    <ellipse cx="150" cy="220" rx="150" ry="7" fill="#000" opacity=".3"/>
+    <path d="M22 40H204M22 56H204" stroke="#cfd6db" stroke-width="3.2" stroke-linecap="round"/><path d="M30 44V52M44 44V52M58 44V52M72 44V52M86 44V52M100 44V52M114 44V52M128 44V52M142 44V52M156 44V52M170 44V52M184 44V52M198 44V52" stroke="#aab3b9" stroke-width="2"/>
+    <path d="M40 56V62M190 56V62" stroke="#6b7280" stroke-width="4"/>
+    <rect x="6" y="62" width="210" height="138" rx="6" fill="url(#trR)"/>
+    <rect x="6" y="62" width="210" height="9" rx="4" fill="#a3141d"/>
+    <rect x="14" y="80" width="74" height="96" rx="4" fill="#c21b26" stroke="#8a0e16" stroke-width="2"/><path d="M16 86H86M16 95H86M16 104H86M16 113H86M16 122H86M16 131H86M16 140H86M16 149H86M16 158H86M16 167H86" stroke="#a3141d" stroke-width="1.6"/>
+    <text x="150" y="83" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#fff" letter-spacing=".6">SAPEURS-POMPIERS</text>
+    <rect x="94" y="88" width="112" height="74" rx="7" fill="#fff" stroke="#ffcc33" stroke-width="3.5"/>
+    <path d="M216 200V90Q216 76 230 76H262Q273 76 279 88L294 124V200Z" fill="url(#trR)"/>
+    <path d="M224 86H261Q268 86 272 93L284 122H224Z" fill="url(#trW)" stroke="#2f3a44" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M226 128V190M252 128V190" stroke="#8f0f18" stroke-width="1.6"/><rect x="242" y="140" width="8" height="3" rx="1.5" fill="#f1f1f1"/>
+    <rect x="6" y="170" width="288" height="10" fill="#ffcc33"/><rect x="6" y="182" width="288" height="4" fill="#f4f4f4"/>
+    <rect x="286" y="150" width="9" height="13" rx="2" fill="#fff1b8"/><rect x="210" y="198" width="88" height="9" rx="2" fill="#2f3339"/>
+    <rect x="228" y="68" width="44" height="8" rx="3" fill="#2b2f36"/>
+    <circle class="tr-gy" cx="236" cy="66" r="16" fill="#3aa0ff" opacity=".35"/><circle class="tr-gy" cx="236" cy="66" r="7" fill="#5cb4ff"/>
+    <circle class="tr-gy g2" cx="264" cy="66" r="16" fill="#3aa0ff" opacity=".35"/><circle class="tr-gy g2" cx="264" cy="66" r="7" fill="#5cb4ff"/>
+    <circle class="tr-gy g2" cx="14" cy="58" r="5" fill="#5cb4ff"/>
+    <path d="M36 200a26 26 0 0 1 52 0M224 200a26 26 0 0 1 52 0" fill="#3b0a0f"/>
+    <g class="tr-wh"><circle cx="62" cy="198" r="22" fill="#1f2328"/><circle cx="62" cy="198" r="12" fill="#a7b0b6"/><path d="M50 198H74M62 186V210" stroke="#5b636b" stroke-width="3"/><circle cx="62" cy="198" r="4" fill="#3b3f45"/></g><g class="tr-wh"><circle cx="250" cy="198" r="22" fill="#1f2328"/><circle cx="250" cy="198" r="12" fill="#a7b0b6"/><path d="M238 198H262M250 186V210" stroke="#5b636b" stroke-width="3"/><circle cx="250" cy="198" r="4" fill="#3b3f45"/></g>`;
   if (t === 'pecheur') return `<defs><linearGradient id="hkL" gradientUnits="userSpaceOnUse" x1="0" y1="-110" x2="0" y2="-20"><stop offset="0" stop-color="#e8f1f4" stop-opacity="0"/><stop offset=".45" stop-color="#e8f1f4" stop-opacity=".9"/></linearGradient>
     <linearGradient id="hkM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f5f7"/><stop offset=".5" stop-color="#9aa6ad"/><stop offset="1" stop-color="#4b5563"/></linearGradient>
     <radialGradient id="hkD" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#2a8fbf"/><stop offset=".6" stop-color="#0f5578"/><stop offset="1" stop-color="#06283a"/></radialGradient></defs>
@@ -1788,7 +1770,7 @@ function renderProjection(d, st, ctx, force) {
   g('p-cons').textContent = st.cons ? "Lot de consolation en cas d'égalité : " + st.cons : '';
   setQr(d, isEnd ? '' : st.qr, ctx);             // plus de QR code à l'écran de fin
 
-  if (force || ctx.shownTheme !== st.theme) { g('p-anim-svg').innerHTML = themeSVG(st.theme); g('p-anim-card').classList.toggle('hook', st.theme === 'pecheur'); g('p-anim-card').classList.toggle('fire', st.theme === 'pompiers'); ctx.shownTheme = st.theme; }
+  if (force || ctx.shownTheme !== st.theme) { g('p-anim-svg').innerHTML = themeSVG(st.theme); g('p-anim-card').classList.toggle('hook', st.theme === 'pecheur'); g('p-anim-card').classList.toggle('truck', st.theme === 'pompiers'); ctx.shownTheme = st.theme; }
   g('p-num').style.color = th.nc || '#3b2405';
   if (force || ctx.shownNum !== (last || null)) {          // animation seulement si le numéro change
     g('p-num').textContent = last || '--';
