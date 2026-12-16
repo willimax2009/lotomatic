@@ -183,13 +183,15 @@ html.salle .topbar,html.salle .main-container{display:none}
 .animate-pop .fr-spark circle{animation:frSpark .9s ease-out 2 both}
 .animate-pop .fr-spark circle:nth-child(2){animation-delay:.25s}.animate-pop .fr-spark circle:nth-child(3){animation-delay:.5s}.animate-pop .fr-spark circle:nth-child(4){animation-delay:.12s}
 @keyframes frSpark{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--sx,6px),-70px)}}
-.fr-jet path{stroke-dasharray:100;stroke-dashoffset:100}
+.fr-jet path:not(.fr-flow){stroke-dasharray:100;stroke-dashoffset:100}
 .animate-pop .fr-jet{animation:frJetO 1.25s linear .9s both}
-.animate-pop .fr-jet path{animation:frJet .55s cubic-bezier(.3,.7,.4,1) .9s both}
+.animate-pop .fr-jet path:not(.fr-flow){animation:frJet .3s cubic-bezier(.2,.8,.3,1) .9s both}
+.animate-pop .fr-flow{animation:frFlow .18s linear infinite}
+@keyframes frFlow{to{stroke-dashoffset:26}}
 @keyframes frJet{to{stroke-dashoffset:0}}
-@keyframes frJetO{0%,70%{opacity:1}100%{opacity:0}}
+@keyframes frJetO{0%{opacity:0}1%,70%{opacity:1}100%{opacity:0}}
 .fr-drop circle{transform-box:fill-box;transform-origin:center}
-.animate-pop .fr-drop circle{animation:frDrop .7s ease-out 1.4s both}
+.animate-pop .fr-drop circle{animation:frDrop .6s ease-out 1.15s 2 both}
 .animate-pop .fr-drop circle:nth-child(2){--dx:-34px;--dy:-16px}.animate-pop .fr-drop circle:nth-child(3){--dx:30px;--dy:-24px}.animate-pop .fr-drop circle:nth-child(4){--dx:-18px;--dy:-38px}.animate-pop .fr-drop circle:nth-child(5){--dx:40px;--dy:4px}
 @keyframes frDrop{0%{opacity:0;transform:translate(0,0)}8%{opacity:1}100%{opacity:0;transform:translate(var(--dx,26px),var(--dy,-30px))}}
 .fr-steam ellipse{transform-box:fill-box;transform-origin:center}
@@ -1525,7 +1527,7 @@ function themeSVG(t) {
   if (t === 'pompiers') return `<defs><radialGradient id="pb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff8277"/><stop offset=".5" stop-color="#d3202f"/><stop offset="1" stop-color="#6e0a14"/></radialGradient>
     <linearGradient id="frO" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#b3121b"/><stop offset=".45" stop-color="#ef3a12"/><stop offset="1" stop-color="#ff8a1c"/></linearGradient>
     <linearGradient id="frM" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff9a1a"/><stop offset=".6" stop-color="#ffc21f"/><stop offset="1" stop-color="#ffe066"/></linearGradient>
-    <linearGradient id="frJ" gradientUnits="userSpaceOnUse" x1="0" y1="330" x2="0" y2="170"><stop offset="0" stop-color="#1e88e5"/><stop offset="1" stop-color="#9fe0ff"/></linearGradient></defs>
+    <linearGradient id="frJ" gradientUnits="userSpaceOnUse" x1="0" y1="400" x2="0" y2="190"><stop offset="0" stop-color="#1e88e5" stop-opacity="0"/><stop offset=".4" stop-color="#1e88e5"/><stop offset="1" stop-color="#9fe0ff"/></linearGradient><linearGradient id="frJw" gradientUnits="userSpaceOnUse" x1="0" y1="400" x2="0" y2="190"><stop offset="0" stop-color="#e8f8ff" stop-opacity="0"/><stop offset=".45" stop-color="#e8f8ff"/></linearGradient></defs>
     <g class="fr-badge"><circle cx="150" cy="128" r="95" fill="url(#pb)" stroke="#ffcc33" stroke-width="8"/>
     <path d="M150 30 C136 46 158 54 148 72 C165 63 170 45 150 30 Z" fill="#ffcc33"/>
     <ellipse cx="112" cy="84" rx="26" ry="12" fill="#fff" opacity=".35" transform="rotate(-30 112 84)"/>
@@ -1534,8 +1536,8 @@ function themeSVG(t) {
     <path class="fr-m" d="M150 222C104 222 84 190 88 152C92 120 112 108 116 84C126 98 130 110 134 120C138 96 150 72 168 50C168 82 182 98 192 116C198 104 202 98 208 92C218 118 218 138 214 160C208 196 186 222 150 222Z" fill="url(#frM)"/>
     <ellipse cx="150" cy="150" rx="50" ry="56" fill="#fff6c8"/>
     <g class="fr-spark" fill="#ffb02e"><circle cx="110" cy="70" r="3"/><circle cx="196" cy="62" r="2.6" style="--sx:-10px"/><circle cx="168" cy="24" r="2.2" style="--sx:12px"/><circle cx="128" cy="40" r="2" style="--sx:-6px"/></g></g>
-    <g class="fr-jet"><path d="M70 340Q96 250 150 196" pathLength="100" fill="none" stroke="url(#frJ)" stroke-width="20" stroke-linecap="round"/><path d="M70 340Q96 250 150 196" pathLength="100" fill="none" stroke="#e8f8ff" stroke-width="6" stroke-linecap="round" opacity=".8"/></g>
-    <g class="fr-drop" fill="#bfe9ff"><circle cx="150" cy="196" r="5"/><circle cx="146" cy="192" r="4"/><circle cx="156" cy="190" r="4.5"/><circle cx="148" cy="188" r="3.5"/><circle cx="160" cy="198" r="3.5"/></g>
+    <g class="fr-jet"><path d="M150 380V196" pathLength="100" fill="none" stroke="url(#frJ)" stroke-width="44" stroke-linecap="round" opacity=".35"/><path d="M150 380V196" pathLength="100" fill="none" stroke="url(#frJ)" stroke-width="30" stroke-linecap="round"/><path d="M150 380V196" pathLength="100" fill="none" stroke="url(#frJw)" stroke-width="10" stroke-linecap="round" opacity=".85"/><path class="fr-flow" d="M142 380V200M158 380V204" fill="none" stroke="url(#frJw)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="10 16" opacity=".9"/></g>
+    <g class="fr-drop" fill="#bfe9ff"><circle cx="150" cy="196" r="6"/><circle cx="146" cy="192" r="5"/><circle cx="156" cy="190" r="5.5"/><circle cx="148" cy="188" r="4.5"/><circle cx="160" cy="198" r="4.5"/><circle cx="140" cy="196" r="4" style="--dx:-56px;--dy:-30px"/><circle cx="162" cy="192" r="4" style="--dx:58px;--dy:-34px"/><circle cx="150" cy="186" r="3.5" style="--dx:-6px;--dy:-60px"/></g>
     <g class="fr-steam" fill="#e9eef2"><ellipse cx="150" cy="176" rx="26" ry="15"/><ellipse cx="132" cy="168" rx="20" ry="12"/><ellipse cx="170" cy="170" rx="22" ry="13"/></g>`;
   if (t === 'pecheur') return `<defs><linearGradient id="hkL" gradientUnits="userSpaceOnUse" x1="0" y1="-110" x2="0" y2="-20"><stop offset="0" stop-color="#e8f1f4" stop-opacity="0"/><stop offset=".45" stop-color="#e8f1f4" stop-opacity=".9"/></linearGradient>
     <linearGradient id="hkM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f5f7"/><stop offset=".5" stop-color="#9aa6ad"/><stop offset="1" stop-color="#4b5563"/></linearGradient>
