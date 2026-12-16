@@ -858,7 +858,7 @@ const MAX_LOT = 20, MAX_DONOR = 30;
 /* Met au bon format les parties (anciennes sauvegardes comprises). Chaque élément reçoit une clé « liveKey » pour le QR code. */
 function normalizeProgram(list) {
   return (Array.isArray(list) ? list : []).filter(Boolean).map(it => {
-    let lk = it.liveKey ? String(it.liveKey) : ''; if (!lk) { lk = rid(10); keysAdded = true; }
+    let lk = it.liveKey ? String(it.liveKey) : ''; if (!/^[A-Za-z0-9_-]{4,40}$/.test(lk)) { lk = rid(10); keysAdded = true; }   // clé sûre (sert d'adresse dans la base)
     const base = { id: it.id || newId(), liveKey: lk };
     if (it.isPause) return Object.assign({ isPause: true }, base, { durationMins: parseInt(it.durationMins, 10) || 15, message: String(it.message || '') });
     const type = it.type === 'Direct' ? 'Direct' : 'Landaise', lots = {}, src = it.lots || {};
@@ -1244,6 +1244,9 @@ async function photoFromDrop(src) {
 /* Une image lâchée à côté de la zone ne doit pas remplacer la régie */
 document.addEventListener('dragover', e => { const t = e.target; if (t && t.closest && t.closest('input, textarea')) return; e.preventDefault(); });
 document.addEventListener('drop', e => { const t = e.target; if (t && t.closest && t.closest('input, textarea')) return; e.preventDefault(); });
+/* N'accepte qu'une vraie image intégrée (data:image/…;base64) : rien d'autre ne peut être inséré dans la page */
+const safeImg = u => (typeof u === 'string' && u.length < 3000000 && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u)) ? u : '';
+const safeTheme = id => THEMES.some(t => t.id === id) ? id : 'classic';
 const programSize = () => JSON.stringify(programList).length + (logo || '').length;
 const normLot = s => String(s || '').replace(/\r/g, '').split('\n').slice(0, 2).map(x => x.trim().slice(0, MAX_LOT)).filter(Boolean).join('\n');
 function lotCount(el) {
@@ -1332,7 +1335,7 @@ const CROP_SIZE = 280, CROP_D = 240, CROP_PAD = 20;
 let crop = { img: null, z: 1, base: 1, x: 0, y: 0, drag: null, ready: false };
 function renderLogoPrev() {
   const p = $('logo-prev'); if (!p) return;
-  p.innerHTML = logo ? '<img alt="Logo" src="' + logo + '">' : 'Aucun logo';
+  p.innerHTML = safeImg(logo) ? '<img alt="Logo" src="' + safeImg(logo) + '">' : 'Aucun logo';
   $('logo-remove').style.display = logo ? '' : 'none';
 }
 function onLogoFile(inp) {
@@ -1693,13 +1696,13 @@ function renderProjection(d, st, ctx, force) {
   if (welcome) {
     g('p-wl-title').textContent = st.wm || ''; g('p-wl-assoc').textContent = st.assoc || '';
     const lg = g('p-wl-logo');
-    if (st.logo) { if (ctx.wlLogo !== st.logo) { lg.innerHTML = '<img alt="" src="' + st.logo + '">'; ctx.wlLogo = st.logo; } lg.style.display = 'block'; }
+    if (safeImg(st.logo)) { if (ctx.wlLogo !== st.logo) { lg.innerHTML = '<img alt="" src="' + safeImg(st.logo) + '">'; ctx.wlLogo = st.logo; } lg.style.display = 'block'; }
     else { lg.style.display = 'none'; lg.innerHTML = ''; ctx.wlLogo = ''; }
   }
   g('p-end').classList.toggle('active', isEnd); g('p-end').textContent = st.em || ''; g('p-body').classList.toggle('has-end', isEnd);
   g('p-foot-txt').textContent = st.assoc ? 'Organisé par : ' + st.assoc : '';
   const fl = g('p-foot-logo');
-  if (st.logo) { if (ctx.ftLogo !== st.logo) { fl.innerHTML = '<img alt="" src="' + st.logo + '">'; ctx.ftLogo = st.logo; } fl.style.display = 'inline-flex'; }
+  if (safeImg(st.logo)) { if (ctx.ftLogo !== st.logo) { fl.innerHTML = '<img alt="" src="' + safeImg(st.logo) + '">'; ctx.ftLogo = st.logo; } fl.style.display = 'inline-flex'; }
   else { fl.style.display = 'none'; fl.innerHTML = ''; ctx.ftLogo = ''; }
 
   const ps = g('p-pause-screen');
@@ -1719,7 +1722,7 @@ function renderProjection(d, st, ctx, force) {
   const ck = g('p-check'); if (ck) ck.classList.toggle('active', !!st.chk && !welcome && !isEnd && !st.paused);
   catchFish(g('p-fx'), !!st.chk && !welcome && !isEnd && !st.paused, ctx);
   const lp = g('p-lot-photo');
-  if (lp) { const im = isEnd ? '' : (st.img || ''); if (ctx.lotImg !== im) { lp.innerHTML = im ? '<img alt="" src="' + im + '">' : ''; ctx.lotImg = im; } lp.classList.toggle('on', !!im); }
+  if (lp) { const im = isEnd ? '' : safeImg(st.img); if (ctx.lotImg !== im) { lp.innerHTML = im ? '<img alt="" src="' + im + '">' : ''; ctx.lotImg = im; } lp.classList.toggle('on', !!im); }
   g('p-lot-sponsor').textContent = st.sponsor ? 'Donateur : ' + st.sponsor : '';
   g('p-cons').textContent = st.cons ? "Lot de consolation en cas d'égalité : " + st.cons : '';
   setQr(d, isEnd ? '' : st.qr, ctx);             // plus de QR code à l'écran de fin
@@ -1998,6 +2001,20 @@ async function startAnon() {
 }
 const progKey = () => (active.pid || 'demo') + liveUid().slice(0, 6);        // identifie le programme côté spectateurs
 const liveReady = () => DB_ON && !!liveUid() && (!!active.pid || visitor) && !IS_SALLE;
+/* Chrome n'accepte que 6 connexions permanentes vers un même serveur, tous onglets confondus.
+   Un seul onglet de régie garde les flux en direct ; les autres onglets se contentent d'enregistrer et de relire au besoin. */
+let streamLeader = !(navigator.locks && navigator.locks.request), claiming = false;
+function claimStreams() {
+  if (streamLeader || claiming || IS_SALLE) return; claiming = true;
+  navigator.locks.request('lotomatic-flux', () => new Promise(() => {   // verrou gardé tant que l'onglet reste ouvert
+    streamLeader = true; listenSync(true); startLivePolling(); renderLiveCard();
+  })).catch(() => { streamLeader = true; });
+}
+/* Envoi avec délai maximum : une requête ne reste jamais bloquée indéfiniment */
+function fetchT(url, opt, ms) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 10000);
+  return fetch(url, Object.assign({}, opt || {}, { signal: c.signal })).finally(() => clearTimeout(t));
+}
 
 function publishLive() {
   if (!liveReady()) return;
@@ -2014,9 +2031,9 @@ async function pushLiveNow() {
     const body = { owner: liveUid(), t: Date.now(), game: st.game, assoc: st.assoc, step: st.step, lot: st.lot, donor: st.sponsor, cons: st.cons,
                    drawn: st.drawn, paused: st.paused, pauseEnd: st.pauseEnd, pauseMsg: st.pauseMsg, theme: st.theme,
                    ph: st.phase, chk: st.chk, wm: st.wm, em: st.em, gt: st.gt, pk: progKey(), mv: mediaVersion, cur: room, stats: st.stats, ask: askEnabled };
-    const r = await fetch(DB + '/live/' + room + '.json?auth=' + enc(tok), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const r = await fetchT(DB + '/live/' + room + '.json?auth=' + enc(tok), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (r.ok && lastRoom && lastRoom !== room)         // les spectateurs de la partie précédente suivent automatiquement la nouvelle
-      fetch(DB + '/live/' + lastRoom + '.json?auth=' + enc(tok), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cur: room }) }).catch(() => {});
+      fetchT(DB + '/live/' + lastRoom + '.json?auth=' + enc(tok), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cur: room }) }).catch(() => {});
     if (r.ok) lastRoom = room;
     liveStatus = r.ok ? 'ok' : (r.status === 401 || r.status === 403) ? 'refusé, vérifiez les règles de la base temps réel' : r.status === 404 ? 'base introuvable, vérifiez databaseURL' : 'erreur ' + r.status;
   } catch (e) { liveStatus = 'hors connexion'; }
@@ -2026,7 +2043,7 @@ async function pushLiveNow() {
 async function liveBeat() {
   try {
     const tok = await liveToken();
-    const r = await fetch(DB + '/live/' + lastRoom + '.json?auth=' + enc(tok), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: Date.now() }) });
+    const r = await fetchT(DB + '/live/' + lastRoom + '.json?auth=' + enc(tok), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: Date.now() }) }, 8000);
     if (!r.ok) publishLive();
   } catch (e) { liveStatus = 'hors connexion'; }
 }
@@ -2106,7 +2123,7 @@ function onDocFile(inp) {
 
 /* ----- nombre de spectateurs et demandes (plus vite / moins vite) : écoute en temps réel, sans interrogation en boucle ----- */
 let liveES = { pres: null, msgs: null }, livePk = '', presData = {}, srvOffset = 0, presTick = null, liveRetry = null;
-function startLivePolling() { if (!liveReady()) return; if (livePk === progKey() && liveES.pres && liveES.msgs) return; openLiveStreams(); }
+function startLivePolling() { if (!liveReady()) return; if (!streamLeader) { claimStreams(); return; } if (livePk === progKey() && liveES.pres && liveES.msgs) return; openLiveStreams(); }
 function stopLivePolling() { closeLiveStreams(); msgSeen = new Set(); msgCount = { faster: 0, slower: 0, louder: 0, quieter: 0 }; renderLiveCard(); }
 function pollLive() { if (liveReady()) startLivePolling(); }              // conservée : appelée au changement de programme
 function closeLiveStreams() {
@@ -2142,7 +2159,7 @@ async function openLiveStreams() {
   const pk = progKey(); let tok; try { tok = await liveToken(); } catch (e) { return; }
   if (!liveReady() || pk !== progKey()) return;
   livePk = pk; const q = '?auth=' + enc(tok);
-  fetch(DB + '/presence/' + pk + '/_now.json' + q, { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }) }).catch(() => {});   // horloge du serveur, une seule fois
+  fetchT(DB + '/presence/' + pk + '/_now.json' + q, { method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }) }).catch(() => {});   // horloge du serveur, une seule fois
   liveES.pres = liveStream(DB + '/presence/' + pk + '.json' + q, (kind, path, data) => {
     if (kind === 'put') presData = setLivePath(presData, path, data);
     else Object.keys(data || {}).forEach(k => { presData = setLivePath(presData, path + '/' + k, data[k]); });
@@ -2178,6 +2195,7 @@ function renderLiveCard() {
   const c = msgCount, L = { faster: 'plus vite', slower: 'moins vite', louder: 'plus fort', quieter: 'moins fort' };
   const parts = Object.keys(L).filter(k => c[k]).map(k => c[k] + ' × ' + L[k]); $('live-msgs').textContent = parts.length ? parts.join(', ') : 'aucune';
   if (!liveReady()) $('live-count').textContent = '--';
+  else if (!streamLeader) { $('live-count').textContent = '--'; el.textContent = "LotoMatic est ouvert dans un autre onglet : le nombre de spectateurs et leurs demandes s'affichent là-bas. Fermez l'autre onglet pour les voir ici."; }
 }
 setInterval(() => { if (!IS_SALLE) renderLiveCard(); }, 2500);
 
@@ -2205,11 +2223,11 @@ function loadData() {
     const p = JSON.parse(s);
     if (Array.isArray(p.programList) && !isOldDefaultProgram(p.programList)) { programList = normalizeProgram(p.programList); consolation = String(p.consolation || legacyCons(p.programList)); }
     if (p.assocName && p.assocName !== OLD_ASSOC) assocName = String(p.assocName);
-    welcomeMsg = String(p.welcomeMsg || ''); endMsg = String(p.endMsg || ''); logo = String(p.logo || '');
+    welcomeMsg = String(p.welcomeMsg || ''); endMsg = String(p.endMsg || ''); logo = safeImg(p.logo);
     if (Array.isArray(p.drawnNumbers) && programList.length) drawnNumbers = p.drawnNumbers;
     currentProgIdx = Math.min(p.currentProgIdx || 0, Math.max(programList.length - 1, 0));
     currentStepKeyIdx = p.currentStepKeyIdx || 0;
-    if (p.currentTheme) currentTheme = p.currentTheme;
+    if (p.currentTheme) currentTheme = safeTheme(p.currentTheme);
     if (p.drawMode) drawMode = p.drawMode;
     phase = p.phase || ((drawnNumbers.length || currentProgIdx > 0 || currentStepKeyIdx > 0) ? 'play' : 'welcome');
     stats = p.stats && Array.isArray(p.stats.d) ? { d: pad90(p.stats.d), w: pad90(p.stats.w) } : { d: new Array(90).fill(0).map((_, i) => drawnNumbers.includes(i + 1) ? 1 : 0), w: new Array(90).fill(0) };
@@ -2490,6 +2508,7 @@ function pullSoon(n) {                                                   // atte
 }
 async function listenSync(reopened) {
   if (!DB_ON || !window.EventSource || !CLOUD_ON || visitor || !auth || !active.pid || offlineStart) { stopSync(); return; }
+  if (!streamLeader) { claimStreams(); return; }                     // un autre onglet écoute déjà : on relira au retour sur cet onglet
   if (syncES && syncPid === active.pid) return;
   stopSync(); const pid = active.pid; let tok; try { tok = await getToken(); } catch (e) { return; }
   if (pid !== active.pid || syncES) return;
@@ -2511,8 +2530,8 @@ function applyRemote(r, fresh) {
   programList = isOldDefaultProgram(d.programList) ? [] : normalizeProgram(d.programList);
   assocName = d.assocName && d.assocName !== OLD_ASSOC ? String(d.assocName) : '';
   consolation = String(d.consolation || legacyCons(d.programList));
-  welcomeMsg = String(d.welcomeMsg || ''); endMsg = String(d.endMsg || ''); logo = String(d.logo || '');
-  currentTheme = d.theme || currentTheme || 'classic'; inviteToken = r.invite || '';
+  welcomeMsg = String(d.welcomeMsg || ''); endMsg = String(d.endMsg || ''); logo = safeImg(d.logo);
+  currentTheme = safeTheme(d.theme || currentTheme); inviteToken = r.invite || '';
   const ni = programList.findIndex(p => p.id === curId);
   if (fresh) { currentProgIdx = 0; currentStepKeyIdx = 0; drawnNumbers = []; phase = 'welcome'; stats = { d: new Array(90).fill(0), w: new Array(90).fill(0) }; }
   else if (ni >= 0) currentProgIdx = ni; else { currentProgIdx = 0; currentStepKeyIdx = 0; }

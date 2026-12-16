@@ -248,7 +248,7 @@ let lastOk = performance.now(), lastT = null, lastTChange = 0;
 function setState(on, txt) { if (on) lastOk = performance.now(); $('dot').classList.toggle('on', on); $('state').textContent = txt || (on ? 'En direct' : 'Reconnexion…'); }
 function applyTheme(id) {
   if (id === themeId) return; themeId = id;
-  const t = THEMES[id] || THEMES.classic, st = document.documentElement.style;
+  const t = (Object.prototype.hasOwnProperty.call(THEMES, id) && THEMES[id]) || THEMES.classic, st = document.documentElement.style;
   st.setProperty('--pa', t[0]); st.setProperty('--fg', t[3] ? '#14201f' : '#eef3f2');
   document.body.classList.toggle('light', !!t[3]);
   st.setProperty('--bg', 'radial-gradient(ellipse at 30% 0%, ' + t[1] + ' 0%, ' + t[2] + ' 70%)'); st.background = t[2];
@@ -379,7 +379,7 @@ document.addEventListener('visibilitychange', () => {
 async function loadMedia() {
   if (!pk) return;
   try { const r = await fetch(DB + '/media/' + pk + '.json'); media = r.ok ? await r.json() : null; } catch (e) { return; }
-  const lg = media && media.logo; $('logo').style.display = lg ? 'block' : 'none'; $('logo').innerHTML = lg ? '<img alt="" src="' + lg + '">' : '';
+  const lg = safeImg(media && media.logo); $('logo').style.display = lg ? 'block' : 'none'; $('logo').innerHTML = lg ? '<img alt="" src="' + lg + '">' : '';
   $('wl').style.display = lg ? 'block' : 'none'; $('wl').innerHTML = lg ? '<img alt="" src="' + lg + '">' : '';
   const docs = media && media.docs ? toArr(media.docs) : [];
   $('docsSec').hidden = !docs.length; $('docs').innerHTML = '';
@@ -394,9 +394,9 @@ async function openDoc(dc, i) {
   $('toast').classList.remove('show');
   if (!d) { if (w) w.close(); return toast("Impossible d'ouvrir ce document."); }
   if (dc.k === 'pdf') {
-    try { const bin = atob(d.split(',')[1]), u = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j);
+    try { if (!/^data:application\/pdf;base64,[A-Za-z0-9+\/=]+$/.test(String(d))) throw new Error('format'); const bin = atob(d.split(',')[1]), u = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j);
       const url2 = URL.createObjectURL(new Blob([u], { type: 'application/pdf' })); if (w) w.location.href = url2; else location.href = url2; } catch (e) { toast("Impossible d'ouvrir ce document."); }
-  } else { $('lbImg').src = d; $('lb').classList.add('on'); }
+  } else { const im = safeImg(d); if (!im) return toast("Impossible d'ouvrir ce document."); $('lbImg').src = im; $('lb').classList.add('on'); }
 }
 
 /* ---------- demandes à la régie et présence ---------- */
@@ -423,6 +423,7 @@ for (let i = 1; i <= 5; i++) { const b = document.createElement('button'); b.typ
 function paintStars() { [...starsBox.children].forEach((b, i) => b.classList.toggle('on', i < stars)); }
 const ratedKey = () => 'lm_rated_' + (pk || 'x');
 function rateUI() { let done = false; try { done = !!localStorage.getItem(ratedKey()); } catch (e) {} $('rateForm').hidden = done; $('rateThanks').hidden = !done; }
+const safeImg = u => (typeof u === 'string' && u.length < 3000000 && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u)) ? u : '';
 async function loadAvg() {
   try {
     const r = await fetch(DB + '/ratings.json'), d = r.ok ? await r.json() : null;
@@ -441,15 +442,9 @@ async function sendRating() {
     toast('Merci pour votre avis !'); rateUI(); loadAvg();
   } catch (e) { toast("L'avis n'a pas pu être envoyé. Réessayez dans un instant."); }
 }
-function listenAvg() {                                                   // note moyenne en temps réel (plus d'interrogation toutes les 90 s)
-  if (!window.EventSource) { setTimeout(loadAvg, 800); setInterval(loadAvg, 90000); return; }
-  let rt = {}; const es = new EventSource(DB + '/ratings.json');
-  const show = () => { if (rt && rt.count > 0) { const t = '★ ' + (rt.sum / rt.count).toFixed(1).replace('.', ',') + ' / 5 · ' + rt.count + ' avis';
-    $('avgLine').textContent = 'Note moyenne du site : ' + t; $('rateAvg').textContent = 'Note moyenne du site : ' + t; } };
-  const upd = (path, data) => { const k = path.split('/').filter(Boolean)[0]; if (!k) rt = data || {}; else if (path.split('/').filter(Boolean).length === 1) rt[k] = data; };
-  es.addEventListener('put', e => { try { const m = JSON.parse(e.data); upd(m.path || '/', m.data); show(); } catch (_) {} });
-  es.addEventListener('patch', e => { try { const m = JSON.parse(e.data); Object.keys(m.data || {}).forEach(k => upd((m.path === '/' ? '' : m.path) + '/' + k, m.data[k])); show(); } catch (_) {} });
-  es.addEventListener('cancel', () => { es.close(); loadAvg(); });
+function listenAvg() {
+  loadAvg(); let n = 0;
+  setInterval(() => { n++; if ((cur && cur.ph === 'end') || n % 4 === 0) loadAvg(); }, 30000);
 }
 listenAvg();
 
