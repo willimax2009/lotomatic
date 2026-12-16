@@ -578,7 +578,6 @@ html.big-text{font-size:18px}
         <button class="btn small danger" onclick="salleClose()" title="Fermer l'écran de salle"><svg class="ic"><use href="#i-x"/></svg>Fermer</button>
       </div>
       <div class="pv-card" id="preview-card"><div class="pv-wrap" id="pv-wrap"><div class="pv-stage projection-view" id="p-body"></div></div><div class="pv-foot" id="pv-foot"></div></div>
-      <button class="btn amber" id="btn-toggle-pause" style="margin-top:10px" onclick="togglePause()"><svg class="ic"><use href="#i-cup"/></svg> Lancer l'entracte</button>
     </div>
   </div>
 </div></div>
@@ -1455,7 +1454,7 @@ function togglePause() {
 function startPause(mins, msg) {
   stopCheck(); isPaused = true; pauseEndedWaiting = false; pauseMessage = msg || '';
   pauseEnd = Date.now() + mins * 60000; pauseSecondsLeft = mins * 60;
-  $('btn-toggle-pause').innerHTML = ic('cup') + " Arrêter l'entracte";
+  if ($('btn-toggle-pause')) $('btn-toggle-pause').innerHTML = ic('cup') + " Arrêter l'entracte";
   clearInterval(pauseTimerInterval);
   pauseTimerInterval = setInterval(() => {
     pauseSecondsLeft = Math.max(0, Math.ceil((pauseEnd - Date.now()) / 1000));
@@ -1466,7 +1465,7 @@ function startPause(mins, msg) {
 }
 function stopPause(silent) {
   isPaused = false; pauseEndedWaiting = false; clearInterval(pauseTimerInterval);
-  $('btn-toggle-pause').innerHTML = ic('cup') + " Lancer l'entracte";
+  if ($('btn-toggle-pause')) $('btn-toggle-pause').innerHTML = ic('cup') + " Lancer l'entracte";
   if (!silent) syncProjection();
 }
 
