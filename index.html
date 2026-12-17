@@ -199,6 +199,15 @@ html.salle .topbar,html.salle .main-container{display:none}
 .lot-photo{display:none;margin:8px auto 6px}
 .lot-photo.on{display:block}
 .lot-photo img{display:block;margin:0 auto;max-width:100%;max-height:clamp(80px,17vh,210px);border-radius:14px;object-fit:contain;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.chk-box{display:none;margin-top:10px;padding:12px;border:1px solid var(--brass);border-radius:10px;background:color-mix(in srgb,var(--brass),transparent 90%)}
+.chk-box.on{display:block}
+.chk-res{margin-top:10px;padding:12px;border-radius:8px;font-size:1.25rem;font-weight:700;text-align:center;display:none}
+.chk-res.yes{display:block;background:#15803d;color:#fff}
+.chk-res.no{display:block;background:#b91c1c;color:#fff}
+.chk-res.yes,.chk-res.no{animation:ballPop .3s ease-out}
+.chk-hist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chk-hist span{min-width:34px;padding:3px 8px;border-radius:14px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:#fff}
+.chk-hist .y{background:#15803d}.chk-hist .n{background:#b91c1c}
 .btn.check-on{background:var(--brass);border-color:var(--brass);color:#1a1205;font-weight:700;animation:chkBtn 1.4s ease-in-out infinite}
 @keyframes chkBtn{50%{filter:brightness(1.18)}}
 .lot-photo-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
@@ -570,6 +579,15 @@ html.big-text{font-size:18px}
           </div><div class="hint">Deux chiffres : validé automatiquement. Un chiffre : appuyez sur Entrée.</div></div>
       </div>
       <button class="btn amber" id="btn-check" style="margin-top:10px;width:100%" onclick="toggleCheck()"></button>
+      <div class="chk-box" id="chk-box">
+        <div class="form-group" style="margin:0"><label for="chk-input">Numéro du carton à vérifier</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" inputmode="numeric" maxlength="2" id="chk-input" class="form-control" placeholder="Ex : 7 ou 42" autocomplete="off" oninput="handleCheckInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyNumber()}">
+            <button class="btn primary auto" onclick="verifyNumber()">Vérifier</button>
+          </div><div class="hint">Deux chiffres : vérifié automatiquement. Un chiffre : appuyez sur Entrée.</div></div>
+        <div class="chk-res" id="chk-res"></div>
+        <div class="chk-hist" id="chk-hist"></div>
+      </div>
       <div class="row">
         <button class="btn" id="tour-undo" onclick="undoLastDraw()"><svg class="ic"><use href="#i-undo"/></svg>Annuler</button>
         <button class="btn danger" id="tour-reset" onclick="resetGame()"><svg class="ic"><use href="#i-reset"/></svg>Tout effacer</button>
@@ -1070,7 +1088,7 @@ function handleManualKeydown(e) {
 }
 function drawManual() {
   const input = $('manual-num-input');
-  if (checking) { input.value = ''; return checkBlocked(); }
+  if (checking) { const v = input.value.trim(); input.value = ''; return v ? verifyNumber(v) : checkBlocked(); }
   if (isPaused) { input.value = ''; return alert("Arrêtez l'entracte avant de tirer !"); }
   const raw = input.value.trim(); if (!raw) return;
   const v = parseInt(raw, 10); input.value = '';
@@ -1102,6 +1120,29 @@ function renderCheckUI() {
   b.classList.toggle('check-on', checking); b.classList.toggle('amber', !checking);
   b.innerHTML = checking ? 'Vérification en cours · Reprendre le tirage' : ic('check') + ' Vérifier un gagnant';
   b.style.display = phase === 'end' ? 'none' : '';
+  const box = $('chk-box'); if (!box) return;
+  const show = checking && phase !== 'end', was = box.classList.contains('on');
+  box.classList.toggle('on', show);
+  if (show && !was) { $('chk-input').value = ''; $('chk-res').className = 'chk-res'; $('chk-res').textContent = ''; $('chk-hist').innerHTML = ''; setTimeout(() => $('chk-input').focus(), 50); }
+}
+/* Pendant la vérification : on tape un numéro du carton, la régie répond Oui (sorti) ou Non (pas sorti) */
+function handleCheckInput(input) {
+  input.value = input.value.replace(/\D/g, '').slice(0, 2);
+  if (input.value.length === 2) verifyNumber();
+}
+function verifyNumber(raw) {
+  const input = $('chk-input');
+  const n = parseInt(raw != null ? raw : input.value, 10);
+  input.value = '';
+  if (!(n >= 1 && n <= 90)) { toast('Tapez un numéro entre 1 et 90.'); input.focus(); return; }
+  const out = drawnNumbers.includes(n), res = $('chk-res');
+  res.className = 'chk-res'; void res.offsetWidth;
+  res.className = 'chk-res ' + (out ? 'yes' : 'no');
+  res.textContent = out ? 'OUI, le ' + n + ' est sorti' : "NON, le " + n + " n'est pas sorti";
+  const h = $('chk-hist'), sp = document.createElement('span');
+  sp.className = out ? 'y' : 'n'; sp.textContent = n; sp.title = out ? 'Sorti' : 'Pas sorti';
+  h.appendChild(sp);
+  input.focus();
 }
 function toggleCheck() {
   if (!checking) {
@@ -2932,7 +2973,7 @@ const TOUR_PAGES = { control: 'Onglet Tirage', lots: 'Onglet Mes parties', auth:
 const TUTO = [
   { tab: 'control', sel: null, t: 'Bienvenue sur LotoMatic', h: "Une visite rapide de l'essentiel, en 8 étapes. « Suivant » (ou la touche →) pour avancer, « Passer » pour fermer. Le bouton « ? » la relance à tout moment." },
   { tab: 'control', sel: ['#draw-mode-random-box .btn', '#draw-mode-manual-box'], t: 'Tirer un numéro', h: "En mode boulier, tapez le numéro : 2 chiffres sont validés tout seuls, 1 chiffre avec Entrée. En mode aléatoire, ce bouton (ou la barre Espace) tire pour vous. Une erreur ? Cliquez la case dans le tableau, ou « Annuler »." },
-  { tab: 'control', sel: '#btn-check', t: 'Vérifier un gagnant', h: "Quelqu'un annonce un gain : appuyez ici. Le tirage est bloqué et « Vérification en cours » s'affiche dans la salle. Appuyez de nouveau pour reprendre." },
+  { tab: 'control', sel: '#btn-check', t: 'Vérifier un gagnant', h: "Quelqu'un annonce un gain : appuyez ici. Le tirage est bloqué et « Vérification en cours » s'affiche dans la salle. Tapez les numéros du carton : la régie répond Oui (sorti) ou Non. Appuyez de nouveau pour reprendre." },
   { tab: 'control', sel: '#tour-step-nav', t: 'Passer au lot suivant', h: "« Suivante » enchaîne 1 ligne, 2 lignes, carton plein, puis la partie suivante ou l'entracte. « Précédente » revient en arrière." },
   { tab: 'control', sel: '#tour-open-salle', t: "L'écran de salle", h: "Ouvre la fenêtre à mettre sur le vidéoprojecteur (double-clic pour le plein écran). L'aperçu dans la régie montre la même chose, avec le QR code pour suivre sur téléphone." },
   { tab: 'lots', sel: '#lots-fields', t: 'Créer une partie', h: "Écrivez les lots, leurs donateurs et ajoutez une photo si vous voulez (bouton ou glisser une image). Puis « Ajouter la partie » : elle se numérote toute seule." },
