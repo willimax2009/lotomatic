@@ -199,8 +199,8 @@ html.salle .topbar,html.salle .main-container{display:none}
 .lot-photo{display:none;margin:8px auto 6px}
 .lot-photo.on{display:block}
 .lot-photo img{display:block;margin:0 auto;max-width:100%;max-height:clamp(80px,17vh,210px);border-radius:14px;object-fit:contain;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-.chk-box{display:none;margin-top:10px;padding:12px;border:1px solid var(--brass);border-radius:10px;background:color-mix(in srgb,var(--brass),transparent 90%)}
-.chk-box.on{display:block}
+.chk-mode{padding:12px;border:1px solid var(--brass);border-radius:10px;background:color-mix(in srgb,var(--brass),transparent 90%)}
+.chk-mode .form-group{margin:0}
 .chk-res{margin-top:10px;padding:12px;border-radius:8px;font-size:1.25rem;font-weight:700;text-align:center;display:none}
 .chk-res.yes{display:block;background:#15803d;color:#fff}
 .chk-res.no{display:block;background:#b91c1c;color:#fff}
@@ -572,22 +572,15 @@ html.big-text{font-size:18px}
       <div class="last-drawn-box"><div class="last-ball"><span class="last-drawn-val" id="last-drawn-num">--</span></div><div><div class="last-label">Dernier numéro tiré</div><div class="muted" style="font-size:.88rem">Cliquez un numéro du tableau pour le corriger.</div></div></div>
       <div id="draw-mode-random-box"><button class="btn primary big" onclick="drawRandom()"><svg class="ic"><use href="#i-dice"/></svg>Tirer un numéro</button><div class="hint">Raccourci : barre Espace</div></div>
       <div id="draw-mode-manual-box" style="display:none">
-        <div class="form-group"><label for="manual-num-input">Numéro tiré au boulier</label>
+        <div class="form-group"><label for="manual-num-input" id="manual-label">Numéro tiré au boulier</label>
           <div style="display:flex;gap:8px">
             <input type="text" inputmode="numeric" maxlength="2" id="manual-num-input" class="form-control" placeholder="Ex : 7 ou 42" autocomplete="off" oninput="handleManualInput(this)" onkeydown="handleManualKeydown(event)">
-            <button class="btn primary auto" onclick="drawManual()">OK</button>
+            <button class="btn primary auto" id="manual-ok" onclick="drawManual()">OK</button>
           </div><div class="hint">Deux chiffres : validé automatiquement. Un chiffre : appuyez sur Entrée.</div></div>
-      </div>
-      <button class="btn amber" id="btn-check" style="margin-top:10px;width:100%" onclick="toggleCheck()"></button>
-      <div class="chk-box" id="chk-box">
-        <div class="form-group" style="margin:0"><label for="chk-input">Numéro du carton à vérifier</label>
-          <div style="display:flex;gap:8px">
-            <input type="text" inputmode="numeric" maxlength="2" id="chk-input" class="form-control" placeholder="Ex : 7 ou 42" autocomplete="off" oninput="handleCheckInput(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyNumber()}">
-            <button class="btn primary auto" onclick="verifyNumber()">Vérifier</button>
-          </div><div class="hint">Deux chiffres : vérifié automatiquement. Un chiffre : appuyez sur Entrée.</div></div>
         <div class="chk-res" id="chk-res"></div>
         <div class="chk-hist" id="chk-hist"></div>
       </div>
+      <button class="btn amber" id="btn-check" style="margin-top:10px;width:100%" onclick="toggleCheck()"></button>
       <div class="row">
         <button class="btn" id="tour-undo" onclick="undoLastDraw()"><svg class="ic"><use href="#i-undo"/></svg>Annuler</button>
         <button class="btn danger" id="tour-reset" onclick="resetGame()"><svg class="ic"><use href="#i-reset"/></svg>Tout effacer</button>
@@ -1041,6 +1034,7 @@ function applyFields() {
   $('draw-mode-manual-box').style.display = drawMode === 'manual' ? 'block' : 'none';
   $('mode-btn').textContent = drawMode === 'random' ? 'Mode : tirage aléatoire (passer à la saisie des numéros)' : 'Mode : saisie des numéros du boulier (passer au tirage aléatoire)';
   renderLogoPrev(); if ($('ask-toggle')) $('ask-toggle').checked = askEnabled;
+  if (checking) renderCheckUI();
 }
 function toggleAsk() { askEnabled = $('ask-toggle').checked; saveData(); publishLive(); toast(askEnabled ? 'Les spectateurs peuvent envoyer des demandes.' : 'Les demandes des spectateurs sont désactivées.'); }
 function toggleDrawMode() { drawMode = drawMode === 'random' ? 'manual' : 'random'; applyFields(); saveData(); focusManual(); }
@@ -1120,18 +1114,20 @@ function renderCheckUI() {
   b.classList.toggle('check-on', checking); b.classList.toggle('amber', !checking);
   b.innerHTML = checking ? 'Vérification en cours · Reprendre le tirage' : ic('check') + ' Vérifier un gagnant';
   b.style.display = phase === 'end' ? 'none' : '';
-  const box = $('chk-box'); if (!box) return;
-  const show = checking && phase !== 'end', was = box.classList.contains('on');
-  box.classList.toggle('on', show);
-  if (show && !was) { $('chk-input').value = ''; $('chk-res').className = 'chk-res'; $('chk-res').textContent = ''; $('chk-hist').innerHTML = ''; setTimeout(() => $('chk-input').focus(), 50); }
+  // En vérification, la case de saisie des numéros sert à vérifier le carton (dans les deux modes de tirage)
+  const box = $('draw-mode-manual-box'); if (!box) return;
+  const show = checking && phase !== 'end', was = box.classList.contains('chk-mode');
+  box.classList.toggle('chk-mode', show);
+  $('draw-mode-random-box').style.display = !show && drawMode === 'random' ? 'block' : 'none';
+  box.style.display = show || drawMode === 'manual' ? 'block' : 'none';
+  $('manual-label').textContent = show ? 'Numéro du carton à vérifier' : 'Numéro tiré au boulier';
+  $('manual-ok').textContent = show ? 'Vérifier' : 'OK';
+  if (show !== was) { $('manual-num-input').value = ''; $('chk-res').className = 'chk-res'; $('chk-res').textContent = ''; $('chk-hist').innerHTML = ''; }
+  if (show && !was) setTimeout(() => $('manual-num-input').focus(), 50);
 }
 /* Pendant la vérification : on tape un numéro du carton, la régie répond Oui (sorti) ou Non (pas sorti) */
-function handleCheckInput(input) {
-  input.value = input.value.replace(/\D/g, '').slice(0, 2);
-  if (input.value.length === 2) verifyNumber();
-}
 function verifyNumber(raw) {
-  const input = $('chk-input');
+  const input = $('manual-num-input');
   const n = parseInt(raw != null ? raw : input.value, 10);
   input.value = '';
   if (!(n >= 1 && n <= 90)) { toast('Tapez un numéro entre 1 et 90.'); input.focus(); return; }
