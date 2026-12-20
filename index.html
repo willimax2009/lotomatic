@@ -754,7 +754,7 @@ html.big-text{font-size:18px}
     <button class="btn ghost" style="margin-top:8px" onclick="replayTour()">Revoir la visite guidée</button>
   </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.5.6</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.5.7</div>
 </div></div>
 </div>
 
@@ -3128,21 +3128,20 @@ window.addEventListener('resize', () => { if (tutoOpen) placeTour(); });
 .game-item.drag-placeholder{opacity:.3;outline:2px dashed var(--pine);outline-offset:-2px}
 body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!important}
 /* 7. Coche qui se dessine : indicateur d'enregistrement des parties, en haut */
-.save-check{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#dfe7e5;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
+.save-check{display:inline-flex;align-items:center;gap:0;height:30px;padding:0 4px;border-radius:999px;background:rgba(255,255,255,0);transition:background .35s ease,padding .45s cubic-bezier(.3,1.1,.5,1);color:#dfe7e5;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
 .save-check{margin-left:auto;margin-right:-18px}
-.save-check.saving{width:150px}
+.save-check.saving,.save-check.warn,.save-check.err{padding:0 12px 0 8px;background:rgba(255,255,255,.08)}
 .save-check+.tabs{margin-left:0}
-.save-check .sc-label{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
+.save-check .sc-label{display:block;max-width:0;margin-left:0;overflow:hidden;transition:max-width .5s cubic-bezier(.3,1.05,.5,1),margin-left .5s cubic-bezier(.3,1.05,.5,1);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
+.save-check .sc-slide{display:block;transform:translateX(110%);transition:transform .5s cubic-bezier(.3,1.05,.5,1)}
+.save-check.saving .sc-label{max-width:118px;margin-left:7px}.save-check.warn .sc-label,.save-check.err .sc-label{max-width:240px;margin-left:7px}
+.save-check.saving .sc-slide,.save-check.warn .sc-slide,.save-check.err .sc-slide{transform:none}
 .save-check .sc-track{display:inline-flex;white-space:nowrap}
 .save-check .sc-track span{padding-right:22px}
 .save-check.saving .sc-track{animation:scMarquee 2.6s linear infinite}
 @keyframes scMarquee{to{transform:translateX(-50%)}}
-.save-check.done{background:none;padding:0 4px}
-.save-check.done .sc-label{display:none}
-.save-check.done svg{width:22px;height:22px}
+.save-check svg{transition:width .3s ease,height .3s ease}.save-check.done svg{width:22px;height:22px}
 .save-check:not(.show){visibility:hidden}
-@media(max-width:900px){.save-check.saving{width:130px}}
-.save-check.show{animation:scIn .25s ease}
 .save-check.hiding{animation:scOut .25s ease forwards}
 @keyframes scIn{from{opacity:0;transform:translateY(-4px) scale(.96)}}
 @keyframes scOut{to{opacity:0;transform:translateY(-4px) scale(.96)}}
@@ -3156,12 +3155,11 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 .save-check.done .sc-disc{animation:scDisc .3s .2s cubic-bezier(.3,1.6,.5,1) forwards}
 .save-check.done .sc-tick{animation:scTick .35s .38s cubic-bezier(.6,0,.3,1) forwards}
 .save-check.warn{color:#f1d48a}.save-check.err{color:#f2a49c}
-.save-check.warn,.save-check.err{width:auto}
 .save-check.warn .sc-ring,.save-check.err .sc-ring{stroke-dasharray:57 57}
 @keyframes scSpin{to{transform:rotate(360deg)}}
 @keyframes scDisc{to{transform:scale(1)}}
 @keyframes scTick{to{stroke-dashoffset:0}}
-@media(max-width:600px){.save-check.saving{width:120px}.save-check{margin-right:0}}
+@media(max-width:600px){.save-check{margin-right:0}.save-check.saving .sc-label{max-width:96px}}
 @media(prefers-reduced-motion:reduce){.magnet,.magnet .mg-in{transform:none!important}}
 </style>
 <script>
@@ -3367,8 +3365,14 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
     let hideT = null, busy = false;
     const hide = () => { sc.classList.add('hiding'); hideT = setTimeout(() => sc.classList.remove('show', 'hiding'), 250); };
     const show = (cls, text, hideAfter) => {
-      clearTimeout(hideT); sc.className = 'save-check show ' + cls; sc.title = text; sc.setAttribute('aria-label', text);
-      label.innerHTML = cls === 'saving' ? '<span class="sc-track"><span>' + text + '</span><span aria-hidden="true">' + text + '</span></span>' : '<span>' + text + '</span>';
+      clearTimeout(hideT); sc.title = text; sc.setAttribute('aria-label', text);
+      if (cls !== 'done' && label.dataset.t !== cls + text) {     // nouveau texte : posé à droite (caché), puis il glisse vers la gauche
+        label.dataset.t = cls + text;
+        label.innerHTML = '<span class="sc-slide">' + (cls === 'saving' ? '<span class="sc-track"><span>' + text + '</span><span aria-hidden="true">' + text + '</span></span>' : '<span>' + text + '</span>') + '</span>';
+        sc.classList.remove('saving', 'warn', 'err'); label.offsetWidth;
+      }
+      if (cls === 'done') label.dataset.t = '';
+      sc.className = 'save-check show ' + cls;
       if (hideAfter) hideT = setTimeout(hide, hideAfter);
     };
     const origSetSync = setSync;
