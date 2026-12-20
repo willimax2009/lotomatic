@@ -754,7 +754,7 @@ html.big-text{font-size:18px}
     <button class="btn ghost" style="margin-top:8px" onclick="replayTour()">Revoir la visite guidée</button>
   </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.5.7</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.5.8</div>
 </div></div>
 </div>
 
@@ -2503,7 +2503,7 @@ function goOnline() {
   publishLive(); listenSync();
 }
 setInterval(() => { if (navigator.onLine !== false && auth && !visitor && (offlineStart || (cloudDirty && !savingNow) || sessDirty)) goOnline(); }, 20000);
-function updateUserBadge() { const l = syncLabel(); $('user-display').textContent = visitor ? 'Mode visiteur' : auth ? auth.email + (l ? ' (' + l + ')' : '') : 'Mode hors-ligne'; }
+function updateUserBadge() { $('user-display').textContent = visitor ? 'Mode visiteur' : auth ? auth.email : 'Mode hors-ligne'; }   // l'état d'enregistrement est montré par la coche, à côté des onglets
 function authMsg(t) { const e = $('auth-msg'); if (e) e.textContent = t; }
 function shareMsg(t) { const e = $('share-msg'); if (e) e.textContent = t; }
 function renderAuthUI() {
