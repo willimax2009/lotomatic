@@ -754,7 +754,7 @@ html.big-text{font-size:18px}
     <button class="btn ghost" style="margin-top:8px" onclick="replayTour()">Revoir la visite guidée</button>
   </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.5.5</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.5.6</div>
 </div></div>
 </div>
 
@@ -3129,7 +3129,9 @@ window.addEventListener('resize', () => { if (tutoOpen) placeTour(); });
 body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!important}
 /* 7. Coche qui se dessine : indicateur d'enregistrement des parties, en haut */
 .save-check{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#dfe7e5;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
-.save-check{width:150px;margin:0 auto;justify-content:center}
+.save-check{margin-left:auto;margin-right:-18px}
+.save-check.saving{width:150px}
+.save-check+.tabs{margin-left:0}
 .save-check .sc-label{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 10px),transparent)}
 .save-check .sc-track{display:inline-flex;white-space:nowrap}
 .save-check .sc-track span{padding-right:22px}
@@ -3139,7 +3141,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 .save-check.done .sc-label{display:none}
 .save-check.done svg{width:22px;height:22px}
 .save-check:not(.show){visibility:hidden}
-@media(max-width:900px){.save-check{width:130px}}
+@media(max-width:900px){.save-check.saving{width:130px}}
 .save-check.show{animation:scIn .25s ease}
 .save-check.hiding{animation:scOut .25s ease forwards}
 @keyframes scIn{from{opacity:0;transform:translateY(-4px) scale(.96)}}
@@ -3159,7 +3161,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
 @keyframes scSpin{to{transform:rotate(360deg)}}
 @keyframes scDisc{to{transform:scale(1)}}
 @keyframes scTick{to{stroke-dashoffset:0}}
-@media(max-width:600px){.save-check{width:120px}}
+@media(max-width:600px){.save-check.saving{width:120px}.save-check{margin-right:0}}
 @media(prefers-reduced-motion:reduce){.magnet,.magnet .mg-in{transform:none!important}}
 </style>
 <script>
@@ -3373,9 +3375,9 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
     window.setSync = function (st) {
       const r = origSetSync.apply(this, arguments), now = syncState;
       if (now === 'pending' || now === 'saving') { busy = true; show('saving', 'Enregistrement…'); }
-      else if (now === 'saved' && busy) {
+      else if (now === 'saved') {
         busy = false; sc.className = 'save-check show'; sc.offsetWidth;        // relance l'animation de la coche
-        show('done', 'Enregistré', 2200);
+        show('done', 'Enregistré');
       }
       else if (now === 'offline' && busy) { busy = false; show('warn', 'Enregistré sur cet appareil', 4000); }
       else if (now === 'error') { busy = false; show('err', "Erreur d'enregistrement"); }
