@@ -754,7 +754,7 @@ html.big-text{font-size:18px}
     <button class="btn ghost" style="margin-top:8px" onclick="replayTour()">Revoir la visite guidée</button>
   </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v52</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v53</div>
 </div></div>
 </div>
 
@@ -3078,14 +3078,20 @@ window.addEventListener('resize', () => { if (tutoOpen) placeTour(); });
 </script>
 <!-- ========== MICRO-ANIMATIONS (onglet glissant, maintenir pour confirmer, bouton magnétique, bouton-barre, interrupteurs) ========== -->
 <style id="ui-fx-css">
-/* 1. Onglet glissant : barre dorée sous les onglets, pastille sous Connexion / Créer un compte */
-.tabs{position:relative}
-.tab-btn.active{border-bottom-color:transparent}
-.tabs.fx-ready .tab-ind{position:absolute;bottom:0;left:0;height:3px;width:0;background:var(--brass);border-radius:3px 3px 0 0;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.4,.5,1),width .35s cubic-bezier(.3,1.4,.5,1)}
+/* 1. Onglet glissant (comme la vidéo) : barre en pilule sombre, pastille claire qui s'étire :
+   le bord avant part en premier, l'arrière rattrape. Le texte devient foncé pile sous la pastille. */
+.tabs.fx-pill{position:relative;align-self:center;gap:0;padding:4px;border-radius:999px;background:rgba(0,0,0,.38);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.tabs.fx-pill .tab-btn{flex:none;white-space:nowrap;min-height:38px;padding:0 16px;border:0;border-radius:999px;color:#fff}
+.tabs.fx-pill .tab-btn:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tabs.fx-pill .tab-btn.active{border:0}
+.tab-pill{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:#f2f0ed;box-shadow:0 2px 8px rgba(0,0,0,.35);overflow:hidden;pointer-events:none;z-index:2}
+.tab-pill .tab-ghost{position:absolute;top:-4px;left:0;display:flex;padding:4px;gap:0;width:max-content}
+.tab-pill .tab-ghost .tab-btn{color:#1d1b18!important;background:none!important}
+@media(max-width:600px){.tabs.fx-pill{width:auto;margin:6px auto}.tabs.fx-pill .tab-btn{padding:0 12px;min-height:34px}}
 .seg{position:relative}
 .seg button{position:relative;z-index:1}
 .seg.fx-ready button.on{background:none;box-shadow:none}
-.seg-ind{position:absolute;top:4px;bottom:4px;left:0;width:0;background:var(--card);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.14);pointer-events:none;transition:transform .35s cubic-bezier(.3,1.3,.5,1),width .35s cubic-bezier(.3,1.3,.5,1)}
+.seg-ind{position:absolute;top:4px;bottom:4px;left:0;width:0;background:var(--card);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.14);pointer-events:none}
 /* 2. Maintenir pour confirmer : le bouton se remplit tant qu'on appuie, se vide si on lâche trop tôt */
 .hold-btn{position:relative;overflow:hidden;isolation:isolate}
 .hold-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(220,80,70,.3);transform-origin:left;transform:scaleX(var(--hold,0));transition:transform .35s ease}
@@ -3124,19 +3130,54 @@ window.addEventListener('resize', () => { if (tutoOpen) placeTour(); });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* 1. Onglet glissant */
+  // Déplace une pastille : le bord qui avance part vite, l'autre rattrape (effet d'étirement).
+  function stretchTo(el, x, w, first) {
+    const L = x, R = x + w, oldL = el._l, oldR = el._r;
+    let leftT = 'none';
+    if (first || oldL === undefined || reduce) el.style.transition = 'none';
+    else {
+      const right = L > oldL, fast = '.22s cubic-bezier(.4,0,.2,1)', slow = '.42s cubic-bezier(.6,0,.2,1)';
+      leftT = 'left ' + (right ? slow : fast);
+      el.style.transition = leftT + ',right ' + (right ? fast : slow);
+    }
+    el._l = L; el._r = R;
+    const host = el.offsetParent || el.parentNode;
+    el.style.width = 'auto'; el.style.left = L + 'px'; el.style.right = (host.clientWidth - R) + 'px';
+    return leftT;
+  }
+  const nav = document.querySelector('nav.tabs');
+  if (nav) {
+    nav.classList.add('fx-pill');
+    const pill = document.createElement('span'); pill.className = 'tab-pill';
+    const ghost = document.createElement('div'); ghost.className = 'tab-ghost'; ghost.setAttribute('aria-hidden', 'true');
+    pill.appendChild(ghost); nav.appendChild(pill);
+    const build = () => { ghost.innerHTML = ''; nav.querySelectorAll(':scope > .tab-btn').forEach(b => { const c = b.cloneNode(true); c.removeAttribute('onclick'); c.removeAttribute('id'); c.tabIndex = -1; c.style.width = b.offsetWidth + 'px'; ghost.appendChild(c); }); };
+    let first = true;
+    const place = () => {
+      const b = nav.querySelector(':scope > .tab-btn.active');
+      if (!b || !b.offsetWidth) { pill.style.opacity = 0; first = true; return; }
+      pill.style.opacity = 1; build();
+      const tr = stretchTo(pill, b.offsetLeft, b.offsetWidth, first); first = false;
+      ghost.style.transition = tr;
+      ghost.style.left = (-b.offsetLeft) + 'px';
+    };
+    place();
+    new MutationObserver(place).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    if (window.ResizeObserver) new ResizeObserver(() => { first = true; place(); }).observe(nav);
+  }
   function slider(container, btnSel, isOn, cls) {
     if (!container) return;
     const ind = document.createElement('span'); ind.className = cls; container.appendChild(ind);
+    let first = true;
     const place = () => {
       const b = [...container.querySelectorAll(btnSel)].find(isOn);
-      if (!b || !b.offsetWidth) { ind.style.width = '0px'; return; }
-      ind.style.width = b.offsetWidth + 'px'; ind.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+      if (!b || !b.offsetWidth) { first = true; return; }
+      stretchTo(ind, b.offsetLeft, b.offsetWidth, first); first = false;
     };
     container.classList.add('fx-ready'); place();
-    new MutationObserver(place).observe(container, { attributes: true, subtree: true, attributeFilter: ['class'] });
-    if (window.ResizeObserver) new ResizeObserver(place).observe(container);
+    new MutationObserver(place).observe(container, { attributes: true, attributeFilter: ['class'], subtree: true });
+    if (window.ResizeObserver) new ResizeObserver(() => { first = true; place(); }).observe(container);
   }
-  slider(document.querySelector('nav.tabs'), '.tab-btn', b => b.classList.contains('active'), 'tab-ind');
   slider(document.querySelector('.seg'), 'button', b => b.classList.contains('on'), 'seg-ind');
 
   /* 2. Maintenir pour confirmer */
