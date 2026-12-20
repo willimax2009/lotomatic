@@ -754,7 +754,7 @@ html.big-text{font-size:18px}
     <button class="btn ghost" style="margin-top:8px" onclick="replayTour()">Revoir la visite guidée</button>
   </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.5.3</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.5.4</div>
 </div></div>
 </div>
 
@@ -3127,6 +3127,31 @@ window.addEventListener('resize', () => { if (tutoOpen) placeTour(); });
 .drag-ghost{position:fixed!important;left:0;top:0;margin:0!important;z-index:1000;pointer-events:none;cursor:grabbing;box-shadow:0 18px 40px rgba(0,0,0,.35)!important;will-change:transform}
 .game-item.drag-placeholder{opacity:.3;outline:2px dashed var(--pine);outline-offset:-2px}
 body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!important}
+/* 7. Coche qui se dessine : indicateur d'enregistrement des parties, en haut */
+.save-check{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#dfe7e5;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
+.save-check{width:178px}
+.save-check:not(.show){visibility:hidden}
+@media(max-width:900px){.save-check{width:auto}.save-check:not(.show){display:none}}
+.save-check.show{animation:scIn .25s ease}
+.save-check.hiding{animation:scOut .25s ease forwards}
+@keyframes scIn{from{opacity:0;transform:translateY(-4px) scale(.96)}}
+@keyframes scOut{to{opacity:0;transform:translateY(-4px) scale(.96)}}
+.save-check svg{width:18px;height:18px;flex:none;overflow:visible}
+.save-check .sc-ring{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-dasharray:44 57;stroke-dashoffset:0;transform-origin:9px 9px;opacity:.9}
+.save-check .sc-tick{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14;stroke-dashoffset:14}
+.save-check .sc-disc{fill:var(--pine-l);transform-origin:9px 9px;transform:scale(0)}
+.save-check.saving .sc-ring{animation:scSpin .8s linear infinite;stroke-dasharray:30 57}
+.save-check.done{color:#bfe9df}
+.save-check.done .sc-ring{stroke-dasharray:57 57;transition:stroke-dasharray .25s ease}
+.save-check.done .sc-disc{animation:scDisc .3s .2s cubic-bezier(.3,1.6,.5,1) forwards}
+.save-check.done .sc-tick{animation:scTick .35s .38s cubic-bezier(.6,0,.3,1) forwards}
+.save-check.warn{color:#f1d48a}.save-check.err{color:#f2a49c}
+.save-check.warn,.save-check.err{width:auto}
+.save-check.warn .sc-ring,.save-check.err .sc-ring{stroke-dasharray:57 57}
+@keyframes scSpin{to{transform:rotate(360deg)}}
+@keyframes scDisc{to{transform:scale(1)}}
+@keyframes scTick{to{stroke-dashoffset:0}}
+@media(max-width:600px){.save-check .sc-label{display:none}.save-check{padding:0 6px}}
 @media(prefers-reduced-motion:reduce){.magnet,.magnet .mg-in{transform:none!important}}
 </style>
 <script>
@@ -3320,6 +3345,33 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
       const up = ev => end(ev, false), cc = ev => end(ev, true), esc = ev => { if (ev.key === 'Escape') end(null, true); };
       addEventListener('pointermove', move, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', cc); addEventListener('keydown', esc);
     });
+  }
+  /* 7. Coche qui se dessine pendant / après l'enregistrement des parties */
+  const helpBtn = document.getElementById('btn-help');
+  if (helpBtn && typeof setSync === 'function') {
+    const sc = document.createElement('span'); sc.className = 'save-check'; sc.setAttribute('role', 'status'); sc.setAttribute('aria-live', 'polite');
+    sc.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle class="sc-disc" cx="9" cy="9" r="9"/><circle class="sc-ring" cx="9" cy="9" r="8"/><path class="sc-tick" d="M5 9.4l2.6 2.6L13 6.4"/></svg><span class="sc-label"></span>';
+    helpBtn.parentNode.insertBefore(sc, helpBtn);
+    const label = sc.querySelector('.sc-label');
+    let hideT = null, busy = false;
+    const hide = () => { sc.classList.add('hiding'); hideT = setTimeout(() => sc.classList.remove('show', 'hiding'), 250); };
+    const show = (cls, text, hideAfter) => {
+      clearTimeout(hideT); sc.className = 'save-check show ' + cls; label.textContent = text; sc.title = text;
+      if (hideAfter) hideT = setTimeout(hide, hideAfter);
+    };
+    const origSetSync = setSync;
+    window.setSync = function (st) {
+      const r = origSetSync.apply(this, arguments), now = syncState;
+      if (now === 'pending' || now === 'saving') { busy = true; show('saving', 'Enregistrement…'); }
+      else if (now === 'saved' && busy) {
+        busy = false; sc.className = 'save-check show'; sc.offsetWidth;        // relance l'animation de la coche
+        show('done', 'Enregistré', 2600);
+      }
+      else if (now === 'offline' && busy) { busy = false; show('warn', 'Enregistré sur cet appareil', 4000); }
+      else if (now === 'error') { busy = false; show('err', "Erreur d'enregistrement"); }
+      else if (now === 'idle') { busy = false; clearTimeout(hideT); sc.classList.remove('show', 'hiding'); }
+      return r;
+    };
   }
 })();
 </script>
