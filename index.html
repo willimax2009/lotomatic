@@ -3075,5 +3075,150 @@ document.addEventListener('keydown', e => {
 window.addEventListener('resize', () => { if (tutoOpen) placeTour(); });
 
 </script>
+<!-- ========== MICRO-ANIMATIONS (onglet glissant, maintenir pour confirmer, bouton magnétique, bouton-barre, interrupteurs) ========== -->
+<style id="ui-fx-css">
+/* 1. Onglet glissant : barre dorée sous les onglets, pastille sous Connexion / Créer un compte */
+.tabs{position:relative}
+.tab-btn.active{border-bottom-color:transparent}
+.tabs.fx-ready .tab-ind{position:absolute;bottom:0;left:0;height:3px;width:0;background:var(--brass);border-radius:3px 3px 0 0;pointer-events:none;transition:transform .35s cubic-bezier(.3,1.4,.5,1),width .35s cubic-bezier(.3,1.4,.5,1)}
+.seg{position:relative}
+.seg button{position:relative;z-index:1}
+.seg.fx-ready button.on{background:none;box-shadow:none}
+.seg-ind{position:absolute;top:4px;bottom:4px;left:0;width:0;background:var(--card);border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.14);pointer-events:none;transition:transform .35s cubic-bezier(.3,1.3,.5,1),width .35s cubic-bezier(.3,1.3,.5,1)}
+/* 2. Maintenir pour confirmer : le bouton se remplit tant qu'on appuie, se vide si on lâche trop tôt */
+.hold-btn{position:relative;overflow:hidden;isolation:isolate}
+.hold-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(220,80,70,.3);transform-origin:left;transform:scaleX(var(--hold,0));transition:transform .35s ease}
+.hold-btn.danger::before{background:rgba(220,80,70,.38)}
+.hold-btn.holding::before{transition:transform var(--hold-ms,1000ms) linear}
+.hold-btn.holding{transform:scale(.98)}
+.hold-btn.hold-done{animation:fxPop .35s ease}
+@keyframes fxPop{40%{transform:scale(1.04)}}
+/* 3. Bouton magnétique : il se penche vers la souris, le texte aussi */
+.magnet{transform:translate(var(--mx,0px),var(--my,0px));transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .15s ease}
+.magnet .mg-in{display:inline-flex;align-items:center;gap:8px;transform:translate(calc(var(--mx,0px)*.5),calc(var(--my,0px)*.5));transition:transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+/* 4. Bouton qui devient une barre : Ajouter, puis barre de chargement, puis Ajouté */
+.bar-btn{position:relative;overflow:hidden}
+.bar-btn::after{content:attr(data-done);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--pine-l);opacity:0;transition:opacity .2s}
+.bar-btn.barring{animation:fxToBar .9s cubic-bezier(.6,0,.3,1) forwards}
+.bar-btn.barring{color:transparent!important}.bar-btn.barring>*{opacity:0}
+.bar-btn.bar-done::after{opacity:1}
+.bar-btn.bar-done{animation:fxFromBar .45s cubic-bezier(.3,1.4,.5,1) forwards}
+.bar-btn::before{content:"";position:absolute;inset:0;background:var(--brass);transform:scaleX(0);transform-origin:left;pointer-events:none}
+.bar-btn.barring::before{animation:fxFill .55s .35s ease-in-out forwards}
+@keyframes fxToBar{0%{clip-path:inset(0 0 0 0 round 6px)}35%,100%{clip-path:inset(18px 0 18px 0 round 4px);background:rgba(255,255,255,.18);border-color:transparent}}
+@keyframes fxFill{to{transform:scaleX(1)}}
+@keyframes fxFromBar{0%{clip-path:inset(18px 0 18px 0 round 4px)}100%{clip-path:inset(0 0 0 0 round 6px)}}
+/* 5. Interrupteur écrasé : les cases à cocher deviennent des interrupteurs dont le rond s'étire quand on appuie */
+.check input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;width:38px;height:22px;margin-top:1px;border-radius:11px;background:var(--field);cursor:pointer;transition:background .25s ease}
+.check input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .3s cubic-bezier(.3,1.5,.5,1),width .2s ease}
+.check input[type=checkbox]:checked{background:var(--pine)}
+.check input[type=checkbox]:checked::before{left:19px}
+.check input[type=checkbox]:active::before{width:22px}
+.check input[type=checkbox]:checked:active::before{left:13px}
+.check input[type=checkbox]:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.magnet,.magnet .mg-in{transform:none!important}}
+</style>
+<script>
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 1. Onglet glissant */
+  function slider(container, btnSel, isOn, cls) {
+    if (!container) return;
+    const ind = document.createElement('span'); ind.className = cls; container.appendChild(ind);
+    const place = () => {
+      const b = [...container.querySelectorAll(btnSel)].find(isOn);
+      if (!b || !b.offsetWidth) { ind.style.width = '0px'; return; }
+      ind.style.width = b.offsetWidth + 'px'; ind.style.transform = 'translateX(' + b.offsetLeft + 'px)';
+    };
+    container.classList.add('fx-ready'); place();
+    new MutationObserver(place).observe(container, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    if (window.ResizeObserver) new ResizeObserver(place).observe(container);
+  }
+  slider(document.querySelector('nav.tabs'), '.tab-btn', b => b.classList.contains('active'), 'tab-ind');
+  slider(document.querySelector('.seg'), 'button', b => b.classList.contains('on'), 'seg-ind');
+
+  /* 2. Maintenir pour confirmer */
+  let bypass = false;
+  function hold(btn, ms, needed, run) {
+    if (!btn) return;
+    btn.classList.add('hold-btn'); btn.style.setProperty('--hold-ms', ms + 'ms');
+    btn.title = 'Maintenez le bouton appuyé pour confirmer';
+    let t = null;
+    const start = e => {
+      if (!needed() || t) return;
+      if (e.type === 'keydown' && (e.repeat || (e.key !== 'Enter' && e.key !== ' '))) return;
+      if (e.type === 'keydown') e.preventDefault();
+      btn.classList.add('holding'); btn.style.setProperty('--hold', 1);
+      t = setTimeout(() => {
+        t = null; btn.classList.remove('holding'); btn.classList.add('hold-done'); btn.style.setProperty('--hold', 0);
+        setTimeout(() => btn.classList.remove('hold-done'), 400);
+        bypass = true; try { run(); } finally { bypass = false; }
+      }, ms);
+    };
+    const stop = () => {
+      if (!t) return; clearTimeout(t); t = null;
+      btn.classList.remove('holding'); btn.style.setProperty('--hold', 0);
+      if (typeof toast === 'function') toast('Maintenez le bouton appuyé pour confirmer.');
+    };
+    btn.addEventListener('pointerdown', start); btn.addEventListener('keydown', start);
+    ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach(ev => btn.addEventListener(ev, stop));
+    btn.addEventListener('contextmenu', e => e.preventDefault());
+    // le clic normal ne déclenche plus l'action quand la confirmation par appui long est demandée
+    document.addEventListener('click', e => { if (needed() && btn.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
+  }
+  const resetBtn = document.getElementById('tour-reset');
+  hold(resetBtn, 900, () => typeof prefs === 'object' && prefs.confirmClear, () => {
+    const c = prefs.confirmClear; prefs.confirmClear = false; try { resetGame(); } finally { prefs.confirmClear = c; }
+  });
+  const eveningBtn = [...document.querySelectorAll('button')].find(b => /newEvening\(\)/.test(b.getAttribute('onclick') || ''));
+  hold(eveningBtn, 1200, () => true, () => {
+    const c = window.confirm; window.confirm = () => true; try { newEvening(); } finally { window.confirm = c; }
+  });
+  if (typeof TUTO !== 'undefined' && Array.isArray(TUTO)) {
+    const s = TUTO.find(x => x.sel === '#tour-reset');
+    if (s) s.h = "Remet le tirage à zéro pour une nouvelle partie. Maintenez le bouton appuyé pour confirmer (réglable dans Compte, Paramètres).";
+  }
+
+  /* 3. Bouton magnétique (souris uniquement) */
+  const big = document.querySelector('#draw-mode-random-box .btn.big');
+  if (big && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    big.innerHTML = '<span class="mg-in">' + big.innerHTML + '</span>'; big.classList.add('magnet');
+    let raf = 0;
+    document.addEventListener('pointermove', e => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = big.getBoundingClientRect(); if (!r.width) return;
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = e.clientX - cx, dy = e.clientY - cy;
+        const near = Math.abs(dx) < r.width / 2 + 50 && Math.abs(dy) < r.height / 2 + 50;
+        big.style.setProperty('--mx', near ? Math.max(-10, Math.min(10, dx * .08)) + 'px' : '0px');
+        big.style.setProperty('--my', near ? Math.max(-6, Math.min(6, dy * .2)) + 'px' : '0px');
+      });
+    }, { passive: true });
+  }
+
+  /* 4. Bouton qui devient une barre */
+  const saveBtn = document.getElementById('btn-save-game');
+  if (saveBtn && typeof saveGame === 'function' && !reduce) {
+    saveBtn.classList.add('bar-btn');
+    const orig = saveGame;
+    window.saveGame = function () {
+      const before = JSON.stringify(programList), wasEdit = !!editingId;
+      const res = orig.apply(this, arguments);
+      if (JSON.stringify(programList) !== before) {
+        saveBtn.dataset.done = wasEdit ? '✓ Partie modifiée' : '✓ Partie ajoutée';
+        saveBtn.classList.remove('bar-done'); saveBtn.classList.add('barring');
+        clearTimeout(saveBtn._fx);
+        saveBtn._fx = setTimeout(() => {
+          saveBtn.classList.remove('barring'); saveBtn.classList.add('bar-done');
+          saveBtn._fx = setTimeout(() => saveBtn.classList.remove('bar-done'), 1300);
+        }, 900);
+      }
+      return res;
+    };
+  }
+})();
+</script>
 </body>
 </html>
