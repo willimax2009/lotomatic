@@ -205,18 +205,20 @@ html.salle .topbar,html.salle .main-container{display:none}
 .proj-foot{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;color:rgba(238,243,242,.6);font-size:.95rem;min-height:1.4em}
 .pause-screen{display:none;position:absolute;inset:0;background:inherit;z-index:99;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
 .pause-screen.active{display:flex}
-/* DÉCORS EN 3D : entracte (discret, aux couleurs du style) et page de connexion */
+/* DÉCORS : entracte (discret, aux couleurs du style), page de connexion et onglet Compte */
 .c3d{position:absolute;inset:0;width:100%;height:100%;display:block;animation:c3dIn 1.2s ease-out}
 @keyframes c3dIn{from{opacity:0}}
 .pause-screen>:not(.pause-3d){position:relative;z-index:1}
 .pause-3d{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;-webkit-mask-image:linear-gradient(transparent 25%,#000 70%);mask-image:linear-gradient(transparent 25%,#000 70%)}
 #login3d{display:none}
+#login3d>img,#login3d>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+html.locked #login3d>img,html.locked #login3d>video,html.login-fly #login3d>video{object-position:80% 50%}
 @media(min-width:901px){
 html.login-3d #login3d{display:block;position:fixed;inset:60px 0 0;z-index:0}
 html.login-3d .topbar,html.login-3d .main-container{position:relative;z-index:1}
 html.locked.login-3d .narrow{margin-left:clamp(0px,3vw,60px)}
 html.login-3d #tab-auth .card{box-shadow:0 20px 60px rgba(0,0,0,.4)}
-html:not(.locked).login-3d .c3d{animation-duration:.4s}
+html.login-3d #login3d{animation:c3dIn .4s ease-out}
 html.login-fly #login3d{z-index:50;pointer-events:none;animation:flyOut 1.45s linear forwards}
 .login-ghost{position:absolute;margin:0!important;animation:ghostOut .45s ease-in forwards}
 @keyframes flyOut{0%,60%{opacity:1}100%{opacity:0}}
@@ -488,6 +490,7 @@ html.big-text{font-size:18px}
 .wl-assoc{font-size:clamp(1.1rem,3.2vh,2rem);opacity:.8}
 .welcome-screen>:not(.wl-3d){position:relative;z-index:1}
 .wl-3d{position:absolute;inset:0;z-index:0;pointer-events:none}
+.wl-3d img{display:block;width:100%;height:100%;object-fit:cover}
 .welcome-screen.has-3d{align-items:flex-start;text-align:left;padding:0 52% 0 5.5%}
 .has-3d .wl-title{font-size:clamp(2rem,6.6vh,4.8rem);text-wrap:balance;overflow-wrap:anywhere}
 .has-3d .pause-qr{justify-content:flex-start;text-align:left}
@@ -585,13 +588,6 @@ html.big-text{font-size:18px}
     <label class="check"><input type="checkbox" id="pref-big" onchange="savePrefs()"> Texte plus grand dans la régie</label>
     <label class="check"><input type="checkbox" id="pref-beep" onchange="savePrefs()"> Petit bip à chaque numéro tiré (régie seulement)</label>
     <label class="check"><input type="checkbox" id="pref-speak" onchange="savePrefs()"> Annoncer le numéro à voix haute (régie seulement)</label>
-    <div id="profile-box">
-    <div class="card-title" style="margin-top:18px">Mon profil</div>
-    <div class="row2"><div class="form-group"><label for="pf-nom">Nom</label><input type="text" id="pf-nom" class="form-control"></div>
-    <div class="form-group"><label for="pf-prenom">Prénom</label><input type="text" id="pf-prenom" class="form-control"></div></div>
-    <div class="form-group"><label for="pf-phone">Téléphone (facultatif)</label><input type="tel" id="pf-phone" class="form-control"></div>
-    <button class="btn" onclick="saveProfile()">Enregistrer mon profil</button>
-    </div>
     <button class="btn ghost" style="margin-top:8px" onclick="toggleSettings(false);replayTour()">Revoir la visite guidée</button>
   </div>
 <div class="subbar" id="share-bar" style="display:none"><span class="muted" id="share-prog-name"></span><button class="btn small primary" id="tour-share-btn" onclick="openShare()"><svg class="ic"><use href="#i-share"/></svg>Partager</button></div>
@@ -794,8 +790,15 @@ html.big-text{font-size:18px}
     <button class="btn" id="tour-sync" onclick="syncNow()">Synchroniser maintenant</button>
     <button class="btn ghost danger" id="tour-logout" style="margin-top:8px" onclick="logoutUser()">Se déconnecter</button>
   </div>
+  <div class="card" id="profile-box" style="display:none">
+    <div class="card-title">Mon profil</div>
+    <div class="row2"><div class="form-group"><label for="pf-nom">Nom</label><input type="text" id="pf-nom" class="form-control"></div>
+    <div class="form-group"><label for="pf-prenom">Prénom</label><input type="text" id="pf-prenom" class="form-control"></div></div>
+    <div class="form-group"><label for="pf-phone">Téléphone (facultatif)</label><input type="tel" id="pf-phone" class="form-control"></div>
+    <button class="btn" onclick="saveProfile()">Enregistrer mon profil</button>
+  </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.2</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.3</div>
 </div></div>
 </div>
 
@@ -1634,18 +1637,41 @@ let projLegacy = false;
 
 /* ===== DÉCORS EN 3D (decor3d.js, chargé seulement quand il sert ; sans lui, les fonds habituels restent) ===== */
 let decorMod = null, loginDecorOn = '';
-const decor3d = () => decorMod || (decorMod = import('./decor3d.js?v=1.6.1').catch(() => null));
+const decor3d = () => decorMod || (decorMod = import('./decor3d.js?v=1.6.3').catch(() => null));
 /* Écran de salle : « host » reçoit le décor « id » tant que « theme » n'est pas vide */
 function roomDecor(host, id, theme) {
-  if (!host || loginDecorOn || loginFly) return;                         // la 3D sert déjà à la page de connexion ou à l'onglet Compte
+  if (!host) return;
   if (theme && id === 'boulier' && ((!IS_SALLE && innerWidth <= 900) || host.clientWidth < host.clientHeight * 1.1 || !host.clientWidth)) theme = '';   // pas la place : accueil centré habituel
   if ((host.dataset.th || '') === theme) return;
   host.dataset.th = theme;
-  if (!theme) { host.parentNode.classList.remove('has-3d'); if (decorMod) decorMod.then(m => { if (m && !host.dataset.th) m.hide(host); }); return; }
-  decor3d().then(m => m && host.dataset.th === theme && m.show(id, host, themeDef(theme))).then(ok => { if (ok && host.dataset.th) host.parentNode.classList.add('has-3d'); }).catch(() => {});
+  if (!theme) { host.parentNode.classList.remove('has-3d'); if (decorMod) decorMod.then(m => { if (m && !host.dataset.th) m.hide(host); }); if (id === 'boulier') host.replaceChildren(); return; }
+  if (!IS_SALLE && id === 'boulier') { host.innerHTML = '<img alt="" src="media/boulier.webp?v=1">'; host.parentNode.classList.add('has-3d'); return; }   // aperçu de la régie : simple image, l'animation est sur l'écran de salle
+  decor3d().then(m => m && host.dataset.th === theme && m.show(id, host, themeDef(theme), !IS_SALLE)).then(ok => { if (ok && host.dataset.th) host.parentNode.classList.add('has-3d'); }).catch(() => {});
 }
-/* Cartons, boules et jetons (ordinateur seulement) : posés sur la page de connexion, ils s'envolent quand on se connecte, puis restent figés en l'air dans l'onglet Compte */
+/* Cartons, boules et jetons (ordinateur seulement) : des vidéos transparentes (dossier media) posées sur les couleurs du style.
+   Connexion : boucle ; connexion réussie : envol ; onglet Compte : tout reste figé en l'air ; déconnexion : retour sur la table */
 let loginFly = false, loginGhost = null;
+const DECOR_STILL = matchMedia('(prefers-reduced-motion: reduce)').matches || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent));   // Safari ne lit pas ces vidéos transparentes : image fixe
+const decorVideos = {};
+function decorVideo(name) {
+  if (decorVideos[name]) return decorVideos[name];
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = 'media/' + name + '.webm?v=1'; v.disablePictureInPicture = true;
+  return decorVideos[name] = v;
+}
+/* Montre l'image fixe « img », puis la vidéo dès qu'elle joue ; « then » : vidéo suivante, en boucle. Sans suite, la dernière image reste */
+function decorShow(img, name, then) {
+  const host = $('login3d'), old = [...host.querySelectorAll('img,video')], im = new Image(), clear = () => old.forEach(e => { if (e.pause) e.pause(); e.remove(); });
+  im.alt = ''; if (img) im.src = 'media/' + img + '.webp?v=1'; host.dataset.img = img;
+  const ready = im.decode().catch(() => {});
+  if (DECOR_STILL || !name) return ready.then(() => { clear(); host.prepend(im); });
+  const v = decorVideo(name); v.loop = !then && name === 'table'; v.currentTime = 0;
+  const swap = n => { const w = decorVideo(n); w.loop = true; w.currentTime = 0; host.appendChild(w); w.play().then(() => v.remove()).catch(() => {}); };
+  v.onended = () => { if (!v.isConnected) return; if (then) swap(then); else if (img && host.dataset.img === img) { host.prepend(im); v.remove(); } };
+  return new Promise(ok => {
+    const go = () => { clear(); host.appendChild(v); ok(); };
+    v.play().then(go).catch(() => ready.then(() => { clear(); host.prepend(im); ok(); }));
+  });
+}
 function decorMode() {
   if (IS_SALLE || innerWidth <= 900) return '';
   if (document.documentElement.classList.contains('locked')) return 'table';
@@ -1653,22 +1679,22 @@ function decorMode() {
 }
 function loginDecor() {
   if (loginFly) return;                                                  // l'envol se termine d'abord
-  const root = document.documentElement, host = $('login3d'), mode = decorMode(), want = mode && mode + '|' + currentTheme;
-  if (want === loginDecorOn) return;
-  if (loginDecorOn.startsWith('table') && mode !== 'table' && root.classList.contains('login-3d') && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) return flyAway();
-  loginDecorOn = want;
-  if (!want) {
-    root.classList.remove('login-3d'); if (decorMod) decorMod.then(m => { if (m && !loginDecorOn) m.hide(host); });
-    ['p-wl-3d', 'p-pause-3d'].forEach(id => { const h = $(id); if (h) { h.dataset.th = ''; h.parentNode.classList.remove('has-3d'); } }); renderPreview();   // l'aperçu de l'écran de salle reprend son décor
-    return;
-  }
-  decor3d().then(m => m && loginDecorOn === want && m.show('cartons', host, themeDef(currentTheme), mode).then(ok => { if (ok && loginDecorOn === want) root.classList.add('login-3d'); })).catch(() => {});
+  const root = document.documentElement, host = $('login3d'), mode = decorMode(), was = loginDecorOn, t = themeDef(currentTheme);
+  host.style.background = 'radial-gradient(68% 85% at 62% 45%,' + t.b[0] + ',' + t.b[1] + ')';
+  if (mode === was) return;
+  if (was === 'table' && root.classList.contains('login-3d') && !document.hidden && !DECOR_STILL) return flyAway();
+  loginDecorOn = mode;
+  if (!mode) { root.classList.remove('login-3d'); host.querySelectorAll('img,video').forEach(e => { if (e.pause) e.pause(); e.remove(); }); return; }
+  (mode === 'air' ? decorShow('air', 'air') : was === 'air' ? decorShow('table', 'retour', 'table') : decorShow('table', 'table')).then(() => {
+    if (loginDecorOn !== mode) return;
+    root.classList.add('login-3d'); if (mode === 'table' && !DECOR_STILL) decorVideo('envol').load();                 // prête pour la connexion
+  });
 }
 /* Connexion réussie : tout part vers les côtés par-dessus la régie, qui apparaît derrière */
 function flyAway() {
   const root = document.documentElement, host = $('login3d');
   loginFly = true; root.classList.add('login-fly'); if (loginGhost) host.appendChild(loginGhost);
-  decorMod.then(m => m && m.pose('envol')).catch(() => {});
+  decorShow('', 'envol');
   setTimeout(() => { loginFly = false; if (loginGhost) loginGhost.remove(); loginGhost = null; loginDecorOn = 'fini'; root.classList.remove('login-fly', 'login-3d'); loginDecor(); }, 1500);
 }
 /* Image du formulaire, gardée juste avant qu'il change, pour l'effacer en douceur pendant l'envol */
@@ -2604,9 +2630,10 @@ function renderAuthUI() {
   const show = (id, on) => { const e = $(id); if (e) e.style.display = on ? '' : 'none'; };
   const ver = verOk();
   if (auth && isVerified() && store.get('lm_verified') !== auth.uid) store.set('lm_verified', auth.uid);
-  show('auth-nocfg', !CLOUD_ON); show('auth-in', CLOUD_ON && !auth && !visitor); show('auth-verify', CLOUD_ON && !!auth && !ver); show('auth-visitor', visitor); show('auth-out', CLOUD_ON && !!auth && ver);
+  show('auth-nocfg', !CLOUD_ON); show('auth-in', CLOUD_ON && !auth && !visitor); show('auth-verify', CLOUD_ON && !!auth && !ver); show('auth-visitor', visitor); show('auth-out', CLOUD_ON && !!auth && ver); show('profile-box', CLOUD_ON && !!auth && ver);
   show('visitor-banner', visitor); const vb = $('visitor-banner'); if (vb && visitor) vb.style.display = 'flex';
   if (auth && $('auth-who')) {
+    [['pf-nom', me.nom], ['pf-prenom', me.prenom], ['pf-phone', me.phone]].forEach(([id, v]) => { const e = $(id); if (e.value === (e.dataset.v || '')) e.value = v; e.dataset.v = v; });   // sans effacer ce qui est en train d'être écrit
     $('auth-who').textContent = auth.email; $('auth-name').textContent = (me.prenom + ' ' + me.nom).trim() || '--'; $('auth-tel').textContent = me.phone || '--';
     $('auth-state').textContent = syncState === 'error' ? 'Erreur : ' + lastErr : 'Statut : ' + (syncLabel() || 'prêt');
   }
@@ -2892,7 +2919,7 @@ function logoutUser() { signOutLocal('Déconnecté. Les parties restent enregist
 function toggleSettings(on) {
   const c = $('settings-card'), b = $('btn-settings'); if (typeof on !== 'boolean') on = c.style.display === 'none';
   c.style.display = on ? '' : 'none'; b.setAttribute('aria-expanded', on); b.classList.toggle('on', on); if (!on) return;
-  $('profile-box').style.display = visitor ? 'none' : ''; $('pf-nom').value = me.nom; $('pf-prenom').value = me.prenom; $('pf-phone').value = me.phone; applyPrefs();
+  applyPrefs();
   const r = b.getBoundingClientRect(), top = Math.max(8, Math.min(r.bottom + 14, innerHeight * .4)); c.scrollTop = 0;      // juste sous la roue dentée
   c.style.top = top + 'px'; c.style.maxHeight = 'calc(100dvh - ' + (top + 12) + 'px)'; c.style.right = innerWidth > 600 ? Math.max(12, document.documentElement.clientWidth - r.right - 60) + 'px' : '12px';
 }
