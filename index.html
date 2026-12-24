@@ -799,7 +799,7 @@ html.big-text{font-size:18px}
     <button class="btn" onclick="saveProfile()">Enregistrer mon profil</button>
   </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.6</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.7</div>
 </div></div>
 </div>
 
@@ -3275,7 +3275,8 @@ window.addEventListener('resize', () => { if (tutoOpen) placeTour(); });
 .game-item.drag-placeholder{opacity:.3;outline:2px dashed var(--pine);outline-offset:-2px}
 body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!important}
 /* 7. Coche qui se dessine : indicateur d'enregistrement des parties, en haut */
-.save-check{display:inline-flex;align-items:center;gap:0;height:30px;padding:0 4px;border-radius:999px;background:rgba(255,255,255,0);transition:background .35s ease,padding .45s cubic-bezier(.3,1.1,.5,1);color:#dfe7e5;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
+.save-check{display:inline-flex;align-items:center;gap:0;height:30px;padding:0 4px;border-radius:999px;background:rgba(255,255,255,0);transition:background .35s ease,padding .45s cubic-bezier(.3,1.1,.5,1);color:#dfe7e5;font-family:inherit;font-size:13px;font-weight:600;border:0;white-space:nowrap;cursor:pointer}
+.save-check:hover,.save-check:focus-visible{background:rgba(255,255,255,.14)}.save-check.saving{cursor:default}
 .save-check{margin-left:auto;margin-right:-18px}
 .save-check.saving,.save-check.warn,.save-check.err{padding:0 12px 0 8px;background:rgba(255,255,255,.08)}
 .save-check+.tabs{margin-left:0}
@@ -3500,7 +3501,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
   /* 7. Coche qui se dessine pendant / après l'enregistrement des parties */
   const helpBtn = document.getElementById('btn-help');
   if (helpBtn && typeof setSync === 'function') {
-    const sc = document.createElement('span'); sc.className = 'save-check'; sc.setAttribute('role', 'status'); sc.setAttribute('aria-live', 'polite');
+    const sc = document.createElement('button'); sc.type = 'button'; sc.className = 'save-check'; sc.setAttribute('aria-live', 'polite');
     sc.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><circle class="sc-disc" cx="9" cy="9" r="9"/><circle class="sc-ring" cx="9" cy="9" r="8"/><path class="sc-tick" d="M5 9.4l2.6 2.6L13 6.4"/></svg><span class="sc-label"></span>';
     const navEl = document.querySelector('nav.tabs');
     (navEl || helpBtn).parentNode.insertBefore(sc, navEl || helpBtn);   // au milieu, entre le logo et les onglets
@@ -3508,7 +3509,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
     let hideT = null, busy = false;
     const hide = () => { sc.classList.add('hiding'); hideT = setTimeout(() => sc.classList.remove('show', 'hiding'), 250); };
     const show = (cls, text, hideAfter) => {
-      clearTimeout(hideT); sc.title = text; sc.setAttribute('aria-label', text);
+      clearTimeout(hideT); sc.title = cls === 'saving' ? text : text + '. Cliquez pour enregistrer maintenant'; sc.setAttribute('aria-label', sc.title);
       if (cls !== 'done' && label.dataset.t !== cls + text) {     // nouveau texte : posé à droite (caché), puis il glisse vers la gauche
         label.dataset.t = cls + text;
         label.innerHTML = '<span class="sc-slide">' + (cls === 'saving' ? '<span class="sc-track"><span>' + text + '</span><span aria-hidden="true">' + text + '</span></span>' : '<span>' + text + '</span>') + '</span>';
@@ -3517,6 +3518,13 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
       if (cls === 'done') label.dataset.t = '';
       sc.className = 'save-check show ' + cls;
       if (hideAfter) hideT = setTimeout(hide, hideAfter);
+    };
+    /* clic sur la coche : enregistre tout de suite (le texte a le temps de glisser avant la réponse du serveur) */
+    let clicked = false;
+    sc.onclick = async () => {
+      if (!auth || visitor || clicked || syncState === 'saving') return;
+      clicked = true; sc.blur();
+      try { saveData(); setSync('saving'); await new Promise(r => setTimeout(r, 700)); await syncNow(); } finally { clicked = false; }
     };
     const origSetSync = setSync;
     window.setSync = function (st) {
