@@ -412,12 +412,55 @@ function cartons() {
   const chip = turned([[0, 0], [0.165, 0, 1], [0.178, 0.012], [0.178, 0.034], [0.165, 0.046, 1], [0.135, 0.046, 1], [0.125, 0.036, 1], [0, 0.036]], 56), tint = c => mat.glass({ color: c, roughness: 0.08, thickness: 0.12, attenuationColor: c, attenuationDistance: 0.12 });
   const red = tint('#ff3b30'), amber = tint('#ffb020'), chips = [];
   [[2, 0, 0, red], [2, 0, 4, amber], [2, 1, 1, red], [2, 1, 5, red], [2, 2, 2, amber], [2, 2, 7, red], [1, 0, 2, amber], [1, 1, 0, red], [1, 0, 8, red]].forEach(([k, r, c, m]) => { const [x, y, z] = all[k].userData.cell(r, c), o = mesh(chip, m, all[k], [x, y, z]); chips.push(o); });
-  [[-2.0, 2.05, red], [-1.62, 2.28, amber], [2.95, -0.35, amber]].forEach(([x, z, m]) => { mesh(chip, mat.lacquer(m === red ? '#d3261b' : '#e8960f', { roughness: 0.25 }), scene, [x, 0, z]); contact(scene, x, z, 0.5, 0.5, 0.6); });
-  const balls = [[2.55, 1.5, 23, 0, 0.52], [3.05, 0.35, 52, 1, 0.52], [-2.75, 0.75, 71, 2, 0.52], [-1.9, -2.55, 8, 4, 0.52], [1.6, -3.1, 41, 5, 0.52]].map(([x, z, n, c, r], i) => { contact(scene, x, z, r * 2.3, r * 2.3, 0.9); const b = mesh(sphere(r, 96), ballMaterial(n, BALLS[c]), scene, [x, r, z]); b.userData = { x, r, i }; return b; });
+  [[-2.0, 2.05, red], [-1.62, 2.28, amber], [2.95, -0.35, amber]].forEach(([x, z, m]) => { chips.push(mesh(chip, mat.lacquer(m === red ? '#d3261b' : '#e8960f', { roughness: 0.25 }), scene, [x, 0, z])); contact(scene, x, z, 0.5, 0.5, 0.6); });
+  const balls = [[2.55, 1.5, 23, 0, 0.52], [3.05, 0.35, 52, 1, 0.52], [-2.75, 0.75, 71, 2, 0.52], [-1.9, -2.55, 8, 4, 0.52], [1.6, -3.1, 41, 5, 0.52]].map(([x, z, n, c, r], i) => { contact(scene, x, z, r * 2.3, r * 2.3, 0.9); const b = mesh(sphere(r, 96), ballMaterial(n, BALLS[c]), scene, [x, r, z]); b.rotation.set(-0.62, 0, [0.12, -0.2, 0.18, -0.1, 0.15][i]); b.userData = { x, r, i }; return b; });
+  // Trois poses : « table » (page de connexion), « envol » (sortie par les côtés) et « air » (page Compte, tout est figé en vol)
+  chips.forEach(o => scene.attach(o)); scene.updateMatrixWorld(true);
+  const solid = { red: mat.lacquer('#d3261b', { roughness: 0.22 }), amber: mat.lacquer('#e8960f', { roughness: 0.22 }) };      // en vol, les jetons ne sont plus translucides
+  const glassy = chips.slice(0, 9).map(o => [o, o.material, o.material === red ? solid.red : solid.amber]), wear = air => glassy.forEach(([o, a, b]) => o.material = air ? b : a);
+  const shades = []; scene.children.forEach(o => { if (o.material?.map && o.material.map === blobT) shades.push([o.material, o.material.opacity]); });
+  // place en l'air : [x, y] dans l'image (de -1 à 1), taille, inclinaison
+  const AIR = [
+    [[0.8, 0.5], 0.62, [0.75, -0.5, -0.3]], [[-0.74, 0.42], 0.66, [0.95, 0.35, 0.22]], [[0.7, -0.42], 0.7, [0.55, 0.3, 0.26]],
+    [[0.5, 0.78], 1.5, [1.1, 0, 0.5]], [[0.56, 0.12], 1.7, [0.5, 0, -0.7]], [[0.95, 0.02], 1.5, [1.4, 0, 0.3]], [[-0.52, 0.86], 1.4, [0.9, 0, 0.8]], [[-0.93, -0.06], 1.6, [1.3, 0, -0.4]], [[0.93, -0.86], 1.6, [0.7, 0, 0.6]], [[-0.5, -0.04], 1.7, [0.6, 0, 0.7]], [[-0.95, 0.88], 1.5, [1.2, 0, 0.2]], [[-0.48, -0.86], 1.5, [0.8, 0, -0.6]],
+    [[-0.86, -0.82], 1.7, [1.2, 0, 0.5]], [[-0.6, 0.02], 1.3, [0.4, 0, -0.9]], [[0.52, -0.9], 1.6, [1.0, 0, -0.5]],
+    [[0.9, -0.12], 0.95, [-0.5, -0.3, 0.3]], [[0.52, 0.42], 0.7, [-0.7, 0.35, -0.25]], [[-0.7, -0.5], 1.25, [-0.55, 0.3, -0.2]], [[-0.9, 0.8], 0.75, [-0.6, 0.4, 0.3]], [[0.62, 0.93], 0.7, [-0.6, -0.2, -0.3]]
+  ];
+  const rnd = rng(11), all3 = [...all, ...chips, ...balls].map((o, i) => ({ o, i, p0: o.position.clone(), q0: o.quaternion.clone(), pf: V(), qf: new THREE.Quaternion(), sf: 1, pt: V(), qt: new THREE.Quaternion(), st: 1, wait: rnd(), spin: (i < 3 ? 0 : i % 2 ? 1 : -1) * TAU, axis: V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize() }));
+  const E = new THREE.Euler(), Q = new THREE.Quaternion(); let pose = 'table', from = 0, k = 9, dur = 1, sway = 1, ox = 0.2, ox0 = 0.2, ox1 = 0.2, todo = false, seen = false;
+  // point de l'espace visible en (x, y) dans l'image, à la distance d
+  const aim = (out, c, x, y, d) => { const h = Math.tan(c.fov * Math.PI / 360); return out.set((x - 2 * ox1) * h * c.aspect, y * h, -1).normalize().applyQuaternion(c.quaternion).multiplyScalar(d).add(c.position); };
+  function target(a, name, c) {
+    const [[x, y], size, tilt] = AIR[a.i];
+    if (name === 'table') { a.pt.copy(a.p0); a.qt.copy(a.q0); a.st = 1; return; }
+    if (name === 'air') { aim(a.pt, c, x, y, 7.4); a.st = size * (a.i < 3 ? 0.9 : 0.8); } else { aim(a.pt, c, Math.sign(x) * (2.1 + a.wait * 0.4), y * 0.6 + 0.05, 7); a.st = 1; }
+    a.qt.copy(c.quaternion).multiply(Q.setFromEuler(E.set(...tilt)));
+  }
+  const grab = a => { a.pf.copy(a.o.position); a.qf.copy(a.o.quaternion); a.sf = a.o.scale.x; };
   return {
     scene, eye: [0.1, 7.0, 8.5], target: [0.1, 0, -0.1], fov: 30, env: 0.68,
     theme(t) { const bg = scene.userData.bg, k = t.light ? 1.0 : 1.3; bg.bgA.value.set(t.b[0]).multiplyScalar(k); bg.bgB.value.set(t.b[1]); },
-    update(t) { balls.forEach(b => { const { x, r, i } = b.userData, d = Math.sin(t * 0.7 + i * 1.4) * 0.07; b.position.x = x + d; b.rotation.set(-0.62, 0, [0.12, -0.2, 0.18, -0.1, 0.15][i] - d / r); }); }
+    get idle() { return pose !== 'table' && k > dur + 0.3 && !todo; },
+    get ox() { return ox; },
+    pose(name) { if (name === pose && (seen || name === 'table')) return; if (name === 'air' && (pose === 'table' || !seen)) { ox = 0; from = -1; } pose = name; todo = true; },
+    resize() { if (seen && pose === 'air') { todo = true; from = -2; } },
+    update(t, dt, c, jump) {
+      if (todo) {                                  // nouvelle pose : on part de là où chaque objet se trouve
+        todo = false; k = from === -2 || jump ? 99 : 0; dur = pose === 'envol' ? 0.9 : pose === 'air' ? 1.1 : 1.3; ox0 = ox; ox1 = pose === 'air' ? 0 : 0.2;
+        all3.forEach(a => { if (from === -1) { target(a, 'envol', c); a.o.position.copy(a.pt); a.o.quaternion.copy(a.qt); } grab(a); target(a, pose, c); }); from = 0; sway = 0; if (pose !== 'table') wear(true);
+      }
+      seen = true; k += dt;
+      if (k < dur + 0.4 || k > 90) {
+        for (const a of all3) {
+          const u = clamp01((k - a.wait * 0.22) / dur), e = pose === 'envol' ? Math.pow(u, 1.55) : pose === 'air' ? 1 - Math.pow(1 - u, 4) : u * u * (3 - 2 * u);
+          a.o.position.lerpVectors(a.pf, a.pt, e); if (pose !== 'air') a.o.position.y += Math.sin(Math.PI * Math.min(1, u * 1.15)) * (0.45 + a.wait * 0.5) * (u < 0.87 ? 1 : 0);
+          a.o.quaternion.slerpQuaternions(a.qf, a.qt, e).premultiply(Q.setFromAxisAngle(a.axis, a.spin * (1 - e))); a.o.scale.setScalar(a.sf + (a.st - a.sf) * e);
+        }
+        const g = clamp01(k / dur), f = pose === 'table' ? smooth(0.6, 1, g) : pose === 'air' ? 0 : 1 - smooth(0, 0.3, g); shades.forEach(([m, o]) => m.opacity = o * f); ox = ox0 + (ox1 - ox0) * smooth(0, 1, g); if (k > 90) k = 9;
+      } else if (pose === 'table') {
+        if (!sway) wear(false); sway = Math.min(1, sway + dt * 0.5); balls.forEach(b => { const { x, r, i } = b.userData, d = Math.sin(t * 0.7 + i * 1.4) * 0.07 * sway; b.position.x = x + d; b.rotation.set(-0.62, 0, [0.12, -0.2, 0.18, -0.1, 0.15][i] - d / r); });
+      }
+    }
   };
 }
 
@@ -446,15 +489,16 @@ function loop(now) {
   if (ms < 400) R.slow = R.slow * 0.97 + (ms > 60 ? 0.03 : 0); if (R.slow > 0.75 && R.q > 0.5) { R.q *= 0.8; R.slow = 0; R.w = 0; }   // ordinateur lent : image moins fine
 }
 export function tick(dt) {
-  const r = R.canvas.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height), s = R.cur; if (!R.canvas.isConnected || w < 2 || h < 2 || r.bottom < 0 || r.top > innerHeight) return;
-  if (w !== R.w || h !== R.h) { R.w = w; R.h = h; const p = Math.min(devicePixelRatio, 2) * R.q; R.renderer.setPixelRatio(p); R.renderer.setSize(w, h, false); R.composer.setPixelRatio(p); R.composer.setSize(w, h); R.dirty = true; }
+  const r = R.canvas.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height), s = R.cur; if (s.idle && !R.dirty && w === R.w && h === R.h) return; if (!R.canvas.isConnected || w < 2 || h < 2 || r.bottom < 0 || r.top > innerHeight) return;
+  if (w !== R.w || h !== R.h) { R.w = w; R.h = h; const p = Math.min(devicePixelRatio, 2) * R.q; R.renderer.setPixelRatio(p); R.renderer.setSize(w, h, false); R.composer.setPixelRatio(p); R.composer.setSize(w, h); s.resize?.(); R.dirty = true; }
   if (still && !R.dirty) return; R.dirty = false;
-  for (let left = still ? 0 : dt; ;) { const k = Math.min(left, 0.034); left -= k; s.t += k; s.update(s.t + 20, k); if (left < 1e-6) break; }
-  const c = s.camera, a = w / h, [ox, oy, dist] = VIEW[R.id], k = dist * Math.max(1, 1.6 / a); c.aspect = a; c.fov = s.fov;
-  c.position.set(...s.eye).sub(s.look).multiplyScalar(k).add(s.look); c.lookAt(s.look); c.setViewOffset(w, h, -w * ox, h * oy, w, h); R.composer.render();
+  const c = s.camera, a = w / h, [, oy, dist] = VIEW[R.id], k = dist * Math.max(1, 1.6 / a); c.aspect = a; c.fov = s.fov;
+  c.position.set(...s.eye).sub(s.look).multiplyScalar(k).add(s.look); c.lookAt(s.look);
+  for (let left = still ? 0 : dt; ;) { const k = Math.min(left, 0.034); left -= k; s.t += k; s.update(s.t + 20, k, c, still); if (left < 1e-6) break; }
+  c.setViewOffset(w, h, -w * (s.ox ?? VIEW[R.id][0]), h * oy, w, h); R.composer.render();
 }
 /* Affiche un décor dans « host », aux couleurs du style « theme » */
-export async function show(id, host, theme) {
+export async function show(id, host, theme, pose) {
   const mine = ++turn; wanted = host;
   if (id !== 'entracte') await loadFonts();
   if (mine !== turn) return false;                // autre décor demandé, ou plus besoin, pendant l'attente
@@ -463,10 +507,12 @@ export async function show(id, host, theme) {
     const s = R.scenes[id] = BUILD[id](); s.scene.environment = R.env; s.scene.environmentIntensity = s.env ?? 0.9; s.t = 0;
     s.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100); s.look = new THREE.Vector3(...s.target);
   }
-  R.cur = R.scenes[id]; R.id = id; R.pass.scene = R.cur.scene; R.pass.camera = R.cur.camera; R.cur.theme(theme); R.dirty = true;
+  R.cur = R.scenes[id]; R.id = id; R.pass.scene = R.cur.scene; R.pass.camera = R.cur.camera; R.cur.theme(theme); if (pose) R.cur.pose(pose); R.dirty = true;
   R.cur.scene.traverse(m => { if (m.material?.envMapIntensity !== undefined && m.material.envMapIntensity !== 1 && !m.material.envMap) m.material.envMap = R.env; });
   if (R.canvas.parentNode !== host) { host.replaceChildren(R.canvas); R.w = 0; }
   if (!R.on) { R.on = true; R.last = performance.now(); R.renderer.setAnimationLoop(loop); }
   return true;
 }
+/* Change la pose des cartons : « table », « envol » ou « air » */
+export function pose(name) { if (R && R.id === 'cartons') { R.cur.pose(name); R.dirty = true; } }
 export function hide(host) { if (wanted === host) { wanted = null; turn++; } if (R && R.canvas.parentNode === host) { R.canvas.remove(); R.on = false; R.renderer.setAnimationLoop(null); } }

@@ -199,10 +199,15 @@ html.salle .topbar,html.salle .main-container{display:none}
 .pause-3d{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;-webkit-mask-image:linear-gradient(transparent 25%,#000 70%);mask-image:linear-gradient(transparent 25%,#000 70%)}
 #login3d{display:none}
 @media(min-width:901px){
-html.locked.login-3d #login3d{display:block;position:fixed;inset:60px 0 0;z-index:0}
-html.locked.login-3d .topbar,html.locked.login-3d .main-container{position:relative;z-index:1}
+html.login-3d #login3d{display:block;position:fixed;inset:60px 0 0;z-index:0}
+html.login-3d .topbar,html.login-3d .main-container{position:relative;z-index:1}
 html.locked.login-3d .narrow{margin-left:clamp(0px,3vw,60px)}
-html.locked.login-3d .card{box-shadow:0 20px 60px rgba(0,0,0,.4)}
+html.login-3d #tab-auth .card{box-shadow:0 20px 60px rgba(0,0,0,.4)}
+html:not(.locked).login-3d .c3d{animation-duration:.4s}
+html.login-fly #login3d{z-index:50;pointer-events:none;animation:flyOut 1.45s linear forwards}
+.login-ghost{position:absolute;margin:0!important;animation:ghostOut .45s ease-in forwards}
+@keyframes flyOut{0%,60%{opacity:1}100%{opacity:0}}
+@keyframes ghostOut{to{opacity:0;transform:scale(.94)}}
 }
 /* VÉRIFICATION D'UN GAGNANT + PHOTO DU LOT (écran de salle) */
 .check-banner{display:none;position:absolute;left:50%;top:clamp(70px,12vh,130px);transform:translateX(-50%);z-index:60;padding:clamp(12px,2.2vh,22px) clamp(26px,4vw,56px);border-radius:999px;background:var(--pa);color:#14100a;font-family:Georgia,serif;font-weight:700;font-size:clamp(1.8rem,6vh,3.4rem);box-shadow:0 10px 40px rgba(0,0,0,.55);animation:chkPulse 1.4s ease-in-out infinite;white-space:nowrap}
@@ -776,7 +781,7 @@ html.big-text{font-size:18px}
     <button class="btn ghost" style="margin-top:8px" onclick="replayTour()">Revoir la visite guidée</button>
   </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.0</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.1</div>
 </div></div>
 </div>
 
@@ -1069,6 +1074,7 @@ function switchTab(id, btn) {
   btn.classList.add('active'); $('tab-' + id).classList.add('active');
   const sb = $('share-bar'); if (sb) renderShareBar();
   if (id === 'control') focusManual();
+  loginDecor();
 }
 
 /* ---------- TIRAGE ---------- */
@@ -1614,24 +1620,50 @@ let projLegacy = false;
 
 /* ===== DÉCORS EN 3D (decor3d.js, chargé seulement quand il sert ; sans lui, les fonds habituels restent) ===== */
 let decorMod = null, loginDecorOn = '';
-const decor3d = () => decorMod || (decorMod = import('./decor3d.js?v=1.6.0').catch(() => null));
+const decor3d = () => decorMod || (decorMod = import('./decor3d.js?v=1.6.1').catch(() => null));
 /* Écran de salle : « host » reçoit le décor « id » tant que « theme » n'est pas vide */
 function roomDecor(host, id, theme) {
-  if (!host) return;
+  if (!host || loginDecorOn || loginFly) return;                         // la 3D sert déjà à la page de connexion ou à l'onglet Compte
   if (theme && id === 'boulier' && ((!IS_SALLE && innerWidth <= 900) || host.clientWidth < host.clientHeight * 1.1 || !host.clientWidth)) theme = '';   // pas la place : accueil centré habituel
   if ((host.dataset.th || '') === theme) return;
   host.dataset.th = theme;
   if (!theme) { host.parentNode.classList.remove('has-3d'); if (decorMod) decorMod.then(m => { if (m && !host.dataset.th) m.hide(host); }); return; }
   decor3d().then(m => m && host.dataset.th === theme && m.show(id, host, themeDef(theme))).then(ok => { if (ok && host.dataset.th) host.parentNode.classList.add('has-3d'); }).catch(() => {});
 }
-/* Page de connexion : cartons et jetons derrière le formulaire, sur ordinateur seulement */
+/* Cartons, boules et jetons (ordinateur seulement) : posés sur la page de connexion, ils s'envolent quand on se connecte, puis restent figés en l'air dans l'onglet Compte */
+let loginFly = false, loginGhost = null;
+function decorMode() {
+  if (IS_SALLE || innerWidth <= 900) return '';
+  if (document.documentElement.classList.contains('locked')) return 'table';
+  return auth && !visitor && $('tab-auth').classList.contains('active') ? 'air' : '';
+}
 function loginDecor() {
-  const root = document.documentElement, want = root.classList.contains('locked') && innerWidth > 900 ? currentTheme : '';
+  if (loginFly) return;                                                  // l'envol se termine d'abord
+  const root = document.documentElement, host = $('login3d'), mode = decorMode(), want = mode && mode + '|' + currentTheme;
   if (want === loginDecorOn) return;
+  if (loginDecorOn.startsWith('table') && mode !== 'table' && root.classList.contains('login-3d') && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) return flyAway();
   loginDecorOn = want;
-  const host = $('login3d');
-  if (!want) { root.classList.remove('login-3d'); if (decorMod) decorMod.then(m => { if (m && !loginDecorOn) m.hide(host); }); return; }
-  decor3d().then(m => m && loginDecorOn === want && m.show('cartons', host, themeDef(want)).then(ok => { if (ok && loginDecorOn) root.classList.add('login-3d'); })).catch(() => {});
+  if (!want) {
+    root.classList.remove('login-3d'); if (decorMod) decorMod.then(m => { if (m && !loginDecorOn) m.hide(host); });
+    ['p-wl-3d', 'p-pause-3d'].forEach(id => { const h = $(id); if (h) { h.dataset.th = ''; h.parentNode.classList.remove('has-3d'); } }); renderPreview();   // l'aperçu de l'écran de salle reprend son décor
+    return;
+  }
+  decor3d().then(m => m && loginDecorOn === want && m.show('cartons', host, themeDef(currentTheme), mode).then(ok => { if (ok && loginDecorOn === want) root.classList.add('login-3d'); })).catch(() => {});
+}
+/* Connexion réussie : tout part vers les côtés par-dessus la régie, qui apparaît derrière */
+function flyAway() {
+  const root = document.documentElement, host = $('login3d');
+  loginFly = true; root.classList.add('login-fly'); if (loginGhost) host.appendChild(loginGhost);
+  decorMod.then(m => m && m.pose('envol')).catch(() => {});
+  setTimeout(() => { loginFly = false; if (loginGhost) loginGhost.remove(); loginGhost = null; loginDecorOn = 'fini'; root.classList.remove('login-fly', 'login-3d'); loginDecor(); }, 1500);
+}
+/* Image du formulaire, gardée juste avant qu'il change, pour l'effacer en douceur pendant l'envol */
+function snapLogin() {
+  const root = document.documentElement; if (loginFly || !root.classList.contains('locked') || !root.classList.contains('login-3d')) return;
+  const src = document.querySelector('#tab-auth .narrow'), b = src.getBoundingClientRect(), g = src.cloneNode(true);
+  const w = $('auth-welcome').offsetHeight; g.querySelector('#auth-welcome').style.display = w ? 'block' : 'none';
+  g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); g.querySelectorAll('[onclick]').forEach(e => e.removeAttribute('onclick')); g.querySelectorAll('[for]').forEach(e => e.removeAttribute('for')); g.inert = true;
+  g.className = 'narrow login-ghost'; g.style.cssText = 'left:' + b.left + 'px;top:' + (b.top - 60) + 'px;width:' + b.width + 'px'; loginGhost = g;
 }
 function projInner() {
   return `<div class="fx" id="p-fx"></div>
@@ -2554,6 +2586,7 @@ function updateUserBadge() { $('user-display').textContent = visitor ? 'Mode vis
 function authMsg(t) { const e = $('auth-msg'); if (e) e.textContent = t; }
 function shareMsg(t) { const e = $('share-msg'); if (e) e.textContent = t; }
 function renderAuthUI() {
+  snapLogin();
   const show = (id, on) => { const e = $(id); if (e) e.style.display = on ? '' : 'none'; };
   const ver = verOk();
   if (auth && isVerified() && store.get('lm_verified') !== auth.uid) store.set('lm_verified', auth.uid);
@@ -3007,7 +3040,7 @@ function updateLock() {
     if (!tutoShown && !store.get('lm_tuto_done')) { tutoShown = true; openTuto(); }     // visite guidée au premier lancement
   }
   wasLocked = locked;
-  setTimeout(loginDecor, locked ? 500 : 0);
+  if (locked) setTimeout(loginDecor, 500); else loginDecor();
 }
 
 /* ---------- VISITE GUIDÉE (flèche + explication, élément par élément) ---------- */
