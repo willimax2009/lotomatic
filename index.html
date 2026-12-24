@@ -192,6 +192,18 @@ html.salle .topbar,html.salle .main-container{display:none}
 .proj-foot{display:flex;align-items:center;justify-content:center;gap:12px;text-align:center;color:rgba(238,243,242,.6);font-size:.95rem;min-height:1.4em}
 .pause-screen{display:none;position:absolute;inset:0;background:inherit;z-index:99;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
 .pause-screen.active{display:flex}
+/* DÉCORS EN 3D : entracte (discret, aux couleurs du style) et page de connexion */
+.c3d{position:absolute;inset:0;width:100%;height:100%;display:block;animation:c3dIn 1.2s ease-out}
+@keyframes c3dIn{from{opacity:0}}
+.pause-screen>:not(.pause-3d){position:relative;z-index:1}
+.pause-3d{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;-webkit-mask-image:linear-gradient(transparent 25%,#000 70%);mask-image:linear-gradient(transparent 25%,#000 70%)}
+#login3d{display:none}
+@media(min-width:901px){
+html.locked.login-3d #login3d{display:block;position:fixed;inset:60px 0 0;z-index:0}
+html.locked.login-3d .topbar,html.locked.login-3d .main-container{position:relative;z-index:1}
+html.locked.login-3d .narrow{margin-left:clamp(0px,3vw,60px)}
+html.locked.login-3d .card{box-shadow:0 20px 60px rgba(0,0,0,.4)}
+}
 /* VÉRIFICATION D'UN GAGNANT + PHOTO DU LOT (écran de salle) */
 .check-banner{display:none;position:absolute;left:50%;top:clamp(70px,12vh,130px);transform:translateX(-50%);z-index:60;padding:clamp(12px,2.2vh,22px) clamp(26px,4vw,56px);border-radius:999px;background:var(--pa);color:#14100a;font-family:Georgia,serif;font-weight:700;font-size:clamp(1.8rem,6vh,3.4rem);box-shadow:0 10px 40px rgba(0,0,0,.55);animation:chkPulse 1.4s ease-in-out infinite;white-space:nowrap}
 .check-banner.active{display:block}
@@ -496,8 +508,10 @@ html.big-text{font-size:18px}
 .pv-card{position:relative;margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:block;width:auto;box-shadow:none;background:var(--card)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
+<div id="login3d" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
@@ -754,7 +768,7 @@ html.big-text{font-size:18px}
     <button class="btn ghost" style="margin-top:8px" onclick="replayTour()">Revoir la visite guidée</button>
   </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.5.8</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.5.9</div>
 </div></div>
 </div>
 
@@ -967,6 +981,7 @@ function hex2hsl(hex) {
 }
 /* Le style choisi pour l'écran de salle colore aussi la régie (le site des spectateurs le reprend de son côté) */
 function applyUITheme(id) {
+  setTimeout(loginDecor, 500);
   const t = themeDef(id), root = document.documentElement, st = root.style, set = (k, v) => st.setProperty(k, v);
   const [h0, s0] = hex2hsl(t.b[0]), [h1, s1] = hex2hsl(t.b[1]), [ha, sa] = hex2hsl(t.a);
   const hsl = (h, s, l) => 'hsl(' + Math.round(h) + ' ' + Math.round(s) + '% ' + l + '%)';
@@ -1589,12 +1604,31 @@ const IS_SALLE = location.hash === '#salle';
 const bc = (() => { try { return new BroadcastChannel('lotomatic'); } catch (e) { return null; } })();
 let projLegacy = false;
 
+/* ===== DÉCORS EN 3D (decor3d.js, chargé seulement quand il sert ; sans lui, les fonds habituels restent) ===== */
+let decorMod = null, loginDecorOn = '';
+const decor3d = () => decorMod || (decorMod = import('./decor3d.js?v=1.5.9').catch(() => null));
+function pauseDecor(host, theme) {
+  if (!host || (host.dataset.th || '') === theme) return;
+  host.dataset.th = theme;
+  if (!theme) { if (decorMod) decorMod.then(m => { if (m && !host.dataset.th) m.hide(host); }); return; }
+  decor3d().then(m => { if (m && host.dataset.th === theme) return m.show('entracte', host, themeDef(theme)); }).catch(() => {});
+}
+/* Page de connexion : cartons et jetons derrière le formulaire, sur ordinateur seulement */
+function loginDecor() {
+  const root = document.documentElement, want = root.classList.contains('locked') && innerWidth > 900 ? currentTheme : '';
+  if (want === loginDecorOn) return;
+  loginDecorOn = want;
+  const host = $('login3d');
+  if (!want) { root.classList.remove('login-3d'); if (decorMod) decorMod.then(m => { if (m && !loginDecorOn) m.hide(host); }); return; }
+  if (!$('font-3d')) { const l = document.createElement('link'); l.id = 'font-3d'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Libre+Franklin:wght@800&display=swap'; document.head.appendChild(l); }
+  decor3d().then(m => m && loginDecorOn === want && m.show('cartons', host, themeDef(want)).then(() => { if (loginDecorOn) root.classList.add('login-3d'); })).catch(() => {});
+}
 function projInner() {
   return `<div class="fx" id="p-fx"></div>
 <div class="check-banner" id="p-check">Vérification en cours…</div>
 <div class="welcome-screen" id="p-welcome"><div class="wl-logo" id="p-wl-logo"></div><div class="wl-title" id="p-wl-title"></div><div class="wl-assoc" id="p-wl-assoc"></div>
 <div class="pause-qr" id="p-wl-qr"><div class="qr-box" id="p-wl-qr-img"></div><div class="qr-cap">Scannez ce QR code avec votre téléphone<br>pour suivre les numéros du loto en direct,<br>sans application ni compte</div></div></div>
-<div class="pause-screen" id="p-pause-screen"><div class="pause-title">Entracte</div><div class="pause-sub" id="p-pause-msg">--</div><div class="pause-timer" id="p-pause-timer">15:00</div>
+<div class="pause-screen" id="p-pause-screen"><div class="pause-3d" id="p-pause-3d"></div><div class="pause-title">Entracte</div><div class="pause-sub" id="p-pause-msg">--</div><div class="pause-timer" id="p-pause-timer">15:00</div>
 <div class="pause-qr" id="p-pause-qr"><div class="qr-box" id="p-pause-qr-img"></div><div class="qr-cap">Scannez ce QR code pour suivre<br>les numéros en direct<br>sur votre téléphone</div></div></div>
 <div class="proj-header"><div class="proj-logo">LotoMatic</div><div class="proj-step" id="p-step">--</div><div style="min-width:200px"></div></div>
 <div class="proj-body"><div class="animation-stage"><div class="anim-card" id="p-anim-card"><svg id="p-anim-svg" viewBox="0 0 300 250" style="width:100%;height:100%"></svg><div class="anim-number-overlay" id="p-num">--</div></div>
@@ -1794,6 +1828,7 @@ function renderProjection(d, st, ctx, force) {
     if (left <= 0) { pt.textContent = "La partie reprendra dans quelques instants"; pt.classList.add('done'); }
     else { pt.classList.remove('done'); pt.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0'); }
   } else ps.classList.remove('active');
+  pauseDecor(g('p-pause-3d'), st.paused && !isEnd && !welcome ? st.theme : '');
   setQr(d, st.paused && !isEnd ? st.qr : '', ctx, ['p-pause-qr', 'p-pause-qr-img', 'pqr']);
   setQr(d, welcome ? st.qr : '', ctx, ['p-wl-qr', 'p-wl-qr-img', 'wqr']);
 
@@ -1830,6 +1865,7 @@ function initSalle() {
   document.documentElement.classList.add('salle');
   ['preview-card', 'tuto'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });   // éléments de la régie : inutiles ici (et même identifiants)
   document.title = 'LotoMatic - Écran de salle';
+  setTimeout(decor3d, 3000);                                          // prêt d'avance pour l'entracte
   const toggleFs = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
   document.addEventListener('dblclick', toggleFs);
   document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') toggleFs(); });
@@ -2960,6 +2996,7 @@ function updateLock() {
     if (!tutoShown && !store.get('lm_tuto_done')) { tutoShown = true; openTuto(); }     // visite guidée au premier lancement
   }
   wasLocked = locked;
+  setTimeout(loginDecor, locked ? 500 : 0);
 }
 
 /* ---------- VISITE GUIDÉE (flèche + explication, élément par élément) ---------- */
