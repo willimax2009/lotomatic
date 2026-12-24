@@ -138,9 +138,6 @@ html.salle #settings-card{display:none}
 .tour-bar i{display:block;height:100%;background:var(--pine);transition:width .25s}
 .tour-bubble h2{font-size:1.1rem;margin-bottom:6px;color:var(--pine-t)}
 .tour-bubble p{line-height:1.45}
-.tour-bubble ul{margin:10px 0 0;padding-left:18px;font-size:.92rem;line-height:1.45}
-.tour-bubble li+li{margin-top:5px}
-.tour-bubble li::marker{color:var(--brass)}
 @media(max-width:700px){html.tour-on body{padding-bottom:75vh}}
 #tuto-page{display:flex;gap:4px;margin-left:-8px}
 #tuto-step{white-space:nowrap;align-self:center}
@@ -807,7 +804,7 @@ html.big-text{font-size:18px}
     <button class="btn" onclick="saveProfile()">Enregistrer mon profil</button>
   </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.4</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.5</div>
 </div></div>
 </div>
 
@@ -847,7 +844,6 @@ html.big-text{font-size:18px}
     <div class="tour-bar"><i id="tuto-bar"></i></div>
     <h2 id="tuto-title"></h2>
     <p id="tuto-body"></p>
-    <ul id="tuto-list"></ul>
     <div class="tour-nav">
       <button class="btn ghost" id="tuto-skip" onclick="closeTuto()">Passer</button>
       <button class="btn" id="tuto-prev" onclick="tutoGo(-1)">Précédent</button>
@@ -3112,41 +3108,20 @@ function updateLock() {
 let tutoOpen = false, tutoIdx = 0, tutoShown = false, tourTarget = null, tourTimer = null, tourStartTab = 'control', tourPvWas = null;
 const TOUR_TABS = ['control', 'lots', 'auth'];
 const TOUR_CHAPS = [['prep', 'Préparer'], ['jeu', 'Jouer'], ['fin', 'Compte']];
-/* log : étape réservée aux comptes connectés ; c : chapitre, tab : onglet, sel : élément montré (le premier visible), t : titre, h : explication, l : précisions */
+/* log : étape réservée aux comptes connectés ; c : chapitre, tab : onglet, sel : élément montré (le premier visible), t : titre, h : explication (une ou deux phrases courtes) */
 const TUTO_ALL = [
-  { c: 'prep', tab: 'control', sel: null, t: 'Bienvenue sur LotoMatic', h: "La visite suit l'ordre d'une soirée, en 3 chapitres. Cliquez un chapitre en haut de cette bulle pour y aller directement.",
-    l: ['<b>Préparer</b> : vos parties, les lots, les entractes', '<b>Jouer</b> : le tirage et l\'écran de salle', '<b>Compte</b> : vos informations et les réglages', 'Au clavier : flèches ← et → pour avancer, Échap pour fermer'] },
-  { log: 1, c: 'prep', tab: 'lots', sel: '#card-prog', t: 'Vos programmes', h: "Un programme contient toute une soirée : ses parties, ses entractes et ses messages. Vous pouvez en garder plusieurs.",
-    l: ['La liste permet de passer d\'un programme à l\'autre', '« Nouveau », « Renommer » et « Supprimer » gèrent les programmes', '« Recommencer la soirée » remet à zéro les numéros, les statistiques et l\'avancement. Vos parties sont conservées. Gardez le bouton appuyé pour confirmer'] },
-  { c: 'prep', tab: 'lots', sel: '#game-form-card', t: 'Créer une partie', h: "Choisissez le format, remplissez les lots, puis « Ajouter la partie ». Elle est numérotée toute seule.",
-    l: ['<b>Partie landaise</b> : 1 ligne, 2 lignes, puis carton plein, avec un lot pour chaque étape', '<b>Carton plein direct</b> : un seul lot', 'Lot : 2 lignes de 20 caractères au maximum', 'Donateur vide : c\'est le nom de l\'association qui s\'affiche', 'Photo du lot : avec le bouton, ou en glissant une image sur le lot'] },
-  { c: 'prep', tab: 'lots', sel: '#tour-pause-card', t: 'Prévoir un entracte', h: "Indiquez la durée et le message à afficher dans la salle, puis « Ajouter l'entracte ». Il se place à la fin du déroulé : déplacez-le ensuite où vous voulez." },
-  { c: 'prep', tab: 'lots', sel: '#card-cons', t: 'Lot de consolation', h: "Facultatif. Le même pour toutes les parties : il s'affiche en petit sous le lot, en cas d'égalité." },
-  { c: 'prep', tab: 'lots', sel: '#card-assoc', t: 'Nom et logo de l\'association', h: "Le nom s'affiche en bas de l'écran de salle. Le logo (image JPEG) s'affiche dans un cercle : vous le recadrez au moment de l'ajouter." },
-  { c: 'prep', tab: 'lots', sel: '#card-msgs', t: 'Messages d\'accueil et de fin', h: "Le message d'accueil reste affiché avec le boulier jusqu'au démarrage du loto. Le message de fin apparaît après le dernier lot." },
-  { c: 'prep', tab: 'lots', sel: '#program-drag-list', t: 'Le déroulé de la soirée', h: "Vos parties et vos entractes, dans l'ordre où ils seront joués. L'étiquette « En cours » montre où vous en êtes.",
-    l: ['Pour déplacer : glissez l\'élément à la souris, par la poignée au doigt, ou utilisez les flèches', 'Le crayon modifie, la croix supprime'] },
-  { log: 1, c: 'prep', tab: 'lots', sel: ['#tour-share-btn', '#share-bar'], t: 'Préparer à plusieurs', h: "« Partager » crée un lien. Toute personne qui l'ouvre et se connecte peut modifier les parties de ce programme. Vous pouvez voir qui a accès et retirer quelqu'un." },
-  { c: 'jeu', tab: 'control', sel: '#tour-settings', t: 'Choisir le style', h: "Le style change les couleurs de l'écran de salle, de la régie et des téléphones. Le décor de l'entracte prend aussi ses couleurs. Il y a des styles sombres, clairs et de fête." },
-  { c: 'jeu', tab: 'control', sel: '#tour-salle-card', t: 'L\'écran de salle', h: "« Ouvrir l'écran de salle » ouvre la fenêtre à glisser sur le vidéoprojecteur. L'aperçu juste en dessous montre ce que voit la salle.",
-    l: ['Plein écran : double-clic sur la fenêtre, ou touche F', 'Si rien ne s\'ouvre, autorisez les fenêtres pop-up pour ce site', '« Actualiser » si l\'affichage semble bloqué, « Fermer » en fin de soirée', 'Gardez toujours la régie ouverte : c\'est elle qui commande l\'écran'] },
-  { c: 'jeu', tab: 'control', sel: ['#tour-start-btn', '#tour-step-card'], t: 'Démarrer le loto', h: "Tant que le loto n'est pas démarré, la salle voit le message d'accueil. « Démarrer le loto » affiche la première partie. Tirer un premier numéro le démarre aussi." },
-  { c: 'jeu', tab: 'control', sel: ['#draw-mode-random-box', '#draw-mode-manual-box'], t: 'Tirer un numéro', h: "Il y a deux façons de tirer. Le bouton « Mode », plus bas dans ce cadre, passe de l'une à l'autre.",
-    l: ['<b>Tirage aléatoire</b> : le bouton ou la barre Espace tire un numéro pour vous', '<b>Votre boulier</b> : tapez le numéro sorti. Deux chiffres sont validés tout seuls, un seul chiffre avec Entrée'] },
-  { c: 'jeu', tab: 'control', sel: '#tour-undo', t: 'Corriger une erreur', h: "« Annuler » retire le dernier numéro. Pour un autre numéro, cliquez sa case dans le tableau de tirage : un clic l'ajoute, un autre clic le retire." },
-  { c: 'jeu', tab: 'control', sel: '#btn-check', t: 'Vérifier un gagnant', h: "Quelqu'un annonce un gain ? Appuyez ici. Le tirage est bloqué et la salle voit « Vérification en cours ».",
-    l: ['Tapez les numéros du carton : la régie répond Oui (sorti) ou Non', 'Appuyez de nouveau sur le bouton pour reprendre le tirage'] },
-  { c: 'jeu', tab: 'control', sel: '#tour-step-nav', t: 'Passer au lot suivant', h: "Le lot est gagné : « Suivante » passe de 1 ligne à 2 lignes, puis au carton plein, puis à la partie suivante. Les numéros déjà tirés restent affichés. « Précédente » revient en arrière." },
-  { c: 'jeu', tab: 'control', sel: '#tour-reset', t: 'Effacer entre deux parties', h: "Avant une nouvelle partie, « Tout effacer » vide le tableau de tirage. Gardez le bouton appuyé pour confirmer. Cette confirmation se règle dans les paramètres." },
-  { c: 'jeu', tab: 'control', sel: '#tour-step-card', t: 'Pendant l\'entracte', h: "Quand « Suivante » arrive sur un entracte, la salle voit votre message et un compte à rebours.",
-    l: ['À la fin du temps, la salle voit « La partie reprendra dans quelques instants ». Rien ne repart tout seul', '« Suivante » lance la partie d\'après, même avant la fin du temps', 'Après le dernier lot, « Suivante » affiche le message de fin'] },
-  { c: 'jeu', tab: 'control', sel: '#card-live', t: 'Le suivi sur téléphone', h: "Les spectateurs scannent le QR code de l'écran de salle et suivent les numéros en direct, sans application ni compte.",
-    l: ['Vous voyez ici combien de personnes sont connectées', 'Ils peuvent demander d\'aller plus ou moins vite, ou de parler plus ou moins fort. L\'interrupteur coupe ces demandes', 'Vous pouvez leur proposer 3 documents (PDF ou JPEG), par exemple les tarifs de la buvette'] },
-  { c: 'fin', tab: 'auth', sel: ['#auth-out', '#auth-visitor'], t: 'Votre compte', h: "Tout est enregistré automatiquement sur votre compte, et vous le retrouvez sur vos autres appareils. La coche en haut de la page indique que c'est enregistré.",
-    l: ['« Mon profil », juste en dessous, sert à changer votre nom et votre téléphone', 'En mode visiteur, rien n\'est enregistré'] },
-  { c: 'fin', tab: 'auth', sel: '#btn-settings', t: 'Les paramètres', h: "La roue dentée ouvre les réglages depuis tous les onglets. Ils ne changent que la régie.",
-    l: ['Confirmation avant « Tout effacer »', 'Barre Espace pour tirer un numéro', 'Texte plus grand', 'Bip ou annonce à voix haute à chaque numéro'] },
-  { c: 'fin', tab: 'auth', sel: '#btn-help', t: 'C\'est à vous !', h: "Le bouton « ? », à côté du logo, relance cette visite quand vous voulez. Avant le grand jour, faites un essai avec l'écran de salle ouvert. Bonne soirée !" }
+  { c: 'prep', tab: 'lots', sel: '#game-form-card', t: 'Créer une partie', h: "Choisissez le format, écrivez les lots, puis « Ajouter la partie ». Vous pouvez mettre une photo." },
+  { c: 'prep', tab: 'lots', sel: '#tour-pause-card', t: 'Prévoir un entracte', h: "Une durée, un message, et c'est ajouté à la soirée." },
+  { c: 'prep', tab: 'lots', sel: '#program-drag-list', t: 'Ranger la soirée', h: "Glissez les parties et les entractes pour changer l'ordre." },
+  { log: 1, c: 'prep', tab: 'lots', sel: ['#tour-share-btn', '#share-bar'], t: 'Préparer à plusieurs', h: "Envoyez ce lien pour que d'autres modifient les parties avec vous." },
+  { c: 'jeu', tab: 'control', sel: '#tour-salle-card', t: 'L\'écran de salle', h: "Ouvrez-le et glissez-le sur le vidéoprojecteur. Double-clic pour le plein écran." },
+  { c: 'jeu', tab: 'control', sel: ['#draw-mode-random-box', '#draw-mode-manual-box'], t: 'Tirer un numéro', h: "Le site tire pour vous, ou vous tapez le numéro de votre boulier : changez avec « Mode »." },
+  { c: 'jeu', tab: 'control', sel: '#tour-undo', t: 'Corriger une erreur', h: "« Annuler » retire le dernier numéro. Pour un autre, cliquez sa case dans le tableau." },
+  { c: 'jeu', tab: 'control', sel: '#btn-check', t: 'Vérifier un gagnant', h: "Tapez les numéros du carton : le site dit s'ils sont sortis." },
+  { c: 'jeu', tab: 'control', sel: '#tour-step-nav', t: 'Lot gagné ?', h: "« Suivante » passe au lot d'après, à la partie d'après ou à l'entracte." },
+  { c: 'jeu', tab: 'control', sel: '#card-live', t: 'Suivi sur téléphone', h: "Les joueurs scannent le QR code de l'écran de salle pour suivre en direct." },
+  { c: 'fin', tab: 'auth', sel: '#btn-settings', t: 'Les paramètres', h: "Son, texte plus grand, barre Espace : tout est derrière la roue dentée." },
+  { c: 'fin', tab: 'auth', sel: '#btn-help', t: 'C\'est à vous !', h: "Le « ? » relance cette visite quand vous voulez. Bonne soirée !" }
 ];
 let TUTO = TUTO_ALL;
 function activeTabId() { const a = document.querySelector('.tab-content.active'); return a ? a.id.replace('tab-', '') : 'control'; }
@@ -3199,10 +3174,10 @@ function renderTuto() {
   tourTab(st.tab); showPreview(!!st.pv, true);
   tourTarget = tourPick(st.sel);
   $('tuto-page').innerHTML = TOUR_CHAPS.map(([id, n]) => '<button type="button" class="tour-chap' + (id === st.c ? ' on' : '') + '" data-c="' + id + '"' + (id === st.c ? ' aria-current="step"' : '') + '>' + n + '</button>').join('');
-  $('tuto-page').querySelectorAll('button').forEach(b => b.onclick = () => { const n = TUTO.findIndex((x, k) => x.c === b.dataset.c && (k || tutoIdx)); tutoIdx = n - 1; tutoGo(1); });
+  $('tuto-page').querySelectorAll('button').forEach(b => b.onclick = () => { const n = TUTO.findIndex(x => x.c === b.dataset.c); tutoIdx = n - 1; tutoGo(1); });
   $('tuto-step').textContent = (tutoIdx + 1) + ' sur ' + TUTO.length;
   $('tuto-bar').style.width = ((tutoIdx + 1) / TUTO.length * 100) + '%';
-  $('tuto-title').textContent = st.t; $('tuto-body').textContent = st.h; $('tuto-list').innerHTML = (st.l || []).map(x => '<li>' + x + '</li>').join(''); $('tuto-list').style.display = st.l ? '' : 'none'; $('tour-bubble').scrollTop = 0;
+  $('tuto-title').textContent = st.t; $('tuto-body').textContent = st.h;
   $('tuto-prev').style.visibility = tutoIdx === 0 ? 'hidden' : 'visible';
   $('tuto-skip').style.display = last ? 'none' : '';
   $('tuto-next').textContent = last ? 'Terminer' : 'Suivant';
