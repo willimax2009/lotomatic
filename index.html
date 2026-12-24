@@ -91,6 +91,7 @@ button,input,select{font-family:inherit;font-size:inherit}
 @media(max-width:520px){.lot-row{grid-template-columns:1fr}}
 .btn.small{height:34px;padding:0 10px;width:auto;font-size:.88rem}
 .game-item.editing{outline:2px solid var(--brass)}
+@media(max-width:600px){.game-item{flex-wrap:wrap}.game-item .item-body{flex:1 1 calc(100% - 40px)}.game-item [data-a=edit]{margin-left:auto}}
 
 /* EN-TETE SUR TELEPHONE : rien ne doit dépasser de l'écran */
 .tabs{max-width:100%;overflow-x:auto}
@@ -137,6 +138,15 @@ html.salle #settings-card{display:none}
 .tour-bar i{display:block;height:100%;background:var(--pine);transition:width .25s}
 .tour-bubble h2{font-size:1.1rem;margin-bottom:6px;color:var(--pine-t)}
 .tour-bubble p{line-height:1.45}
+.tour-bubble ul{margin:10px 0 0;padding-left:18px;font-size:.92rem;line-height:1.45}
+.tour-bubble li+li{margin-top:5px}
+.tour-bubble li::marker{color:var(--brass)}
+@media(max-width:700px){html.tour-on body{padding-bottom:75vh}}
+#tuto-page{display:flex;gap:4px;margin-left:-8px}
+#tuto-step{white-space:nowrap;align-self:center}
+.tour-chap{border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-weight:600;padding:5px 9px;cursor:pointer}
+.tour-chap:hover{color:var(--ink)}
+.tour-chap.on{background:color-mix(in srgb,var(--brass),transparent 78%);color:var(--ink)}
 .tour-nav{display:flex;gap:8px;margin-top:14px}
 .tour-nav .btn{width:auto;flex:1;height:38px;padding:0 10px}
 
@@ -206,7 +216,6 @@ html.salle .topbar,html.salle .main-container{display:none}
 .pause-screen{display:none;position:absolute;inset:0;background:inherit;z-index:99;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
 .pause-screen.active{display:flex}
 /* DÉCORS : entracte (discret, aux couleurs du style), page de connexion et onglet Compte */
-.c3d{position:absolute;inset:0;width:100%;height:100%;display:block;animation:c3dIn 1.2s ease-out}
 @keyframes c3dIn{from{opacity:0}}
 .pause-screen>:not(.pause-3d){position:relative;z-index:1}
 .pause-3d{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;-webkit-mask-image:linear-gradient(transparent 25%,#000 70%);mask-image:linear-gradient(transparent 25%,#000 70%)}
@@ -490,7 +499,8 @@ html.big-text{font-size:18px}
 .wl-assoc{font-size:clamp(1.1rem,3.2vh,2rem);opacity:.8}
 .welcome-screen>:not(.wl-3d){position:relative;z-index:1}
 .wl-3d{position:absolute;inset:0;z-index:0;pointer-events:none}
-.wl-3d img{display:block;width:100%;height:100%;object-fit:cover}
+.wl-3d>*,.pause-3d>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;animation:c3dIn .8s ease-out}
+.wl-3d>*{object-position:80% 50%}
 .welcome-screen.has-3d{align-items:flex-start;text-align:left;padding:0 52% 0 5.5%}
 .has-3d .wl-title{font-size:clamp(2rem,6.6vh,4.8rem);text-wrap:balance;overflow-wrap:anywhere}
 .has-3d .pause-qr{justify-content:flex-start;text-align:left}
@@ -537,7 +547,6 @@ html.big-text{font-size:18px}
 .pv-card{position:relative;margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:block;width:auto;box-shadow:none;background:var(--card)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div id="login3d" aria-hidden="true"></div>
@@ -798,7 +807,7 @@ html.big-text{font-size:18px}
     <button class="btn" onclick="saveProfile()">Enregistrer mon profil</button>
   </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.3</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.4</div>
 </div></div>
 </div>
 
@@ -838,6 +847,7 @@ html.big-text{font-size:18px}
     <div class="tour-bar"><i id="tuto-bar"></i></div>
     <h2 id="tuto-title"></h2>
     <p id="tuto-body"></p>
+    <ul id="tuto-list"></ul>
     <div class="tour-nav">
       <button class="btn ghost" id="tuto-skip" onclick="closeTuto()">Passer</button>
       <button class="btn" id="tuto-prev" onclick="tutoGo(-1)">Précédent</button>
@@ -1635,18 +1645,23 @@ const IS_SALLE = location.hash === '#salle';
 const bc = (() => { try { return new BroadcastChannel('lotomatic'); } catch (e) { return null; } })();
 let projLegacy = false;
 
-/* ===== DÉCORS EN 3D (decor3d.js, chargé seulement quand il sert ; sans lui, les fonds habituels restent) ===== */
-let decorMod = null, loginDecorOn = '';
-const decor3d = () => decorMod || (decorMod = import('./decor3d.js?v=1.6.3').catch(() => null));
-/* Écran de salle : « host » reçoit le décor « id » tant que « theme » n'est pas vide */
+/* ===== DÉCORS (dossier media) : images et vidéos transparentes, préparées d'avance, posées sur les couleurs du style ===== */
+let loginDecorOn = '';
+/* Écran de salle et aperçu : « host » reçoit le décor « id » (boulier à l'accueil, table garnie à l'entracte) tant que « theme » n'est pas vide.
+   L'aperçu de la régie n'a que l'image fixe ; l'écran de salle ajoute la vidéo (boulier qui tourne, vapeur du café) */
 function roomDecor(host, id, theme) {
   if (!host) return;
   if (theme && id === 'boulier' && ((!IS_SALLE && innerWidth <= 900) || host.clientWidth < host.clientHeight * 1.1 || !host.clientWidth)) theme = '';   // pas la place : accueil centré habituel
+  if (theme) theme = themeDef(theme).id;
   if ((host.dataset.th || '') === theme) return;
-  host.dataset.th = theme;
-  if (!theme) { host.parentNode.classList.remove('has-3d'); if (decorMod) decorMod.then(m => { if (m && !host.dataset.th) m.hide(host); }); if (id === 'boulier') host.replaceChildren(); return; }
-  if (!IS_SALLE && id === 'boulier') { host.innerHTML = '<img alt="" src="media/boulier.webp?v=1">'; host.parentNode.classList.add('has-3d'); return; }   // aperçu de la régie : simple image, l'animation est sur l'écran de salle
-  decor3d().then(m => m && host.dataset.th === theme && m.show(id, host, themeDef(theme), !IS_SALLE)).then(ok => { if (ok && host.dataset.th) host.parentNode.classList.add('has-3d'); }).catch(() => {});
+  const old = host.dataset.th; host.dataset.th = theme;
+  if (theme && old && id === 'boulier') return;                        // même boulier pour tous les styles
+  host.querySelectorAll('video').forEach(v => v.pause()); host.replaceChildren(); host.parentNode.classList.toggle('has-3d', !!theme);
+  if (!theme) return;
+  const im = new Image(); im.alt = ''; im.src = 'media/' + (id === 'boulier' ? id : id + '-' + theme) + '.webp?v=2'; host.appendChild(im);
+  if (!IS_SALLE || DECOR_STILL) return;
+  const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.disablePictureInPicture = true; v.src = 'media/' + (id === 'boulier' ? id : 'vapeur') + '.webm?v=2'; v.style.opacity = 0; host.appendChild(v);
+  v.play().then(() => { v.style.opacity = 1; if (id === 'boulier') im.remove(); }).catch(() => v.remove());
 }
 /* Cartons, boules et jetons (ordinateur seulement) : des vidéos transparentes (dossier media) posées sur les couleurs du style.
    Connexion : boucle ; connexion réussie : envol ; onglet Compte : tout reste figé en l'air ; déconnexion : retour sur la table */
@@ -1948,7 +1963,7 @@ function initSalle() {
   document.documentElement.classList.add('salle');
   ['preview-card', 'tuto'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });   // éléments de la régie : inutiles ici (et même identifiants)
   document.title = 'LotoMatic - Écran de salle';
-  setTimeout(decor3d, 3000);                                          // prêt d'avance, même si internet coupe ensuite
+  setTimeout(() => { new Image().src = 'media/entracte-' + themeDef(st ? st.theme : currentTheme).id + '.webp?v=2'; if (!DECOR_STILL) fetch('media/vapeur.webm?v=2').catch(() => {}); }, 3000);   // décor de l'entracte prêt d'avance
   const toggleFs = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
   document.addEventListener('dblclick', toggleFs);
   document.addEventListener('keydown', e => { if (e.key === 'f' || e.key === 'F') toggleFs(); });
@@ -3096,17 +3111,44 @@ function updateLock() {
 /* ---------- VISITE GUIDÉE (flèche + explication, élément par élément) ---------- */
 let tutoOpen = false, tutoIdx = 0, tutoShown = false, tourTarget = null, tourTimer = null, tourStartTab = 'control', tourPvWas = null;
 const TOUR_TABS = ['control', 'lots', 'auth'];
-const TOUR_PAGES = { control: 'Onglet Tirage', lots: 'Onglet Mes parties', auth: 'Onglet Compte' };
-const TUTO = [
-  { tab: 'control', sel: null, t: 'Bienvenue sur LotoMatic', h: "Une visite rapide de l'essentiel, en 8 étapes. « Suivant » (ou la touche →) pour avancer, « Passer » pour fermer. Le bouton « ? » la relance à tout moment." },
-  { tab: 'control', sel: ['#draw-mode-random-box .btn', '#draw-mode-manual-box'], t: 'Tirer un numéro', h: "En mode boulier, tapez le numéro : 2 chiffres sont validés tout seuls, 1 chiffre avec Entrée. En mode aléatoire, ce bouton (ou la barre Espace) tire pour vous. Une erreur ? Cliquez la case dans le tableau, ou « Annuler »." },
-  { tab: 'control', sel: '#btn-check', t: 'Vérifier un gagnant', h: "Quelqu'un annonce un gain : appuyez ici. Le tirage est bloqué et « Vérification en cours » s'affiche dans la salle. Tapez les numéros du carton : la régie répond Oui (sorti) ou Non. Appuyez de nouveau pour reprendre." },
-  { tab: 'control', sel: '#tour-step-nav', t: 'Passer au lot suivant', h: "« Suivante » enchaîne 1 ligne, 2 lignes, carton plein, puis la partie suivante ou l'entracte. « Précédente » revient en arrière." },
-  { tab: 'control', sel: '#tour-open-salle', t: "L'écran de salle", h: "Ouvre la fenêtre à mettre sur le vidéoprojecteur (double-clic pour le plein écran). L'aperçu dans la régie montre la même chose, avec le QR code pour suivre sur téléphone." },
-  { tab: 'lots', sel: '#lots-fields', t: 'Créer une partie', h: "Écrivez les lots, leurs donateurs et ajoutez une photo si vous voulez (bouton ou glisser une image). Puis « Ajouter la partie » : elle se numérote toute seule." },
-  { tab: 'lots', sel: '#program-drag-list', t: 'Le déroulé de la soirée', h: "Vos parties et entractes, dans l'ordre. Modifier, déplacer avec les flèches ou la poignée, supprimer avec la croix." },
-  { tab: 'auth', sel: '#btn-help', t: 'Besoin d\'aide ?', h: "Tout est enregistré sur votre compte automatiquement. Le bouton « ? » relance cette visite quand vous voulez. Bonne soirée !" }
+const TOUR_CHAPS = [['prep', 'Préparer'], ['jeu', 'Jouer'], ['fin', 'Compte']];
+/* log : étape réservée aux comptes connectés ; c : chapitre, tab : onglet, sel : élément montré (le premier visible), t : titre, h : explication, l : précisions */
+const TUTO_ALL = [
+  { c: 'prep', tab: 'control', sel: null, t: 'Bienvenue sur LotoMatic', h: "La visite suit l'ordre d'une soirée, en 3 chapitres. Cliquez un chapitre en haut de cette bulle pour y aller directement.",
+    l: ['<b>Préparer</b> : vos parties, les lots, les entractes', '<b>Jouer</b> : le tirage et l\'écran de salle', '<b>Compte</b> : vos informations et les réglages', 'Au clavier : flèches ← et → pour avancer, Échap pour fermer'] },
+  { log: 1, c: 'prep', tab: 'lots', sel: '#card-prog', t: 'Vos programmes', h: "Un programme contient toute une soirée : ses parties, ses entractes et ses messages. Vous pouvez en garder plusieurs.",
+    l: ['La liste permet de passer d\'un programme à l\'autre', '« Nouveau », « Renommer » et « Supprimer » gèrent les programmes', '« Recommencer la soirée » remet à zéro les numéros, les statistiques et l\'avancement. Vos parties sont conservées. Gardez le bouton appuyé pour confirmer'] },
+  { c: 'prep', tab: 'lots', sel: '#game-form-card', t: 'Créer une partie', h: "Choisissez le format, remplissez les lots, puis « Ajouter la partie ». Elle est numérotée toute seule.",
+    l: ['<b>Partie landaise</b> : 1 ligne, 2 lignes, puis carton plein, avec un lot pour chaque étape', '<b>Carton plein direct</b> : un seul lot', 'Lot : 2 lignes de 20 caractères au maximum', 'Donateur vide : c\'est le nom de l\'association qui s\'affiche', 'Photo du lot : avec le bouton, ou en glissant une image sur le lot'] },
+  { c: 'prep', tab: 'lots', sel: '#tour-pause-card', t: 'Prévoir un entracte', h: "Indiquez la durée et le message à afficher dans la salle, puis « Ajouter l'entracte ». Il se place à la fin du déroulé : déplacez-le ensuite où vous voulez." },
+  { c: 'prep', tab: 'lots', sel: '#card-cons', t: 'Lot de consolation', h: "Facultatif. Le même pour toutes les parties : il s'affiche en petit sous le lot, en cas d'égalité." },
+  { c: 'prep', tab: 'lots', sel: '#card-assoc', t: 'Nom et logo de l\'association', h: "Le nom s'affiche en bas de l'écran de salle. Le logo (image JPEG) s'affiche dans un cercle : vous le recadrez au moment de l'ajouter." },
+  { c: 'prep', tab: 'lots', sel: '#card-msgs', t: 'Messages d\'accueil et de fin', h: "Le message d'accueil reste affiché avec le boulier jusqu'au démarrage du loto. Le message de fin apparaît après le dernier lot." },
+  { c: 'prep', tab: 'lots', sel: '#program-drag-list', t: 'Le déroulé de la soirée', h: "Vos parties et vos entractes, dans l'ordre où ils seront joués. L'étiquette « En cours » montre où vous en êtes.",
+    l: ['Pour déplacer : glissez l\'élément à la souris, par la poignée au doigt, ou utilisez les flèches', 'Le crayon modifie, la croix supprime'] },
+  { log: 1, c: 'prep', tab: 'lots', sel: ['#tour-share-btn', '#share-bar'], t: 'Préparer à plusieurs', h: "« Partager » crée un lien. Toute personne qui l'ouvre et se connecte peut modifier les parties de ce programme. Vous pouvez voir qui a accès et retirer quelqu'un." },
+  { c: 'jeu', tab: 'control', sel: '#tour-settings', t: 'Choisir le style', h: "Le style change les couleurs de l'écran de salle, de la régie et des téléphones. Le décor de l'entracte prend aussi ses couleurs. Il y a des styles sombres, clairs et de fête." },
+  { c: 'jeu', tab: 'control', sel: '#tour-salle-card', t: 'L\'écran de salle', h: "« Ouvrir l'écran de salle » ouvre la fenêtre à glisser sur le vidéoprojecteur. L'aperçu juste en dessous montre ce que voit la salle.",
+    l: ['Plein écran : double-clic sur la fenêtre, ou touche F', 'Si rien ne s\'ouvre, autorisez les fenêtres pop-up pour ce site', '« Actualiser » si l\'affichage semble bloqué, « Fermer » en fin de soirée', 'Gardez toujours la régie ouverte : c\'est elle qui commande l\'écran'] },
+  { c: 'jeu', tab: 'control', sel: ['#tour-start-btn', '#tour-step-card'], t: 'Démarrer le loto', h: "Tant que le loto n'est pas démarré, la salle voit le message d'accueil. « Démarrer le loto » affiche la première partie. Tirer un premier numéro le démarre aussi." },
+  { c: 'jeu', tab: 'control', sel: ['#draw-mode-random-box', '#draw-mode-manual-box'], t: 'Tirer un numéro', h: "Il y a deux façons de tirer. Le bouton « Mode », plus bas dans ce cadre, passe de l'une à l'autre.",
+    l: ['<b>Tirage aléatoire</b> : le bouton ou la barre Espace tire un numéro pour vous', '<b>Votre boulier</b> : tapez le numéro sorti. Deux chiffres sont validés tout seuls, un seul chiffre avec Entrée'] },
+  { c: 'jeu', tab: 'control', sel: '#tour-undo', t: 'Corriger une erreur', h: "« Annuler » retire le dernier numéro. Pour un autre numéro, cliquez sa case dans le tableau de tirage : un clic l'ajoute, un autre clic le retire." },
+  { c: 'jeu', tab: 'control', sel: '#btn-check', t: 'Vérifier un gagnant', h: "Quelqu'un annonce un gain ? Appuyez ici. Le tirage est bloqué et la salle voit « Vérification en cours ».",
+    l: ['Tapez les numéros du carton : la régie répond Oui (sorti) ou Non', 'Appuyez de nouveau sur le bouton pour reprendre le tirage'] },
+  { c: 'jeu', tab: 'control', sel: '#tour-step-nav', t: 'Passer au lot suivant', h: "Le lot est gagné : « Suivante » passe de 1 ligne à 2 lignes, puis au carton plein, puis à la partie suivante. Les numéros déjà tirés restent affichés. « Précédente » revient en arrière." },
+  { c: 'jeu', tab: 'control', sel: '#tour-reset', t: 'Effacer entre deux parties', h: "Avant une nouvelle partie, « Tout effacer » vide le tableau de tirage. Gardez le bouton appuyé pour confirmer. Cette confirmation se règle dans les paramètres." },
+  { c: 'jeu', tab: 'control', sel: '#tour-step-card', t: 'Pendant l\'entracte', h: "Quand « Suivante » arrive sur un entracte, la salle voit votre message et un compte à rebours.",
+    l: ['À la fin du temps, la salle voit « La partie reprendra dans quelques instants ». Rien ne repart tout seul', '« Suivante » lance la partie d\'après, même avant la fin du temps', 'Après le dernier lot, « Suivante » affiche le message de fin'] },
+  { c: 'jeu', tab: 'control', sel: '#card-live', t: 'Le suivi sur téléphone', h: "Les spectateurs scannent le QR code de l'écran de salle et suivent les numéros en direct, sans application ni compte.",
+    l: ['Vous voyez ici combien de personnes sont connectées', 'Ils peuvent demander d\'aller plus ou moins vite, ou de parler plus ou moins fort. L\'interrupteur coupe ces demandes', 'Vous pouvez leur proposer 3 documents (PDF ou JPEG), par exemple les tarifs de la buvette'] },
+  { c: 'fin', tab: 'auth', sel: ['#auth-out', '#auth-visitor'], t: 'Votre compte', h: "Tout est enregistré automatiquement sur votre compte, et vous le retrouvez sur vos autres appareils. La coche en haut de la page indique que c'est enregistré.",
+    l: ['« Mon profil », juste en dessous, sert à changer votre nom et votre téléphone', 'En mode visiteur, rien n\'est enregistré'] },
+  { c: 'fin', tab: 'auth', sel: '#btn-settings', t: 'Les paramètres', h: "La roue dentée ouvre les réglages depuis tous les onglets. Ils ne changent que la régie.",
+    l: ['Confirmation avant « Tout effacer »', 'Barre Espace pour tirer un numéro', 'Texte plus grand', 'Bip ou annonce à voix haute à chaque numéro'] },
+  { c: 'fin', tab: 'auth', sel: '#btn-help', t: 'C\'est à vous !', h: "Le bouton « ? », à côté du logo, relance cette visite quand vous voulez. Avant le grand jour, faites un essai avec l'écran de salle ouvert. Bonne soirée !" }
 ];
+let TUTO = TUTO_ALL;
 function activeTabId() { const a = document.querySelector('.tab-content.active'); return a ? a.id.replace('tab-', '') : 'control'; }
 function tourTab(id) {
   if ($('tab-' + id).classList.contains('active')) return;
@@ -3138,9 +3180,9 @@ function placeTour() {
   const room = { bottom: vh - r.bottom - P, top: r.top - P, right: vw - r.right - P, left: r.left - P };
   const need = { bottom: bh + A + G + M, top: bh + A + G + M, right: bw + A + G + M, left: bw + A + G + M };
   const place = (vw < 700 ? ['bottom', 'top'] : ['bottom', 'top', 'right', 'left']).find(p => room[p] >= need[p]);
-  if (!place) {                                                      // cible très grande : bulle en bas de l'écran
+  if (!place) {                                                      // cible très grande : bulle en bas de l'écran, à droite sur ordinateur
     arrow.style.display = 'none';
-    bub.style.left = Math.max(M, (vw - bw) / 2) + 'px'; bub.style.top = Math.max(M, vh - bh - M) + 'px'; return;
+    bub.style.left = Math.max(M, vw < 700 ? (vw - bw) / 2 : vw - bw - M) + 'px'; bub.style.top = Math.max(M, vh - bh - M) + 'px'; return;
   }
   arrow.style.display = '';
   let ax, ay, bx, by, rot, vx = 0, vy = 0;
@@ -3156,29 +3198,33 @@ function renderTuto() {
   const st = TUTO[tutoIdx], last = tutoIdx === TUTO.length - 1;
   tourTab(st.tab); showPreview(!!st.pv, true);
   tourTarget = tourPick(st.sel);
-  $('tuto-page').textContent = TOUR_PAGES[st.tab];
-  $('tuto-step').textContent = 'Étape ' + (tutoIdx + 1) + ' sur ' + TUTO.length;
+  $('tuto-page').innerHTML = TOUR_CHAPS.map(([id, n]) => '<button type="button" class="tour-chap' + (id === st.c ? ' on' : '') + '" data-c="' + id + '"' + (id === st.c ? ' aria-current="step"' : '') + '>' + n + '</button>').join('');
+  $('tuto-page').querySelectorAll('button').forEach(b => b.onclick = () => { const n = TUTO.findIndex((x, k) => x.c === b.dataset.c && (k || tutoIdx)); tutoIdx = n - 1; tutoGo(1); });
+  $('tuto-step').textContent = (tutoIdx + 1) + ' sur ' + TUTO.length;
   $('tuto-bar').style.width = ((tutoIdx + 1) / TUTO.length * 100) + '%';
-  $('tuto-title').textContent = st.t; $('tuto-body').textContent = st.h;
+  $('tuto-title').textContent = st.t; $('tuto-body').textContent = st.h; $('tuto-list').innerHTML = (st.l || []).map(x => '<li>' + x + '</li>').join(''); $('tuto-list').style.display = st.l ? '' : 'none'; $('tour-bubble').scrollTop = 0;
   $('tuto-prev').style.visibility = tutoIdx === 0 ? 'hidden' : 'visible';
   $('tuto-skip').style.display = last ? 'none' : '';
   $('tuto-next').textContent = last ? 'Terminer' : 'Suivant';
   if (tourTarget && !tourTarget.closest('.pv-card')) tourTarget.scrollIntoView({ block: 'center', inline: 'nearest' });
-  placeTour(); requestAnimationFrame(placeTour);
+  placeTour();
+  if (tourTarget && $('tour-arrow').style.display === 'none') { scrollBy(0, tourTarget.getBoundingClientRect().top - 84); placeTour(); }   // pas la place à côté : le haut de la cible reste visible
+  requestAnimationFrame(placeTour);
   try { $('tuto-next').focus({ preventScroll: true }); } catch (e) {}
 }
 function openTuto() {
   if (tutoOpen) return;
   toggleSettings(false);
   tourStartTab = activeTabId(); tourPvWas = previewOn; tutoIdx = 0; tutoOpen = true;
-  const root = $('tuto'); root.classList.add('open', 'still');
+  TUTO = TUTO_ALL.filter(x => !x.log || (auth && !visitor));
+  const root = $('tuto'); root.classList.add('open', 'still'); document.documentElement.classList.add('tour-on');
   renderTuto();
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('still')));
   clearInterval(tourTimer); tourTimer = setInterval(placeTour, 120);
 }
 function closeTuto() {
   tutoOpen = false; clearInterval(tourTimer); tourTarget = null;
-  $('tuto').classList.remove('open'); store.set('lm_tuto_done', '1');
+  $('tuto').classList.remove('open'); document.documentElement.classList.remove('tour-on'); store.set('lm_tuto_done', '1');
   if (tourPvWas !== null) { showPreview(tourPvWas, true); tourPvWas = null; }
   tourTab(tourStartTab);
 }
@@ -3198,7 +3244,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') { e.preventDefault(); tutoGo(1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); tutoGo(-1); }
   else if (e.key === 'Tab') {                                        // le clavier reste dans la bulle
-    const f = [...document.querySelectorAll('#tuto .tour-nav .btn')].filter(x => x.offsetParent !== null && x.style.visibility !== 'hidden');
+    const f = [...document.querySelectorAll('#tuto .tour-chap, #tuto .tour-nav .btn')].filter(x => x.offsetParent !== null && x.style.visibility !== 'hidden');
     const i = f.indexOf(document.activeElement);
     if (!f.length) return;
     e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
@@ -3386,10 +3432,6 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
   hold(eveningBtn, 1200, () => true, () => {
     const c = window.confirm; window.confirm = () => true; try { newEvening(); } finally { window.confirm = c; }
   });
-  if (typeof TUTO !== 'undefined' && Array.isArray(TUTO)) {
-    const s = TUTO.find(x => x.sel === '#tour-reset');
-    if (s) s.h = "Remet le tirage à zéro pour une nouvelle partie. Maintenez le bouton appuyé pour confirmer (réglable dans Compte, Paramètres).";
-  }
 
   /* 3. Bouton magnétique (souris uniquement) */
   const big = document.querySelector('#draw-mode-random-box .btn.big');
