@@ -1,4 +1,4 @@
-// LotoMatic : décors en 3D (three.js). Chargé seulement quand il sert : page de connexion et entracte.
+// LotoMatic : décors en 3D (three.js). Chargé seulement quand il sert : page de connexion, accueil et entracte.
 // Si le fichier, internet ou la carte graphique manquent, le site garde simplement ses fonds habituels.
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
@@ -207,6 +207,59 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), TAU = Math.PI * 2;
 const sphere = (r, d = 64) => new THREE.SphereGeometry(r, d, d / 2);
 const rbox = (w, h, d, r = 0.05) => new RoundedBoxGeometry(w, h, d, 6, r);
 
+/* ================= Accueil : le boulier ================= */
+function boulier() {
+  const scene = makeStage({ inner: '#123f55', outer: '#020b14', center: [0.64, 0.6], reflect: 0.6, light: { pos: [-4, 10, 6.5], power: 330 } });
+  const g = new THREE.Group(); scene.add(g); g.rotation.y = -0.42;
+  const brass = mat.brass({ roughness: 0.2 }), wood = walnut([1, 1]), C = V(0, 2.42, 0), R = 1.55, r = 0.205;
+  // socle et montants
+  mesh(rbox(5, 0.3, 2.5, 0.09), wood, g, [0, 0.15, 0]); mesh(rbox(4.7, 0.12, 2.2, 0.05), wood, g, [0, 0.35, 0]);
+  contact(g, 0, 0, 6.6, 4, 0.9);
+  const post = turned([[0.34, 0, 1], [0.34, 0.08, 1], [0.27, 0.12], [0.16, 0.24], [0.13, 0.4], [0.17, 0.52], [0.11, 0.64], [0.085, 1.1], [0.1, 1.5], [0.15, 1.62], [0.1, 1.74], [0.09, 1.85, 1], [0, 1.85]], 48);
+  for (const s of [-1, 1]) { mesh(post, brass, g, [s * 2.05, 0.41, 0]); mesh(sphere(0.21, 48), brass, g, [s * 2.05, C.y, 0]); }
+  // cage
+  const cage = new THREE.Group(); cage.position.copy(C); g.add(cage);
+  for (let i = 0; i < 13; i++) mesh(new THREE.TorusGeometry(R, 0.017, 10, 140), brass, cage, null, [i * Math.PI / 13, 0, 0]);
+  for (const a of [-1.15, -0.8, -0.4, 0, 0.4, 0.8, 1.15]) mesh(new THREE.TorusGeometry(R * Math.cos(a), a ? 0.017 : 0.034, 10, 140), brass, cage, [R * Math.sin(a), 0, 0], [0, Math.PI / 2, 0]);
+  for (const s of [-1, 1]) mesh(turned([[0, -0.06], [0.36, -0.06, 1], [0.38, 0, 1], [0.3, 0.05], [0.16, 0.09], [0.1, 0.2], [0.09, 0.5, 1], [0, 0.5]], 48), brass, cage, [s * (R - 0.02), 0, 0], [0, 0, -s * Math.PI / 2]);
+  // manivelle
+  const crank = new THREE.Group(); crank.position.set(2.35, C.y, 0); g.add(crank);
+  mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.4, 24), brass, crank, [0, 0, 0], [0, 0, Math.PI / 2]);
+  mesh(rbox(0.08, 0.85, 0.15, 0.035), brass, crank, [0.18, -0.36, 0]);
+  mesh(turned([[0, 0], [0.06, 0, 1], [0.075, 0.1], [0.12, 0.3], [0.1, 0.46], [0, 0.52]], 32), wood, crank, [0.2, -0.7, 0], [0, 0, -Math.PI / 2]);
+  // rampe avec les dernières boules sorties
+  for (const z of [0.86, 1.14]) mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.6, 16), brass, g, [0, 0.5, z], [0, 0, Math.PI / 2]);
+  for (const s of [-1, 1]) for (const z of [0.86, 1.14]) mesh(sphere(0.045, 24), brass, g, [s * 1.3, 0.5, z]);
+  [[7, 0], [58, 4], [23, 2], [81, 3]].forEach(([n, c], i) => mesh(sphere(r, 48), ballMaterial(n, BALLS[c]), g, [-0.95 + i * 0.43, 0.655, 1], [-0.25, 0.38, [0.1, -0.2, 0.15, -0.08][i]]));
+  // boules et physique
+  const rand = rng(5), balls = [], geo = sphere(r, 40);
+  for (let i = 0; i < 42; i++) {
+    const b = mesh(geo, ballMaterial(1 + ((i * 37) % 90), BALLS[i % 6], {}), g), a = rand() * TAU, d = rand() * 0.9;
+    b.userData = { p: V(Math.cos(a) * d, -0.9 + rand() * 1.6, Math.sin(a) * d), v: V(0, 0, 0) }; b.quaternion.setFromEuler(new THREE.Euler(rand() * 6, rand() * 6, rand() * 6)); balls.push(b);
+  }
+  const N = V(), S = V(), Q = new THREE.Quaternion(), W = V(), lim = R - r - 0.02; let ang = 0;
+  function step(h, om) {
+    for (const b of balls) { const { p, v } = b.userData; v.y -= 9.8 * h; v.multiplyScalar(1 - 0.12 * h); p.addScaledVector(v, h); }
+    for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+      const A = balls[i].userData, B = balls[j].userData; N.subVectors(B.p, A.p); const d2 = N.lengthSq(); if (d2 > 4 * r * r || d2 < 1e-9) continue;
+      const d = Math.sqrt(d2); N.multiplyScalar(1 / d); const push = (2 * r - d) * 0.5; A.p.addScaledVector(N, -push); B.p.addScaledVector(N, push);
+      const rel = S.subVectors(B.v, A.v).dot(N); if (rel < 0) { const k = -rel * 0.5 * 1.45; A.v.addScaledVector(N, -k); B.v.addScaledVector(N, k); }
+    }
+    for (const b of balls) {
+      const { p, v } = b.userData, d = p.length(); if (d < lim) continue;
+      N.copy(p).multiplyScalar(1 / d); p.copy(N).multiplyScalar(lim); const vn = v.dot(N); if (vn > 0) v.addScaledVector(N, -vn * 1.4);
+      S.set(0, -om * p.z, om * p.y).sub(v); S.addScaledVector(N, -S.dot(N)); v.addScaledVector(S, 1 - Math.exp(-14 * h));      // la cage entraîne les boules
+    }
+  }
+  const place = h => { for (const b of balls) { const { p, v } = b.userData; b.position.copy(p).add(C); W.set(v.z, 0, -v.x).multiplyScalar(1 / r); const a = W.length() * h * 0.6; if (a > 1e-5) b.quaternion.premultiply(Q.setFromAxisAngle(W.normalize(), a)); } };
+  for (let i = 0; i < 500; i++) step(1 / 240, 2); place(0);
+  return {
+    scene, eye: [0, 3.5, 10.6], target: [0, 1.95, 0], fov: 30,
+    theme(t) { const bg = scene.userData.bg, k = t.light ? 1.0 : 1.3; bg.bgA.value.set(t.b[0]).multiplyScalar(k); bg.bgB.value.set(t.b[1]).multiplyScalar(t.light ? 1 : 1.1); },
+    update(t, dt) { const om = 2.0 + Math.sin(t * 0.5) * 0.35; ang += om * dt; cage.rotation.x = crank.rotation.x = ang; for (let i = 0; i < 4; i++) if (dt) step(dt / 4, om); place(dt); }
+  };
+}
+
 /* ================= Entracte : café et crêpes, aux couleurs du style ================= */
 function crepeTex(seed) {
   return pixelTex(1024, 1024, (u, v) => {
@@ -370,9 +423,14 @@ function cartons() {
 
 /* ================= Affichage ================= */
 // place du sujet dans l'image : décalage horizontal, vertical (en part de l'écran) et recul
-const VIEW = { entracte: [0, -0.27, 1], cartons: [0.2, 0, 1] }, BUILD = { entracte, cartons };
+const VIEW = { entracte: [0, -0.27, 1], cartons: [0.2, 0, 1], boulier: [0.22, 0.02, 1.16] }, BUILD = { entracte, cartons, boulier };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let R = null;                                   // moteur, créé au premier affichage
+let R = null, turn = 0, wanted = null, fonts = null;    // R : moteur, créé au premier affichage
+
+/* polices des boules et des cartons : attendues 4 secondes au plus */
+const loadFonts = () => fonts || (fonts = Promise.race([new Promise(ok => setTimeout(ok, 4000)), new Promise(ok => {
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.onload = l.onerror = ok; l.href = 'https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Libre+Franklin:wght@800&display=swap'; document.head.appendChild(l);
+}).then(() => Promise.all([document.fonts.load('800 40px ' + NUM, '0123456789'), document.fonts.load('800 40px ' + FONT, 'LotoMatic'), document.fonts.load('600 40px ' + FONT, 'Carton')])).catch(() => {})]));
 
 function engine() {
   const canvas = document.createElement('canvas'); canvas.className = 'c3d';
@@ -391,13 +449,15 @@ export function tick(dt) {
   const r = R.canvas.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height), s = R.cur; if (!R.canvas.isConnected || w < 2 || h < 2 || r.bottom < 0 || r.top > innerHeight) return;
   if (w !== R.w || h !== R.h) { R.w = w; R.h = h; const p = Math.min(devicePixelRatio, 2) * R.q; R.renderer.setPixelRatio(p); R.renderer.setSize(w, h, false); R.composer.setPixelRatio(p); R.composer.setSize(w, h); R.dirty = true; }
   if (still && !R.dirty) return; R.dirty = false;
-  s.t += still ? 0 : dt; s.update(s.t + 20);
+  for (let left = still ? 0 : dt; ;) { const k = Math.min(left, 0.034); left -= k; s.t += k; s.update(s.t + 20, k); if (left < 1e-6) break; }
   const c = s.camera, a = w / h, [ox, oy, dist] = VIEW[R.id], k = dist * Math.max(1, 1.6 / a); c.aspect = a; c.fov = s.fov;
   c.position.set(...s.eye).sub(s.look).multiplyScalar(k).add(s.look); c.lookAt(s.look); c.setViewOffset(w, h, -w * ox, h * oy, w, h); R.composer.render();
 }
 /* Affiche un décor dans « host », aux couleurs du style « theme » */
 export async function show(id, host, theme) {
-  if (id === 'cartons') await Promise.all([document.fonts.load('800 40px ' + NUM, '0123456789'), document.fonts.load('800 40px ' + FONT, 'LotoMatic'), document.fonts.load('600 40px ' + FONT, 'Carton')]).catch(() => {});
+  const mine = ++turn; wanted = host;
+  if (id !== 'entracte') await loadFonts();
+  if (mine !== turn) return false;                // autre décor demandé, ou plus besoin, pendant l'attente
   if (!R) engine();
   if (!R.scenes[id]) {
     const s = R.scenes[id] = BUILD[id](); s.scene.environment = R.env; s.scene.environmentIntensity = s.env ?? 0.9; s.t = 0;
@@ -407,5 +467,6 @@ export async function show(id, host, theme) {
   R.cur.scene.traverse(m => { if (m.material?.envMapIntensity !== undefined && m.material.envMapIntensity !== 1 && !m.material.envMap) m.material.envMap = R.env; });
   if (R.canvas.parentNode !== host) { host.replaceChildren(R.canvas); R.w = 0; }
   if (!R.on) { R.on = true; R.last = performance.now(); R.renderer.setAnimationLoop(loop); }
+  return true;
 }
-export function hide(host) { if (R && R.canvas.parentNode === host) { R.canvas.remove(); R.on = false; R.renderer.setAnimationLoop(null); } }
+export function hide(host) { if (wanted === host) { wanted = null; turn++; } if (R && R.canvas.parentNode === host) { R.canvas.remove(); R.on = false; R.renderer.setAnimationLoop(null); } }
