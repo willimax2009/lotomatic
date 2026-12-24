@@ -584,7 +584,7 @@ html.big-text{font-size:18px}
   <div class="card" id="settings-card" role="dialog" aria-label="Paramètres" style="display:none">
     <div class="card-title set-head">Paramètres<button class="set-x" type="button" onclick="toggleSettings(false)" aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <div class="hint" style="margin:-6px 0 12px">Ces réglages ne changent rien à l'écran de salle ni au suivi sur téléphone.</div>
-    <label class="check"><input type="checkbox" id="pref-confirm" onchange="savePrefs()"> Demander une confirmation avant « Tout effacer »</label>
+    <label class="check"><input type="checkbox" id="pref-confirm" onchange="savePrefs()"> Demander une confirmation avant « Tout effacer » et avant de fermer l'écran de salle</label>
     <label class="check"><input type="checkbox" id="pref-space" onchange="savePrefs()"> Barre Espace pour tirer un numéro</label>
     <label class="check"><input type="checkbox" id="pref-big" onchange="savePrefs()"> Texte plus grand dans la régie</label>
     <label class="check"><input type="checkbox" id="pref-beep" onchange="savePrefs()"> Petit bip à chaque numéro tiré (régie seulement)</label>
@@ -663,7 +663,7 @@ html.big-text{font-size:18px}
       <button class="btn dark" id="tour-open-salle" onclick="openProjectionWindow()"><svg class="ic"><use href="#i-monitor"/></svg>Ouvrir l'écran de salle</button>
       <div class="salle-ctrl" id="tour-salle-ctrl">
         <button class="btn small" onclick="salleRefresh()" title="Actualiser l'écran de salle"><svg class="ic"><use href="#i-refresh"/></svg>Actualiser</button>
-        <button class="btn small danger" onclick="salleClose()" title="Fermer l'écran de salle"><svg class="ic"><use href="#i-x"/></svg>Fermer</button>
+        <button class="btn small danger" id="btn-salle-close" onclick="salleClose()" title="Fermer l'écran de salle"><svg class="ic"><use href="#i-x"/></svg>Fermer</button>
       </div>
       <div class="pv-card" id="preview-card"><div class="pv-wrap" id="pv-wrap"><div class="pv-stage projection-view" id="p-body"></div></div><div class="pv-foot" id="pv-foot"></div></div>
     </div>
@@ -799,7 +799,7 @@ html.big-text{font-size:18px}
     <button class="btn" onclick="saveProfile()">Enregistrer mon profil</button>
   </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.7</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.8</div>
 </div></div>
 </div>
 
@@ -3398,6 +3398,7 @@ body.is-dragging,body.is-dragging *{cursor:grabbing!important;user-select:none!i
   hold(resetBtn, 900, () => typeof prefs === 'object' && prefs.confirmClear, () => {
     const c = prefs.confirmClear; prefs.confirmClear = false; try { resetGame(); } finally { prefs.confirmClear = c; }
   });
+  hold(document.getElementById('btn-salle-close'), 900, () => typeof prefs === 'object' && prefs.confirmClear, () => salleClose());   // même réglage que « Tout effacer »
   const eveningBtn = [...document.querySelectorAll('button')].find(b => /newEvening\(\)/.test(b.getAttribute('onclick') || ''));
   hold(eveningBtn, 1200, () => true, () => {
     const c = window.confirm; window.confirm = () => true; try { newEvening(); } finally { window.confirm = c; }
