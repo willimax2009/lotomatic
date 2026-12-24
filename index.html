@@ -139,11 +139,6 @@ html.salle #settings-card{display:none}
 .tour-bubble h2{font-size:1.1rem;margin-bottom:6px;color:var(--pine-t)}
 .tour-bubble p{line-height:1.45}
 @media(max-width:700px){html.tour-on body{padding-bottom:75vh}}
-#tuto-page{display:flex;gap:4px;margin-left:-8px}
-#tuto-step{white-space:nowrap;align-self:center}
-.tour-chap{border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-weight:600;padding:5px 9px;cursor:pointer}
-.tour-chap:hover{color:var(--ink)}
-.tour-chap.on{background:color-mix(in srgb,var(--brass),transparent 78%);color:var(--ink)}
 .tour-nav{display:flex;gap:8px;margin-top:14px}
 .tour-nav .btn{width:auto;flex:1;height:38px;padding:0 10px}
 
@@ -804,7 +799,7 @@ html.big-text{font-size:18px}
     <button class="btn" onclick="saveProfile()">Enregistrer mon profil</button>
   </div>
   <div class="msg" id="auth-msg"></div>
-<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.5</div>
+<div id="app-version" style="text-align:center;color:var(--muted);font-size:12px;margin-top:14px">v1.6.6</div>
 </div></div>
 </div>
 
@@ -3107,21 +3102,21 @@ function updateLock() {
 /* ---------- VISITE GUIDÉE (flèche + explication, élément par élément) ---------- */
 let tutoOpen = false, tutoIdx = 0, tutoShown = false, tourTarget = null, tourTimer = null, tourStartTab = 'control', tourPvWas = null;
 const TOUR_TABS = ['control', 'lots', 'auth'];
-const TOUR_CHAPS = [['prep', 'Préparer'], ['jeu', 'Jouer'], ['fin', 'Compte']];
-/* log : étape réservée aux comptes connectés ; c : chapitre, tab : onglet, sel : élément montré (le premier visible), t : titre, h : explication (une ou deux phrases courtes) */
+const TOUR_PAGES = { control: 'Tirage', lots: 'Mes parties', auth: 'Compte' };
+/* log : étape réservée aux comptes connectés ; tab : onglet, sel : élément montré (le premier visible), t : titre, h : explication (une ou deux phrases courtes) */
 const TUTO_ALL = [
-  { c: 'prep', tab: 'lots', sel: '#game-form-card', t: 'Créer une partie', h: "Choisissez le format, écrivez les lots, puis « Ajouter la partie ». Vous pouvez mettre une photo." },
-  { c: 'prep', tab: 'lots', sel: '#tour-pause-card', t: 'Prévoir un entracte', h: "Une durée, un message, et c'est ajouté à la soirée." },
-  { c: 'prep', tab: 'lots', sel: '#program-drag-list', t: 'Ranger la soirée', h: "Glissez les parties et les entractes pour changer l'ordre." },
-  { log: 1, c: 'prep', tab: 'lots', sel: ['#tour-share-btn', '#share-bar'], t: 'Préparer à plusieurs', h: "Envoyez ce lien pour que d'autres modifient les parties avec vous." },
-  { c: 'jeu', tab: 'control', sel: '#tour-salle-card', t: 'L\'écran de salle', h: "Ouvrez-le et glissez-le sur le vidéoprojecteur. Double-clic pour le plein écran." },
-  { c: 'jeu', tab: 'control', sel: ['#draw-mode-random-box', '#draw-mode-manual-box'], t: 'Tirer un numéro', h: "Le site tire pour vous, ou vous tapez le numéro de votre boulier : changez avec « Mode »." },
-  { c: 'jeu', tab: 'control', sel: '#tour-undo', t: 'Corriger une erreur', h: "« Annuler » retire le dernier numéro. Pour un autre, cliquez sa case dans le tableau." },
-  { c: 'jeu', tab: 'control', sel: '#btn-check', t: 'Vérifier un gagnant', h: "Tapez les numéros du carton : le site dit s'ils sont sortis." },
-  { c: 'jeu', tab: 'control', sel: '#tour-step-nav', t: 'Lot gagné ?', h: "« Suivante » passe au lot d'après, à la partie d'après ou à l'entracte." },
-  { c: 'jeu', tab: 'control', sel: '#card-live', t: 'Suivi sur téléphone', h: "Les joueurs scannent le QR code de l'écran de salle pour suivre en direct." },
-  { c: 'fin', tab: 'auth', sel: '#btn-settings', t: 'Les paramètres', h: "Son, texte plus grand, barre Espace : tout est derrière la roue dentée." },
-  { c: 'fin', tab: 'auth', sel: '#btn-help', t: 'C\'est à vous !', h: "Le « ? » relance cette visite quand vous voulez. Bonne soirée !" }
+  { tab: 'lots', sel: '#game-form-card', t: 'Créer une partie', h: "Choisissez le format, écrivez les lots, puis « Ajouter la partie ». Vous pouvez mettre une photo." },
+  { tab: 'lots', sel: '#tour-pause-card', t: 'Prévoir un entracte', h: "Une durée, un message, et c'est ajouté à la soirée." },
+  { tab: 'lots', sel: '#program-drag-list', t: 'Ranger la soirée', h: "Glissez les parties et les entractes pour changer l'ordre." },
+  { log: 1, tab: 'lots', sel: ['#tour-share-btn', '#share-bar'], t: 'Préparer à plusieurs', h: "Envoyez ce lien pour que d'autres modifient les parties avec vous." },
+  { tab: 'control', sel: '#tour-salle-card', t: 'L\'écran de salle', h: "Ouvrez-le et glissez-le sur le vidéoprojecteur. Double-clic pour le plein écran." },
+  { tab: 'control', sel: ['#draw-mode-random-box', '#draw-mode-manual-box'], t: 'Tirer un numéro', h: "Le site tire pour vous, ou vous tapez le numéro de votre boulier : changez avec « Mode »." },
+  { tab: 'control', sel: '#tour-undo', t: 'Corriger une erreur', h: "« Annuler » retire le dernier numéro. Pour un autre, cliquez sa case dans le tableau." },
+  { tab: 'control', sel: '#btn-check', t: 'Vérifier un gagnant', h: "Tapez les numéros du carton : le site dit s'ils sont sortis." },
+  { tab: 'control', sel: '#tour-step-nav', t: 'Lot gagné ?', h: "« Suivante » passe au lot d'après, à la partie d'après ou à l'entracte." },
+  { tab: 'control', sel: '#card-live', t: 'Suivi sur téléphone', h: "Les joueurs scannent le QR code de l'écran de salle pour suivre en direct." },
+  { tab: 'auth', sel: '#btn-settings', t: 'Les paramètres', h: "Son, texte plus grand, barre Espace : tout est derrière la roue dentée." },
+  { tab: 'auth', sel: '#btn-help', t: 'C\'est à vous !', h: "Le « ? » relance cette visite quand vous voulez. Bonne soirée !" }
 ];
 let TUTO = TUTO_ALL;
 function activeTabId() { const a = document.querySelector('.tab-content.active'); return a ? a.id.replace('tab-', '') : 'control'; }
@@ -3173,8 +3168,7 @@ function renderTuto() {
   const st = TUTO[tutoIdx], last = tutoIdx === TUTO.length - 1;
   tourTab(st.tab); showPreview(!!st.pv, true);
   tourTarget = tourPick(st.sel);
-  $('tuto-page').innerHTML = TOUR_CHAPS.map(([id, n]) => '<button type="button" class="tour-chap' + (id === st.c ? ' on' : '') + '" data-c="' + id + '"' + (id === st.c ? ' aria-current="step"' : '') + '>' + n + '</button>').join('');
-  $('tuto-page').querySelectorAll('button').forEach(b => b.onclick = () => { const n = TUTO.findIndex(x => x.c === b.dataset.c); tutoIdx = n - 1; tutoGo(1); });
+  $('tuto-page').textContent = TOUR_PAGES[st.tab];
   $('tuto-step').textContent = (tutoIdx + 1) + ' sur ' + TUTO.length;
   $('tuto-bar').style.width = ((tutoIdx + 1) / TUTO.length * 100) + '%';
   $('tuto-title').textContent = st.t; $('tuto-body').textContent = st.h;
@@ -3219,7 +3213,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') { e.preventDefault(); tutoGo(1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); tutoGo(-1); }
   else if (e.key === 'Tab') {                                        // le clavier reste dans la bulle
-    const f = [...document.querySelectorAll('#tuto .tour-chap, #tuto .tour-nav .btn')].filter(x => x.offsetParent !== null && x.style.visibility !== 'hidden');
+    const f = [...document.querySelectorAll('#tuto .tour-nav .btn')].filter(x => x.offsetParent !== null && x.style.visibility !== 'hidden');
     const i = f.indexOf(document.activeElement);
     if (!f.length) return;
     e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
